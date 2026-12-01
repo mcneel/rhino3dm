@@ -36,15 +36,6 @@ public class LinetypeTests
         Assert.DoesNotThrow(() => lt.Dispose());
     }
 
-    // A new Linetype reports IsModified and IsPatternLocked as false, as RhinoCommon does outside Rhino.
-    [Test]
-    public void LinetypeIsNotModifiedOrPatternLocked()
-    {
-        var lt = new Linetype();
-        Assert.That(lt.IsModified, Is.False);
-        Assert.That(lt.IsPatternLocked, Is.False);
-    }
-
     // The built-in linetypes have their names, negative indices, ids, segment counts and pattern lengths.
     [Test]
     public void LinetypeBuiltIns()

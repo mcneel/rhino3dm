@@ -2455,7 +2455,7 @@ namespace Rhino.Runtime.InteropWrappers
   }
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray of ON_Surface* or constant ON_Surface*.  If
+  /// Wrapper for a C++ ON_SimpleArray of ON_Surface* or const ON_Surface*.  If
   /// you are not writing C++ code then this class is not for you.
   /// </summary>
   public class SimpleArraySurfacePointer : IDisposable
@@ -2545,7 +2545,7 @@ namespace Rhino.Runtime.InteropWrappers
   }
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray of ON_Curve* or constant ON_Curve*.  If you are not
+  /// Wrapper for a C++ ON_SimpleArray of ON_Curve* or const ON_Curve*.  If you are not
   /// writing C++ code, then you can ignore this class.
   /// </summary>
   public class SimpleArrayCurvePointer : IDisposable
@@ -2660,7 +2660,7 @@ namespace Rhino.Runtime.InteropWrappers
   }
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Geometry*&gt;* or ON_SimpleArray&lt;constant ON_Geometry*&gt;.
+  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Geometry*&gt;* or ON_SimpleArray&lt;const ON_Geometry*&gt;.
   /// If you are not writing C++ code, then this class is not for you.
   /// </summary>
   public class SimpleArrayGeometryPointer : IDisposable
@@ -2803,7 +2803,7 @@ namespace Rhino.Runtime.InteropWrappers
 
   /// <summary>
   /// Represents a wrapper to an unmanaged array of mesh pointers.
-  /// <para>Wrapper for a C++ ON_SimpleArray of ON_Mesh* or constant ON_Mesh*. If you are not
+  /// <para>Wrapper for a C++ ON_SimpleArray of ON_Mesh* or const ON_Mesh*. If you are not
   /// writing C++ code then this class is not for you.</para>
   /// </summary>
   public class SimpleArrayMeshPointer : IDisposable
@@ -3115,7 +3115,7 @@ namespace Rhino.Runtime.InteropWrappers
 
   /// <summary>
   /// Represents a wrapper to an unmanaged array of mesh pointers.
-  /// <para>Wrapper for a C++ ON_SimpleArray of ON_Mesh* or constant ON_Mesh*. If you are not
+  /// <para>Wrapper for a C++ ON_SimpleArray of ON_Mesh* or const ON_Mesh*. If you are not
   /// writing C++ code then this class is not for you.</para>
   /// </summary>
   public class StdVectorOfSharedPtrToMesh : IDisposable
@@ -3360,7 +3360,7 @@ namespace Rhino.Runtime.InteropWrappers
 
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray&lt;ON_SubD*&gt; or ON_SimpleArray&lt;constant ON_SubD*&gt;
+  /// Wrapper for a C++ ON_SimpleArray&lt;ON_SubD*&gt; or ON_SimpleArray&lt;const ON_SubD*&gt;
   /// If you are not writing C++ code then this class is not for you.
   /// </summary>
   public class SimpleArraySubDPointer : IDisposable
@@ -3484,7 +3484,7 @@ namespace Rhino.Runtime.InteropWrappers
   }
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Brep*&gt; or ON_SimpleArray&lt;constant ON_Brep*&gt;
+  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Brep*&gt; or ON_SimpleArray&lt;const ON_Brep*&gt;
   /// If you are not writing C++ code then this class is not for you.
   /// </summary>
   public class SimpleArrayBrepPointer : IDisposable
@@ -3710,7 +3710,7 @@ namespace Rhino.Runtime.InteropWrappers
   
 
   /// <summary>
-  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Extrusion*&gt; or ON_SimpleArray&lt;constant ON_Extrusion*&gt;
+  /// Wrapper for a C++ ON_SimpleArray&lt;ON_Extrusion*&gt; or ON_SimpleArray&lt;const ON_Extrusion*&gt;
   /// If you are not writing C++ code then this class is not for you.
   /// </summary>
   public class SimpleArrayExtrusionPointer : IDisposable

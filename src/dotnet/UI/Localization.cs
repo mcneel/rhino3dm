@@ -10,6 +10,7 @@ using Rhino.Runtime.InteropWrappers;
 
 namespace Rhino.UI
 {
+#if RHINO_SDK
   /// <summary>
   /// Used a placeholder which is used by LocalizationProcessor application to create contextId
   /// mapped localized strings.
@@ -149,6 +150,7 @@ namespace Rhino.UI
       return new LocalizeStringPair(english, english);
     }
   }
+#endif
 
   /// <since>5.0</since>
   public enum DistanceDisplayMode
@@ -158,6 +160,7 @@ namespace Rhino.UI
     FeetInches = 2
   }
 
+#if RHINO_SDK
   public interface ILocalizationService
   {
     /// <since>6.0</since>
@@ -660,4 +663,5 @@ namespace Rhino.UI
     public override string ToString() { return Local; }
     public static implicit operator string(LocalizeStringPair lcp){ return lcp.Local; }
   }
+#endif
 }

@@ -38,7 +38,7 @@ namespace Rhino.Runtime.InteropWrappers
     }
 
     /// <summary>
-    /// Gets the constant pointer (constant ON_wString*).
+    /// Gets the constant pointer (const ON_wString*).
     /// </summary>
     /// <returns>The constant pointer.</returns>
     /// <since>5.0</since>

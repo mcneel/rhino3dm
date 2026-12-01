@@ -2798,7 +2798,7 @@ namespace Rhino.FileIO
 #region Object addition
 
     /// <summary>
-    /// Duplicates the object, then adds a copy of the object to the document.
+    /// Duplicates the object, then adds a copy of the object to the table.
     /// </summary>
     /// <param name="item">The item to duplicate and add.</param>
     /// <since>6.0</since>
@@ -2818,7 +2818,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Duplicates the object, then adds a copy of the object to the document.
+    /// Duplicates the object, then adds a copy of the object to the table.
     /// </summary>
     /// <param name="item">The item to duplicate and add.</param>
     /// <param name="attributes">The attributes to link with geometry.</param>
@@ -2878,7 +2878,7 @@ namespace Rhino.FileIO
       return AddPoint(point, null);
     }
 
-    /// <summary>Adds a point object to the document.</summary>
+    /// <summary>Adds a point object to the table.</summary>
     /// <param name="point">A location for point.</param>
     /// <param name="attributes">attributes to apply to point.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -2893,7 +2893,7 @@ namespace Rhino.FileIO
       return rc;
     }
 
-    /// <summary>Adds a point object to the document.</summary>
+    /// <summary>Adds a point object to the table.</summary>
     /// <param name="point">location of point.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -2902,7 +2902,7 @@ namespace Rhino.FileIO
       Point3d p3d = new Point3d(point);
       return AddPoint(p3d);
     }
-    /// <summary>Adds a point object to the document.</summary>
+    /// <summary>Adds a point object to the table.</summary>
     /// <param name="point">location of point.</param>
     /// <param name="attributes">attributes to apply to point.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -2914,7 +2914,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds multiple points to the document.
+    /// Adds multiple points to the table.
     /// </summary>
     /// <param name="points">Points to add.</param>
     /// <returns>List of object ids.</returns>
@@ -2932,7 +2932,7 @@ namespace Rhino.FileIO
       return ids.ToArray();
     }
     /// <summary>
-    /// Adds multiple points to the document.
+    /// Adds multiple points to the table.
     /// </summary>
     /// <param name="points">Points to add.</param>
     /// <param name="attributes">Attributes to apply to point objects.</param>
@@ -2952,7 +2952,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds multiple points to the document.
+    /// Adds multiple points to the table.
     /// </summary>
     /// <param name="points">Points to add.</param>
     /// <returns>An array of object unique identifiers.</returns>
@@ -2970,7 +2970,7 @@ namespace Rhino.FileIO
       return ids.ToArray();
     }
     /// <summary>
-    /// Adds multiple points to the document.
+    /// Adds multiple points to the table.
     /// </summary>
     /// <param name="points">Points to add.</param>
     /// <param name="attributes">Attributes to apply to point objects.</param>
@@ -2989,7 +2989,7 @@ namespace Rhino.FileIO
       return ids.ToArray();
     }
 
-    /// <summary>Adds a point cloud object to the document.</summary>
+    /// <summary>Adds a point cloud object to the table.</summary>
     /// <param name="cloud">PointCloud to add.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -2997,7 +2997,7 @@ namespace Rhino.FileIO
     {
       return AddPointCloud(cloud, null);
     }
-    /// <summary>Adds a point cloud object to the document.</summary>
+    /// <summary>Adds a point cloud object to the table.</summary>
     /// <param name="cloud">PointCloud to add.</param>
     /// <param name="attributes">attributes to apply to point cloud.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3019,7 +3019,7 @@ namespace Rhino.FileIO
       GC.KeepAlive(attributes);
       return rc;
     }
-    /// <summary>Adds a point cloud object to the document.</summary>
+    /// <summary>Adds a point cloud object to the table.</summary>
     /// <param name="points">A list, an array or any enumerable set of <see cref="Point3d"/>.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -3027,7 +3027,7 @@ namespace Rhino.FileIO
     {
       return AddPointCloud(points, null);
     }
-    /// <summary>Adds a point cloud object to the document.</summary>
+    /// <summary>Adds a point cloud object to the table.</summary>
     /// <param name="points">A list, an array or any enumerable set of <see cref="Point3d"/>.</param>
     /// <param name="attributes">Attributes to apply to point cloud.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3297,7 +3297,7 @@ namespace Rhino.FileIO
       return rc;
     }
 
-    /// <summary>Adds a curve object to the document representing an arc.</summary>
+    /// <summary>Adds a curve object to the table representing an arc.</summary>
     /// <param name="arc">An arc.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -3305,7 +3305,7 @@ namespace Rhino.FileIO
     {
       return AddArc(arc, null);
     }
-    /// <summary>Adds a curve object to the document representing an arc.</summary>
+    /// <summary>Adds a curve object to the table representing an arc.</summary>
     /// <param name="arc">An arc to add.</param>
     /// <param name="attributes">attributes to apply to arc.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3320,7 +3320,7 @@ namespace Rhino.FileIO
       return rc;
     }
 
-    /// <summary>Adds a curve object to the document representing a circle.</summary>
+    /// <summary>Adds a curve object to the table representing a circle.</summary>
     /// <param name="circle">A circle to add.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -3328,7 +3328,7 @@ namespace Rhino.FileIO
     {
       return AddCircle(circle, null);
     }
-    /// <summary>Adds a curve object to the document representing a circle.</summary>
+    /// <summary>Adds a curve object to the table representing a circle.</summary>
     /// <param name="circle">A circle to add.</param>
     /// <param name="attributes">attributes to apply to circle.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3343,7 +3343,7 @@ namespace Rhino.FileIO
       return rc;
     }
 
-    /// <summary>Adds a curve object to the document representing an ellipse.</summary>
+    /// <summary>Adds a curve object to the table representing an ellipse.</summary>
     /// <param name="ellipse">An ellipse to add.</param>
     /// <returns>A unique identifier for the object.</returns>
     /// <since>5.0</since>
@@ -3351,7 +3351,7 @@ namespace Rhino.FileIO
     {
       return AddEllipse(ellipse, null);
     }
-    /// <summary>Adds a curve object to the document representing an ellipse.</summary>
+    /// <summary>Adds a curve object to the table representing an ellipse.</summary>
     /// <param name="ellipse">An ellipse to add.</param>
     /// <param name="attributes">attributes to apply to ellipse.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3366,7 +3366,7 @@ namespace Rhino.FileIO
       return rc;
     }
     /// <summary>
-    /// Adds a surface object to the document representing a sphere.
+    /// Adds a surface object to the table representing a sphere.
     /// </summary>
     /// <param name="sphere">A sphere to add.</param>
     /// <returns>A unique identifier for the object.</returns>
@@ -3376,7 +3376,7 @@ namespace Rhino.FileIO
       return AddSphere(sphere, null);
     }
     /// <summary>
-    /// Adds a surface object to the document representing a sphere.
+    /// Adds a surface object to the table representing a sphere.
     /// </summary>
     /// <param name="sphere">A sphere to add.</param>
     /// <param name="attributes">Attributes to link with the sphere.</param>
@@ -3530,7 +3530,7 @@ namespace Rhino.FileIO
 
 #if RHINO_SDK
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text3d">The text object to add.</param>
     /// <returns>The Guid of the newly added object or Guid.Empty on failure.</returns>
@@ -3540,7 +3540,7 @@ namespace Rhino.FileIO
       return AddText(text3d, null);
     }
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text3d">The text object to add.</param>
     /// <param name="attributes">Attributes to link to the object.</param>
@@ -3580,7 +3580,7 @@ namespace Rhino.FileIO
 #endif
 
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text">Text string.</param>
     /// <param name="plane">Plane of text.</param>
@@ -3596,7 +3596,7 @@ namespace Rhino.FileIO
     }
     
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text">Text string.</param>
     /// <param name="plane">Plane of text.</param>
@@ -3613,7 +3613,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text">Text string.</param>
     /// <param name="plane">Plane of text.</param>
@@ -3643,7 +3643,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation text object to the document.
+    /// Adds an annotation text object to the table.
     /// </summary>
     /// <param name="text">Text string.</param>
     /// <param name="plane">Plane of text.</param>
@@ -3760,7 +3760,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation leader to the document.
+    /// Adds an annotation leader to the table.
     /// </summary>
     /// <param name="plane">A plane.</param>
     /// <param name="points">A list, an array or any enumerable set of 2d points.</param>
@@ -3772,7 +3772,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation leader to the document.
+    /// Adds an annotation leader to the table.
     /// </summary>
     /// <param name="plane">A plane.</param>
     /// <param name="points">A list, an array or any enumerable set of 2d points.</param>
@@ -3785,7 +3785,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation leader to the document.
+    /// Adds an annotation leader to the table.
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="plane">A plane.</param>
@@ -3815,7 +3815,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation leader to the document.
+    /// Adds an annotation leader to the table.
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="plane">A plane.</param>
@@ -3830,7 +3830,7 @@ namespace Rhino.FileIO
 #if RHINO_SDK
 
     /// <summary>
-    /// Adds an annotation leader to the document. This overload is only provided in the Rhino SDK.
+    /// Adds an annotation leader to the table. This overload is only provided in the Rhino SDK.
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="points">A list, an array or any enumerable set of 2d points.</param>
@@ -3860,7 +3860,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds an annotation leader to the document. This overload is only provided in the Rhino SDK.
+    /// Adds an annotation leader to the table. This overload is only provided in the Rhino SDK.
     /// </summary>
     /// <param name="points">A list, an array or any enumerable set of 2d points.</param>
     /// <returns>A unique identifier for the object; or <see cref="Guid.Empty"/> on failure.</returns>
@@ -3872,7 +3872,7 @@ namespace Rhino.FileIO
 #endif
 
     /// <summary>
-    /// Adds a hatch to the document.
+    /// Adds a hatch to the table.
     /// </summary>
     /// <param name="hatch">A hatch.</param>
     /// <returns>A unique identifier for the hatch, or <see cref="Guid.Empty"/> on failure.</returns>
@@ -3883,7 +3883,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds a hatch to the document.
+    /// Adds a hatch to the table.
     /// </summary>
     /// <param name="hatch">A hatch.</param>
     /// <param name="attributes">Attributes to apply</param>
@@ -3902,7 +3902,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds a SubD to the document
+    /// Adds a SubD to the table
     /// </summary>
     /// <param name="subd">the Subd to add</param>
     /// <returns>A unique identifier for the SubD, or <see cref="Guid.Empty"/> on failure</returns>
@@ -3913,7 +3913,7 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
-    /// Adds a SubD to the document
+    /// Adds a SubD to the table
     /// </summary>
     /// <param name="subd">the Subd to add</param>
     /// <param name="attributes">Attributes to apply</param>
@@ -3934,7 +3934,7 @@ namespace Rhino.FileIO
 
     #region Object deletion
     /// <summary>
-    /// Deletes object from document.
+    /// Deletes object from the table.
     /// </summary>
     /// <param name="objectId">Id of the object to delete.</param>
     /// <returns>true on success, false on failure.</returns>
@@ -3947,7 +3947,7 @@ namespace Rhino.FileIO
       return rc;
     }
     /// <summary>
-    /// Deletes a collection of objects from the document.
+    /// Deletes a collection of objects from the table.
     /// </summary>
     /// <param name="objectIds">Ids of all objects to delete.</param>
     /// <returns>The number of successfully deleted objects.</returns>
@@ -3973,10 +3973,10 @@ namespace Rhino.FileIO
     public override int Count => base.Count + m_manifest.ActiveObjectCount(ModelComponentType.RenderLight);
 
     /// <summary>
-    /// Returns an enumerator that yields all objects in this document.
+    /// Returns an enumerator that yields all objects in this table.
     /// Like in Rhino, this includes lights. Unlike in Rhino, however, all lights are returned in the end of the list.
     /// </summary>
-    /// <returns>An enumerator that yields all objects in a document.</returns>
+    /// <returns>An enumerator that yields all objects in this table.</returns>
     /// <since>5.0</since>
     public override IEnumerator<File3dmObject> GetEnumerator()
     {

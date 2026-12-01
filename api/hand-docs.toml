@@ -247,3 +247,29 @@ summary = "The number of decals iteration yields: the visible ones (rhino3dm onl
 ["Decals.count"]
 summary = "The number of decals iteration yields: the visible ones (rhino3dm only)."
 ts = "readonly count: number"
+
+# RhinoCommon members that only work inside Rhino. RhinoCommon compiles them into Rhino only, so
+# api/docs.json no longer carries their comments, but the Python and JavaScript bindings keep them
+# until they are next generated from RhinoCommon.
+
+["Layer.SortIndex"]
+summary = "Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm."
+since = "5.0"
+
+["Linetype.IsModified"]
+summary = "True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm."
+since = "5.0"
+
+["Linetype.IsPatternLocked"]
+summary = "True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm."
+since = "8.0"
+
+["Linetype.CommitChanges"]
+summary = "Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm."
+returns = "Always true in rhino3dm."
+since = "5.0"
+
+["Material.CommitChanges"]
+summary = "Commits changes to a material in a Rhino document. Does nothing in rhino3dm."
+returns = "Always true in rhino3dm."
+since = "5.0"

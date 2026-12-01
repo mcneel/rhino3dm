@@ -10910,7 +10910,7 @@ class Surface(GeometryBase):
         """
 
 class Brep(GeometryBase):
-    """/// Boundary Representation. A surface or polysurface along with trim curve information."""
+    """Boundary Representation. A surface or polysurface along with trim curve information."""
 
     def __init__(self) -> None:
         """Initializes a new empty brep"""
@@ -14519,14 +14519,18 @@ class Linetype(ModelComponent):
 
     @property
     def IsModified(self) -> bool:
-        """true if this linetype has been modified by LinetypeTable.ModifyLinetype() and the modifications can be undone."""
+        """True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm."""
 
     @property
     def IsPatternLocked(self) -> bool:
-        """Returns true if the pattern is locked and cannot be modified."""
+        """True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm."""
 
     def CommitChanges(self) -> bool:
-        ...
+        """Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm.
+
+        Returns:
+            Always true in rhino3dm.
+        """
 
     @property
     def ComponentType(self) -> ModelComponentType:
@@ -16390,7 +16394,7 @@ class Layer(ModelComponent):
 
     @property
     def SortIndex(self) -> int:
-        """Runtime index used to sort layers in layer dialog."""
+        """Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm."""
 
     @property
     def FullPath(self) -> str:
@@ -16691,7 +16695,11 @@ class Material(ModelComponent):
     """(arg: object, /) -> float"""
 
     def CommitChanges(self) -> bool:
-        ...
+        """Commits changes to a material in a Rhino document. Does nothing in rhino3dm.
+
+        Returns:
+            Always true in rhino3dm.
+        """
 
     @property
     def ComponentType(self) -> ModelComponentType:
@@ -23719,7 +23727,7 @@ class File3dmObjectTable:
 
     @overload
     def Add(self, item: File3dmObject) -> None:
-        """Duplicates the object, then adds a copy of the object to the document.
+        """Duplicates the object, then adds a copy of the object to the table.
 
         Args:
             item: The item to duplicate and add.
@@ -23727,7 +23735,7 @@ class File3dmObjectTable:
 
     @overload
     def Add(self, item: GeometryBase, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Duplicates the object, then adds a copy of the object to the document.
+        """Duplicates the object, then adds a copy of the object to the table.
 
         Args:
             item: The item to duplicate and add.
@@ -23759,7 +23767,7 @@ class File3dmObjectTable:
 
     @overload
     def AddArc(self, arc: Arc, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a curve object to the document representing an arc.
+        """Adds a curve object to the table representing an arc.
 
         Args:
             arc: An arc to add.
@@ -23771,7 +23779,7 @@ class File3dmObjectTable:
 
     @overload
     def AddArc(self, arc: Arc) -> uuid.UUID:
-        """Adds a curve object to the document representing an arc.
+        """Adds a curve object to the table representing an arc.
 
         Args:
             arc: An arc.
@@ -23805,7 +23813,7 @@ class File3dmObjectTable:
 
     @overload
     def AddCircle(self, circle: Circle, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a curve object to the document representing a circle.
+        """Adds a curve object to the table representing a circle.
 
         Args:
             circle: A circle to add.
@@ -23817,7 +23825,7 @@ class File3dmObjectTable:
 
     @overload
     def AddCircle(self, circle: Circle) -> uuid.UUID:
-        """Adds a curve object to the document representing a circle.
+        """Adds a curve object to the table representing a circle.
 
         Args:
             circle: A circle to add.
@@ -23851,7 +23859,7 @@ class File3dmObjectTable:
 
     @overload
     def AddEllipse(self, ellipse: Ellipse, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a curve object to the document representing an ellipse.
+        """Adds a curve object to the table representing an ellipse.
 
         Args:
             ellipse: An ellipse to add.
@@ -23863,7 +23871,7 @@ class File3dmObjectTable:
 
     @overload
     def AddEllipse(self, ellipse: Ellipse) -> uuid.UUID:
-        """Adds a curve object to the document representing an ellipse.
+        """Adds a curve object to the table representing an ellipse.
 
         Args:
             ellipse: An ellipse to add.
@@ -23897,7 +23905,7 @@ class File3dmObjectTable:
 
     @overload
     def AddHatch(self, hatch: Hatch, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a hatch to the document.
+        """Adds a hatch to the table.
 
         Args:
             hatch: A hatch.
@@ -23909,7 +23917,7 @@ class File3dmObjectTable:
 
     @overload
     def AddHatch(self, hatch: Hatch) -> uuid.UUID:
-        """Adds a hatch to the document.
+        """Adds a hatch to the table.
 
         Args:
             hatch: A hatch.
@@ -24082,7 +24090,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPoint(self, point: Point3d, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a point object to the document.
+        """Adds a point object to the table.
 
         Args:
             point: A location for point.
@@ -24116,7 +24124,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPoint(self, point: Point3f, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a point object to the document.
+        """Adds a point object to the table.
 
         Args:
             point: A location for point.
@@ -24141,7 +24149,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPointCloud(self, points: Sequence[Point3d], attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a point cloud object to the document.
+        """Adds a point cloud object to the table.
 
         Args:
             points: A list, an array or any enumerable set of `Point3d`.
@@ -24153,7 +24161,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPointCloud(self, cloud: PointCloud, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a point cloud object to the document.
+        """Adds a point cloud object to the table.
 
         Args:
             cloud: PointCloud to add.
@@ -24165,7 +24173,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPointCloud(self, points: Sequence[Point3d]) -> uuid.UUID:
-        """Adds a point cloud object to the document.
+        """Adds a point cloud object to the table.
 
         Args:
             points: A list, an array or any enumerable set of `Point3d`.
@@ -24176,7 +24184,7 @@ class File3dmObjectTable:
 
     @overload
     def AddPointCloud(self, cloud: PointCloud) -> uuid.UUID:
-        """Adds a point cloud object to the document.
+        """Adds a point cloud object to the table.
 
         Args:
             cloud: PointCloud to add.
@@ -24233,7 +24241,7 @@ class File3dmObjectTable:
 
     @overload
     def AddSphere(self, sphere: Sphere, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a surface object to the document representing a sphere.
+        """Adds a surface object to the table representing a sphere.
 
         Args:
             sphere: A sphere to add.
@@ -24245,7 +24253,7 @@ class File3dmObjectTable:
 
     @overload
     def AddSphere(self, sphere: Sphere) -> uuid.UUID:
-        """Adds a surface object to the document representing a sphere.
+        """Adds a surface object to the table representing a sphere.
 
         Args:
             sphere: A sphere to add.
@@ -24256,7 +24264,7 @@ class File3dmObjectTable:
 
     @overload
     def AddSubD(self, subd: SubD, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds a SubD to the document
+        """Adds a SubD to the table
 
         Args:
             subd: the Subd to add
@@ -24268,7 +24276,7 @@ class File3dmObjectTable:
 
     @overload
     def AddSubD(self, subd: SubD) -> uuid.UUID:
-        """Adds a SubD to the document
+        """Adds a SubD to the table
 
         Args:
             subd: the Subd to add
@@ -24365,7 +24373,7 @@ class File3dmObjectTable:
 
     @overload
     def Delete(self, objectId: uuid.UUID) -> bool:
-        """Deletes object from document.
+        """Deletes object from the table.
 
         Args:
             objectId: Id of the object to delete.
@@ -24411,7 +24419,7 @@ class File3dmObjectTable:
 
     @overload
     def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d], attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds an annotation leader to the document.
+        """Adds an annotation leader to the table.
 
         Args:
             text: The text.
@@ -24425,7 +24433,7 @@ class File3dmObjectTable:
 
     @overload
     def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d]) -> uuid.UUID:
-        """Adds an annotation leader to the document.
+        """Adds an annotation leader to the table.
 
         Args:
             text: The text.
@@ -24438,7 +24446,7 @@ class File3dmObjectTable:
 
     @overload
     def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds an annotation text object to the document.
+        """Adds an annotation text object to the table.
 
         Args:
             text: Text string.
@@ -24456,7 +24464,7 @@ class File3dmObjectTable:
 
     @overload
     def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification) -> uuid.UUID:
-        """Adds an annotation text object to the document.
+        """Adds an annotation text object to the table.
 
         Args:
             text: Text string.

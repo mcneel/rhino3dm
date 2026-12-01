@@ -2443,7 +2443,7 @@ declare module 'rhino3dm' {
 	}
 
 	/**
-	 * /// Boundary Representation. A surface or polysurface along with trim curve information.
+	 * Boundary Representation. A surface or polysurface along with trim curve information.
 	 */
 	class Brep extends GeometryBase {
 		/**
@@ -7153,12 +7153,12 @@ declare module 'rhino3dm' {
 	 */
 	class File3dmObjectTable {
 		/**
-		 * Duplicates the object, then adds a copy of the object to the document.
+		 * Duplicates the object, then adds a copy of the object to the table.
 		 * @param item The item to duplicate and add.
 		 */
 		add(item: File3dmObject): void;
 		/**
-		 * Duplicates the object, then adds a copy of the object to the document.
+		 * Duplicates the object, then adds a copy of the object to the table.
 		 * @param item The item to duplicate and add.
 		 * @param attributes The attributes to link with geometry.
 		 */
@@ -7177,14 +7177,14 @@ declare module 'rhino3dm' {
 		 */
 		addAngularDimension(dimension: AngularDimension): string;
 		/**
-		 * Adds a curve object to the document representing an arc.
+		 * Adds a curve object to the table representing an arc.
 		 * @param arc An arc to add.
 		 * @param attributes attributes to apply to arc.
 		 * @returns A unique identifier for the object.
 		 */
 		addArc(arc: Arc, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a curve object to the document representing an arc.
+		 * Adds a curve object to the table representing an arc.
 		 * @param arc An arc.
 		 * @returns A unique identifier for the object.
 		 */
@@ -7203,14 +7203,14 @@ declare module 'rhino3dm' {
 		 */
 		addBrep(brep: Brep): string;
 		/**
-		 * Adds a curve object to the document representing a circle.
+		 * Adds a curve object to the table representing a circle.
 		 * @param circle A circle to add.
 		 * @param attributes attributes to apply to circle.
 		 * @returns A unique identifier for the object.
 		 */
 		addCircle(circle: Circle, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a curve object to the document representing a circle.
+		 * Adds a curve object to the table representing a circle.
 		 * @param circle A circle to add.
 		 * @returns A unique identifier for the object.
 		 */
@@ -7229,14 +7229,14 @@ declare module 'rhino3dm' {
 		 */
 		addCurve(curve: Curve): string;
 		/**
-		 * Adds a curve object to the document representing an ellipse.
+		 * Adds a curve object to the table representing an ellipse.
 		 * @param ellipse An ellipse to add.
 		 * @param attributes attributes to apply to ellipse.
 		 * @returns A unique identifier for the object.
 		 */
 		addEllipse(ellipse: Ellipse, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a curve object to the document representing an ellipse.
+		 * Adds a curve object to the table representing an ellipse.
 		 * @param ellipse An ellipse to add.
 		 * @returns A unique identifier for the object.
 		 */
@@ -7255,14 +7255,14 @@ declare module 'rhino3dm' {
 		 */
 		addExtrusion(extrusion: Extrusion): string;
 		/**
-		 * Adds a hatch to the document.
+		 * Adds a hatch to the table.
 		 * @param hatch A hatch.
 		 * @param attributes Attributes to apply
 		 * @returns A unique identifier for the hatch, or `Guid.Empty` on failure.
 		 */
 		addHatch(hatch: Hatch, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a hatch to the document.
+		 * Adds a hatch to the table.
 		 * @param hatch A hatch.
 		 * @returns A unique identifier for the hatch, or `Guid.Empty` on failure.
 		 */
@@ -7296,7 +7296,7 @@ declare module 'rhino3dm' {
 		 */
 		addInstanceObject(instanceDefinitionIndex: number, instanceXform: Transform): string;
 		/**
-		 * Adds an annotation leader to the document.
+		 * Adds an annotation leader to the table.
 		 * @param text The text.
 		 * @param plane A plane.
 		 * @param points A list, an array or any enumerable set of 2d points.
@@ -7305,7 +7305,7 @@ declare module 'rhino3dm' {
 		 */
 		addLeader(text: string, plane: Plane, points: Point2d[], attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds an annotation leader to the document.
+		 * Adds an annotation leader to the table.
 		 * @param text The text.
 		 * @param plane A plane.
 		 * @param points A list, an array or any enumerable set of 2d points.
@@ -7379,7 +7379,7 @@ declare module 'rhino3dm' {
 		 */
 		addOrdinateDimension(dimension: OrdinateDimension): string;
 		/**
-		 * Adds a point object to the document.
+		 * Adds a point object to the table.
 		 * @param point A location for point.
 		 * @param attributes attributes to apply to point.
 		 * @returns A unique identifier for the object.
@@ -7398,7 +7398,7 @@ declare module 'rhino3dm' {
 		 */
 		addPoint(point: Point3f): string;
 		/**
-		 * Adds a point object to the document.
+		 * Adds a point object to the table.
 		 * @param point A location for point.
 		 * @param attributes attributes to apply to point.
 		 * @returns A unique identifier for the object.
@@ -7413,27 +7413,27 @@ declare module 'rhino3dm' {
 		 */
 		addPoint(x: number, y: number, z: number): string;
 		/**
-		 * Adds a point cloud object to the document.
+		 * Adds a point cloud object to the table.
 		 * @param points A list, an array or any enumerable set of `Point3d`.
 		 * @param attributes Attributes to apply to point cloud.
 		 * @returns A unique identifier for the object.
 		 */
 		addPointCloud(points: Point3d[], attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a point cloud object to the document.
+		 * Adds a point cloud object to the table.
 		 * @param cloud PointCloud to add.
 		 * @param attributes attributes to apply to point cloud.
 		 * @returns A unique identifier for the object.
 		 */
 		addPointCloud(cloud: PointCloud, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a point cloud object to the document.
+		 * Adds a point cloud object to the table.
 		 * @param points A list, an array or any enumerable set of `Point3d`.
 		 * @returns A unique identifier for the object.
 		 */
 		addPointCloud(points: Point3d[]): string;
 		/**
-		 * Adds a point cloud object to the document.
+		 * Adds a point cloud object to the table.
 		 * @param cloud PointCloud to add.
 		 * @returns A unique identifier for the object.
 		 */
@@ -7465,27 +7465,27 @@ declare module 'rhino3dm' {
 		 */
 		addRadialDimension(dimension: RadialDimension): string;
 		/**
-		 * Adds a surface object to the document representing a sphere.
+		 * Adds a surface object to the table representing a sphere.
 		 * @param sphere A sphere to add.
 		 * @param attributes Attributes to link with the sphere.
 		 * @returns A unique identifier for the object.
 		 */
 		addSphere(sphere: Sphere, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a surface object to the document representing a sphere.
+		 * Adds a surface object to the table representing a sphere.
 		 * @param sphere A sphere to add.
 		 * @returns A unique identifier for the object.
 		 */
 		addSphere(sphere: Sphere): string;
 		/**
-		 * Adds a SubD to the document
+		 * Adds a SubD to the table
 		 * @param subd the Subd to add
 		 * @param attributes Attributes to apply
 		 * @returns A unique identifier for the SubD, or `Guid.Empty` on failure
 		 */
 		addSubD(subd: SubD, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds a SubD to the document
+		 * Adds a SubD to the table
 		 * @param subd the Subd to add
 		 * @returns A unique identifier for the SubD, or `Guid.Empty` on failure
 		 */
@@ -7504,7 +7504,7 @@ declare module 'rhino3dm' {
 		 */
 		addSurface(surface: Surface): string;
 		/**
-		 * Adds an annotation text object to the document.
+		 * Adds an annotation text object to the table.
 		 * @param text Text string.
 		 * @param plane Plane of text.
 		 * @param height Height of text.
@@ -7517,7 +7517,7 @@ declare module 'rhino3dm' {
 		 */
 		addText(text: string, plane: Plane, height: number, fontName: string, bold: boolean, italic: boolean, justification: TextJustification, attributes: ObjectAttributes | null): string;
 		/**
-		 * Adds an annotation text object to the document.
+		 * Adds an annotation text object to the table.
 		 * @param text Text string.
 		 * @param plane Plane of text.
 		 * @param height Height of text.
@@ -7571,7 +7571,7 @@ declare module 'rhino3dm' {
 		 */
 		delete(item: File3dmObject | null): boolean;
 		/**
-		 * Deletes object from document.
+		 * Deletes object from the table.
 		 * @param objectId Id of the object to delete.
 		 * @returns true on success, false on failure.
 		 */
@@ -9656,7 +9656,7 @@ declare module 'rhino3dm' {
 		 */
 		setUserString(key: string, value: string): boolean;
 		/**
-		 * Runtime index used to sort layers in layer dialog.
+		 * Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm.
 		 */
 		readonly sortIndex: number;
 		toString(): string;
@@ -10414,6 +10414,10 @@ declare module 'rhino3dm' {
 		 * @returns true if the linetype has no pattern set afterwards.
 		 */
 		clearPattern(): boolean;
+		/**
+		 * Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm.
+		 * @returns Always true in rhino3dm.
+		 */
 		commitChanges(): boolean;
 		/**
 		 * Returns `ModelComponentType.LinePattern`.
@@ -10492,11 +10496,11 @@ declare module 'rhino3dm' {
 		 */
 		readonly isDeleted: boolean;
 		/**
-		 * true if this linetype has been modified by LinetypeTable.ModifyLinetype() and the modifications can be undone.
+		 * True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm.
 		 */
 		readonly isModified: boolean;
 		/**
-		 * Returns true if the pattern is locked and cannot be modified.
+		 * True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm.
 		 */
 		readonly isPatternLocked: boolean;
 		/**
@@ -10695,6 +10699,10 @@ declare module 'rhino3dm' {
 	class Material extends ModelComponent {
 		alphaTransparency: boolean;
 		ambientColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * Commits changes to a material in a Rhino document. Does nothing in rhino3dm.
+		 * @returns Always true in rhino3dm.
+		 */
 		commitChanges(): boolean;
 		/**
 		 * Compares all the settings that affect the appearance of two materials (colors, reflection, textures, plug-in id), ignoring index, id, name and render material instance id.

@@ -11150,7 +11150,7 @@ namespace Rhino.Geometry.Collections
     /// Copies all of the faces to a linear array of indices.
     /// 
     /// Clean-up of vertex indices if replacedIndices is a valid List&lt;int&gt;
-    /// /// </summary>
+    /// </summary>
     /// <returns>The int array. This method never returns null.</returns>
     /// <param name="asTriangles">If set to <c>true</c> as triangles.</param>
     /// <param name="replacedIndices">List is populated with vertex indices that were replaced with 0. If replacedIndices is null there will be no cleanup</param>

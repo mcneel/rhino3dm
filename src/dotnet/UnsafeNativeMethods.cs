@@ -2,7 +2,9 @@ using System;
 using Rhino.Geometry;
 using System.Runtime.InteropServices;
 using Rhino.Display;
+#if RHINO_SDK
 using static Rhino.UI.Localization;
+#endif
 
 // 19 Dec. 2010 S. Baer
 // Giulio saw a significant performance increase by marking this class with the
