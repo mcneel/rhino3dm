@@ -2179,7 +2179,6 @@ namespace Rhino.Runtime
         return _customComputeEndPoints.ToArray();
       return new Tuple<string, Type>[0];
     }
-#endif
 
     /// <summary>
     /// Returns list of directory names where additional assemblies (plug-ins, DLLs, Grasshopper components)
@@ -2189,7 +2188,6 @@ namespace Rhino.Runtime
     /// <since>5.0</since>
     public static string[] GetAssemblySearchPaths()
     {
-#if RHINO_SDK
       // inlude directory where RhinoCommon is located
       List<string> directories = new List<string>();
       string rhino_common_location = typeof(HostUtils).Assembly.Location;
@@ -2234,10 +2232,8 @@ namespace Rhino.Runtime
       // grasshopper will prune the folders that it doesn't care about
       AddSearchPathsWithoutDuplicatePackages(ref directories, GetActivePlugInVersionFolders());
       return directories.ToArray();
-#else
-      return new string[0];
-#endif
     }
+#endif
 
     /// <summary>
     /// Add packageVersionDirs to directories unless a version or runtime dir for that package already exists.
@@ -4627,6 +4623,7 @@ namespace Rhino.Runtime
       }
     }
 
+#if RHINO_SDK
     /// <summary>
     /// Initializes the ZooClient and Rhino license manager, this should get
     /// called automatically when RhinoCommon is loaded so you probably won't
@@ -4635,12 +4632,9 @@ namespace Rhino.Runtime
     /// <since>5.6</since>
     public static void InitializeZooClient()
     {
-#if RHINO_SDK
       LicenseManager.SetCallbacks();
-#endif
     }
 
-#if RHINO_SDK
     /// <summary>
     /// Don't change this function in ANY way unless you chat with Steve first!
     /// This function is called by Rhino on initial startup and the signature
@@ -4835,6 +4829,7 @@ namespace Rhino.Runtime
       return false;
     }
 
+#if RHINO_SDK
     /// <summary>
     /// Only works on Windows. Returns null on Mac.
     /// </summary>
@@ -4857,6 +4852,7 @@ namespace Rhino.Runtime
       return m_rhdn_assembly;
     }
     static System.Reflection.Assembly m_rhdn_assembly;
+#endif
 
     static List<IDisposable> _staticDisposables = new List<IDisposable>();
     /// <summary>

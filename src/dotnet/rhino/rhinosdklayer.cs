@@ -1161,7 +1161,6 @@ namespace Rhino.DocObjects
 
     private Guid m_set_render_material = Guid.Empty;
     private bool m_set_render_material_to_null;
-#endif
 
     /// <summary>
     /// Runtime index used to sort layers in layer dialog.
@@ -1171,16 +1170,13 @@ namespace Rhino.DocObjects
     {
       get
       {
-#if RHINO_SDK
         if (null == m_doc)
           return -1;
         int index = Index;
         return UnsafeNativeMethods.CRhinoLayer_SortIndex(m_doc.RuntimeSerialNumber, index);
-#else
-        return -1;
-#endif
       }
     }
+#endif
 
     int GetInt(UnsafeNativeMethods.LayerInt which)
     {

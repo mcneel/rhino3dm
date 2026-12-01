@@ -177,7 +177,7 @@ namespace Rhino.Geometry
     /// </summary>
     /// <param name="origin">Origin point of the plane.</param>
     /// <param name="normal">Non-zero normal to the plane.</param>
-    /// <seealso>CreateFromNormal</seealso>
+    /// <seealso cref="CreateFromNormal"/>
     /// <example>
     /// <code source='examples\vbnet\ex_addcylinder.vb' lang='vbnet'/>
     /// <code source='examples\cs\ex_addcylinder.cs' lang='cs'/>

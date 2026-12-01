@@ -295,6 +295,7 @@ namespace Rhino.Runtime
       return Geometry.GeometryBase.CreateGeometryHelper(pGeometry, null);
     }
 
+#if RHINO_SDK
     /// <summary>
     /// Attempts to copy the contents of a RMA.OpenNURBS.OnArc to a Rhino.Geometry.Arc.
     /// </summary>
@@ -574,7 +575,6 @@ namespace Rhino.Runtime
       return rc;
     }
 
-#if RHINO_SDK
     /// <summary>
     /// Create a command line option for a native pointer. Do not hold onto this class as it does not control
     /// the lifetime of the underlying pointer

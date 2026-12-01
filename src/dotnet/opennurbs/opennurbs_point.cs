@@ -504,7 +504,7 @@ namespace Rhino.Geometry
     #region Evaluation
     ///<summary>Converts normalized parameter to interval value, or pair of values.</summary>
     ///<returns>Interval parameter min*(1.0-normalizedParameter) + max*normalizedParameter.</returns>
-    ///<seealso>NormalizedParameterAt</seealso>
+    ///<seealso cref="NormalizedParameterAt"/>
     /// <since>5.0</since>
     [ConstOperation]
     public double ParameterAt(double normalizedParameter)
@@ -514,7 +514,7 @@ namespace Rhino.Geometry
 
     ///<summary>Converts normalized parameter to interval value, or pair of values.</summary>
     ///<returns>Interval parameter min*(1.0-normalizedParameter) + max*normalized_paramete.</returns>
-    ///<seealso>NormalizedParameterAt</seealso>
+    ///<seealso cref="NormalizedIntervalAt"/>
     /// <since>5.0</since>
     [ConstOperation]
     public Interval ParameterIntervalAt(Interval normalizedInterval)
@@ -526,7 +526,7 @@ namespace Rhino.Geometry
 
     ///<summary>Converts interval value, or pair of values, to normalized parameter.</summary>
     ///<returns>Normalized parameter x so that min*(1.0-x) + max*x = intervalParameter.</returns>
-    ///<seealso>ParameterAt</seealso>
+    ///<seealso cref="ParameterAt"/>
     /// <since>5.0</since>
     [ConstOperation]
     public double NormalizedParameterAt(double intervalParameter)
@@ -550,7 +550,7 @@ namespace Rhino.Geometry
 
     ///<summary>Converts interval value, or pair of values, to normalized parameter.</summary>
     ///<returns>Normalized parameter x so that min*(1.0-x) + max*x = intervalParameter.</returns>
-    ///<seealso>ParameterAt</seealso>
+    ///<seealso cref="ParameterIntervalAt"/>
     /// <since>5.0</since>
     [ConstOperation]
     public Interval NormalizedIntervalAt(Interval intervalParameter)

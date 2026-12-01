@@ -1479,22 +1479,18 @@ namespace Rhino.DocObjects
       UnsafeNativeMethods.ON_Material_ClearMaterialChannels(ptr_this);
       GC.KeepAlive(this);
     }
-#endif
 
     /// <since>5.0</since>
     public bool CommitChanges()
     {
-#if RHINO_SDK
       if (m_id == Guid.Empty || IsDocumentControlled)
         return false;
       var ptr_this = NonConstPointer();
       bool rc = UnsafeNativeMethods.CRhinoMaterialTable_CommitChanges(m_doc.RuntimeSerialNumber, ptr_this, m_id);
       GC.KeepAlive(this);
       return rc;
-#else
-      return true;
-#endif
     }
+#endif
 
     #region user strings
     /// <summary>

@@ -128,20 +128,18 @@ namespace Rhino.DocObjects
     public static Linetype Dots => NewBuiltIn(-9);
     #endregion
 
+#if RHINO_SDK
     /// <since>5.0</since>
     public bool CommitChanges()
     {
-#if RHINO_SDK
       if (m_id == Guid.Empty || IsDocumentControlled)
         return false;
       IntPtr pThis = NonConstPointer();
       bool rc = UnsafeNativeMethods.CRhinoLinetypeTable_CommitChanges(m_doc.RuntimeSerialNumber, pThis, m_id);
       GC.KeepAlive(this);
       return rc;
-#else
-      return true;
-#endif
     }
+#endif
 
     internal override IntPtr _InternalGetConstPointer()
     {
@@ -256,6 +254,7 @@ namespace Rhino.DocObjects
       get { return GetInt(UnsafeNativeMethods.LinetypeInteger.SegmentCount); }
     }
 
+#if RHINO_SDK
     /// <summary>
     /// true if this linetype has been modified by LinetypeTable.ModifyLinetype()
     /// and the modifications can be undone.
@@ -265,18 +264,13 @@ namespace Rhino.DocObjects
     {
       get
       {
-#if RHINO_SDK
         if (null == m_doc)
           return false;
         int index = Index;
         return UnsafeNativeMethods.CRhinoLinetype_IsModified(m_doc.RuntimeSerialNumber, index);
-#else
-        return false;
-#endif
       }
     }
 
-#if RHINO_SDK
     /// <summary>
     /// Returns true if the linetype is in use by a Rhino object, 
     /// a layer, an instance definition, or a section style.
@@ -448,6 +442,7 @@ namespace Rhino.DocObjects
       GC.KeepAlive(this);
     }
 
+#if RHINO_SDK
     /// <summary>
     /// Returns true if the pattern is locked and cannot be modified.
     /// </summary>
@@ -456,15 +451,12 @@ namespace Rhino.DocObjects
     {
       get
       {
-#if RHINO_SDK
         if (null == m_doc)
           return false;
         return UnsafeNativeMethods.CRhinoLinetypeTable_PatternIsLocked(m_doc.RuntimeSerialNumber, Index);
-#else
-        return false;
-#endif
       }
     }
+#endif
 
 #endregion
 

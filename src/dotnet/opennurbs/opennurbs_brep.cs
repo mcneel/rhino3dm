@@ -395,7 +395,8 @@ namespace Rhino.Geometry
 
 #endif
 
-  /// <summary>  /// Boundary Representation. A surface or polysurface along with trim curve information.
+  /// <summary>
+  /// Boundary Representation. A surface or polysurface along with trim curve information.
   /// </summary>
   [Serializable]
   public class Brep : GeometryBase
