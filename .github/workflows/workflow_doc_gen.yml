@@ -19,6 +19,12 @@ jobs:
     name: ${{ matrix.slug }}
     runs-on: ubuntu-latest
 
+    # One run per set at a time: each deploy force-pushes the app, so two at once race. A second
+    # dispatch waits for the running one rather than cancelling it mid-push.
+    concurrency:
+      group: doc-gen-${{ matrix.slug }}
+      cancel-in-progress: false
+
     # One documentation set per entry. The slug names the heroku app (mcneel-apidocs-<slug>), the
     # path CloudFront forwards under, and the artifact, because all three follow from it.
     # kind picks the build steps; each kind writes its deployable site to ./deploy.
@@ -102,20 +108,25 @@ jobs:
 
       - name: deploy to heroku
         if: inputs.deploy
+        # secrets reach the scripts through env, not pasted into the script text
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY_EHSAN }}
         run: |
           cd deploy
           git init -q
           git config user.email "bozo@mcneel.com"
           git config user.name "Bozo"
-          git remote add heroku https://heroku:${{ secrets.HEROKU_API_KEY_EHSAN }}@git.heroku.com/mcneel-apidocs-${{ matrix.slug }}.git
+          git remote add heroku "https://heroku:${HEROKU_API_KEY}@git.heroku.com/mcneel-apidocs-${{ matrix.slug }}.git"
           git add .
           git commit -q -m "publish ${{ matrix.title }} from github.com/mcneel/rhino3dm: ${{ github.ref_name }}"
           git push heroku HEAD:master --force
 
       - name: invalidate cloudfront cache
         if: inputs.deploy
+        env:
+          MCNEEL_API_KEY: ${{ secrets.MCNEEL_API_KEY }}
         run: |
           curl --fail-with-body --location 'https://api.mcneel.com/cloudfront/invalidate' \
-            --header 'Authorization: Basic ${{ secrets.MCNEEL_API_KEY }}' \
+            --header "Authorization: Basic ${MCNEEL_API_KEY}" \
             --header 'Content-Type: application/json' \
             --data '{"url":"https://developer.rhino3d.com/api/${{ matrix.slug }}/*"}'
