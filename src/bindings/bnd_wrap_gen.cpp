@@ -37,6 +37,7 @@
 #include "bnd_viewinfo_gen.h"
 #include "bnd_point_gen.h"
 #include "bnd_textdot_gen.h"
+#include "bnd_detailview_gen.h"
 #include "bnd_hatch_gen.h"
 #include "bnd_subd_gen.h"
 #include "bnd_filereference_gen.h"
@@ -163,6 +164,7 @@ BND_CommonObject* RH3DM_Wrap_CommonObject(ON_Object* p)
   if (ON_Annotation* d = ON_Annotation::Cast(p)) return new BND_AnnotationBase(d);
   if (ON_Brep* d = ON_Brep::Cast(p)) return new BND_Brep(d);
   if (ON_Curve* d = ON_Curve::Cast(p)) return new BND_Curve(d);
+  if (ON_DetailView* d = ON_DetailView::Cast(p)) return new BND_DetailView(d);
   if (ON_DimStyle* d = ON_DimStyle::Cast(p)) return new BND_DimensionStyle(d);
   if (ON_EmbeddedFile* d = ON_EmbeddedFile::Cast(p)) return new BND_File3dmEmbeddedFile(d);
   if (ON_ModelGeometryComponent* d = ON_ModelGeometryComponent::Cast(p)) return new BND_File3dmObject(d);
@@ -217,6 +219,7 @@ BND_GeometryBase* RH3DM_Wrap_GeometryBase(ON_Geometry* p)
   if (ON_Annotation* d = ON_Annotation::Cast(p)) return new BND_AnnotationBase(d);
   if (ON_Brep* d = ON_Brep::Cast(p)) return new BND_Brep(d);
   if (ON_Curve* d = ON_Curve::Cast(p)) return new BND_Curve(d);
+  if (ON_DetailView* d = ON_DetailView::Cast(p)) return new BND_DetailView(d);
   if (ON_Hatch* d = ON_Hatch::Cast(p)) return new BND_Hatch(d);
   if (ON_InstanceRef* d = ON_InstanceRef::Cast(p)) return new BND_InstanceReferenceGeometry(d);
   if (ON_Light* d = ON_Light::Cast(p)) return new BND_Light(d);
@@ -428,6 +431,12 @@ BND_TextDot* RH3DM_Wrap_TextDot(ON_TextDot* p)
 {
   if (!p) return nullptr;
   return new BND_TextDot(p);
+}
+
+BND_DetailView* RH3DM_Wrap_DetailView(ON_DetailView* p)
+{
+  if (!p) return nullptr;
+  return new BND_DetailView(p);
 }
 
 BND_Hatch* RH3DM_Wrap_Hatch(ON_Hatch* p)
@@ -663,6 +672,7 @@ BND_GeometryBase* RH3DM_View_GeometryBase(ONX_Model* model, ON_UUID id, const ON
   if (ON_Annotation::Cast(p)) return RH3DM_Primed(new BND_AnnotationBase(model, id), p);
   if (ON_Brep::Cast(p)) return RH3DM_Primed(new BND_Brep(model, id), p);
   if (ON_Curve::Cast(p)) return RH3DM_Primed(new BND_Curve(model, id), p);
+  if (ON_DetailView::Cast(p)) return RH3DM_Primed(new BND_DetailView(model, id), p);
   if (ON_Hatch::Cast(p)) return RH3DM_Primed(new BND_Hatch(model, id), p);
   if (ON_InstanceRef::Cast(p)) return RH3DM_Primed(new BND_InstanceReferenceGeometry(model, id), p);
   if (ON_Light::Cast(p)) return RH3DM_Primed(new BND_Light(model, id), p);

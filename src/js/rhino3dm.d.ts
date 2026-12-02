@@ -4865,6 +4865,42 @@ declare module 'rhino3dm' {
 	}
 
 	/**
+	 * Represents a view of the model placed on a page layout.
+	 */
+	class DetailView extends GeometryBase {
+		/**
+		 * Computes an estimate of the number of bytes that this object is using in memory.
+		 *
+		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
+		 * @returns An estimated memory footprint.
+		 */
+		static computeMemoryEstimate(obj: CommonObject): number;
+		/**
+		 * The object a dict from `Encode` describes (rhino3dm only).
+		 * @param jsonObject A dict as `Encode` returns it.
+		 */
+		static decode(jsonObject: Record<string, any>): CommonObject;
+		/**
+		 * Gets or sets whether the view is parallel.
+		 */
+		isParallelProjection: boolean;
+		/**
+		 * Gets or sets whether the view is perspective.
+		 */
+		isPerspectiveProjection: boolean;
+		/**
+		 * Gets or sets whether the view is locked.
+		 */
+		isProjectionLocked: boolean;
+		/**
+		 * Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
+		 *
+		 * This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+		 */
+		readonly pageToModelRatio: number;
+	}
+
+	/**
 	 * Base class for dimensions
 	 */
 	class Dimension extends AnnotationBase {
@@ -20299,6 +20335,7 @@ declare module 'rhino3dm' {
 		Decal: typeof Decal;
 		Decals: typeof Decals;
 		DecalsIter: typeof DecalsIter;
+		DetailView: typeof DetailView;
 		Dimension: typeof Dimension;
 		DimensionStyle: typeof DimensionStyle;
 		Dithering: typeof Dithering;
