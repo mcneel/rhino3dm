@@ -18608,6 +18608,40 @@ class TextDot(GeometryBase):
     def Text(self, arg: str, /) -> None:
         ...
 
+class DetailView(GeometryBase):
+    """Represents a view of the model placed on a page layout."""
+
+    @property
+    def IsParallelProjection(self) -> bool:
+        """Gets or sets whether the view is parallel."""
+
+    @IsParallelProjection.setter
+    def IsParallelProjection(self, arg: bool, /) -> None:
+        ...
+
+    @property
+    def IsPerspectiveProjection(self) -> bool:
+        """Gets or sets whether the view is perspective."""
+
+    @IsPerspectiveProjection.setter
+    def IsPerspectiveProjection(self, arg: bool, /) -> None:
+        ...
+
+    @property
+    def IsProjectionLocked(self) -> bool:
+        """Gets or sets whether the view is locked."""
+
+    @IsProjectionLocked.setter
+    def IsProjectionLocked(self, arg: bool, /) -> None:
+        ...
+
+    @property
+    def PageToModelRatio(self) -> float:
+        """Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
+
+        This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+        """
+
 class Hatch(GeometryBase):
     """Represents a hatch in planar boundary loop or loops. This is a 2d entity with a plane defining a local coordinate system. The loops, patterns, angles, etc are all in this local coordinate system. The Hatch object manages the plane and loop array Fill definitions are in the HatchPattern or class derived from HatchPattern Hatch has an index to get the pattern definition from the pattern table."""
 

@@ -524,6 +524,12 @@ js  Decals.iterator [function]
 js  Decals.remove [function]
 js  Decals.removeAllDecals [function]
 js  DecalsIter.next [function]
+js  DetailView.computeMemoryEstimate [class_function]
+js  DetailView.decode [class_function]
+js  DetailView.isParallelProjection [property]
+js  DetailView.isPerspectiveProjection [property]
+js  DetailView.isProjectionLocked [property]
+js  DetailView.pageToModelRatio [property]
 js  Dimension.altLengthFactor [property]
 js  Dimension.altLengthResolution [property]
 js  Dimension.altLengthRoundoff [property]
@@ -3771,6 +3777,10 @@ py  Decals.__iter__()
 py  Decals.__len__()
 py  DecalsIter.__iter__()
 py  DecalsIter.__next__()
+py  DetailView.IsParallelProjection [property rw]
+py  DetailView.IsPerspectiveProjection [property rw]
+py  DetailView.IsProjectionLocked [property rw]
+py  DetailView.PageToModelRatio [property ro]
 py  Dimension.AltLengthFactor [property rw]
 py  Dimension.AltLengthResolution [property rw]
 py  Dimension.AltLengthRoundoff [property rw]
