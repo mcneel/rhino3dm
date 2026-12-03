@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -274,6 +275,11 @@ bool BND_SubDEdgeSharpness::EqualTrend(BND_SubDEdgeSharpness s0, BND_SubDEdgeSha
 bool BND_SubDEdgeSharpness::EqualDelta(BND_SubDEdgeSharpness s0, BND_SubDEdgeSharpness s1)
 {
   return ON_SubDEdgeSharpness_EqualDelta(RH3DM_Val(s0), RH3DM_Val(s1));
+}
+
+double BND_SubDEdgeSharpness::VertexSharpness(RH3DM_SubDVertexTag vertexTag, double interiorCreaseVertexSharpness, unsigned int sharpEdgeEndCount, double maximumEdgeEndSharpness)
+{
+  return ON_SubDEdgeSharpness_VertexSharpness(RH3DM_EnumArg((int)(vertexTag)), interiorCreaseVertexSharpness, sharpEdgeEndCount, maximumEdgeEndSharpness);
 }
 
 bool BND_SubDEdgeSharpness::Equals(BND_SubDEdgeSharpness other) const

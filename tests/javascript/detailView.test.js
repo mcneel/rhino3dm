@@ -44,3 +44,14 @@ test('detailViewSetProjection', () => {
   d.isPerspectiveProjection = true
   expect([d.isParallelProjection, d.isPerspectiveProjection, d.pageToModelRatio]).toEqual([false, true, 0])
 })
+
+test('detailViewSetScale', () => {
+  // setScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it
+  const d = details(helpers.readModel(rhino, 'layouts.3dm'))[0][1]
+  expect(d.setScale(1, rhino.LengthUnit.meters, 10, rhino.LengthUnit.millimeters)).toBe(true)
+  expect(d.pageToModelRatio).toBe(0.01)
+  expect(d.setScale(1, rhino.LengthUnit.inches, 1, rhino.LengthUnit.inches)).toBe(true)
+  expect(d.pageToModelRatio).toBe(1)
+  d.isPerspectiveProjection = true
+  expect(d.setScale(1, rhino.LengthUnit.meters, 10, rhino.LengthUnit.millimeters)).toBe(false)
+})

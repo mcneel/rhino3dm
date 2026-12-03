@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -37,6 +38,7 @@
 #include "bnd_sphere_gen.h"
 #include "bnd_torus_gen.h"
 #include "bnd_vector3f_gen.h"
+#include "bnd_common_gen.h"   // C declarations for native calls
 
 double RH3DM_RhinoMath::ToRadians(double degrees)
 {
@@ -56,6 +58,21 @@ bool RH3DM_RhinoMath::IsValidDouble(double x)
 bool RH3DM_RhinoMath::IsValidSingle(float x)
 {
   return (x != UnsetSingle) && (!std::isinf(x)) && (!std::isnan(x));
+}
+
+double RH3DM_RhinoMath::UnitScale(RH3DM_UnitSystem from, RH3DM_UnitSystem to)
+{
+  return ONC_UnitScale(RH3DM_EnumArg((int)(from)), RH3DM_EnumArg((int)(to)));
+}
+
+double RH3DM_RhinoMath::UnitScale(RH3DM_UnitSystem from, double fromMetersPerUnit, RH3DM_UnitSystem to, double toMetersPerUnit)
+{
+  return ONC_UnitScale2(RH3DM_EnumArg((int)(from)), fromMetersPerUnit, RH3DM_EnumArg((int)(to)), toMetersPerUnit);
+}
+
+double RH3DM_RhinoMath::MetersPerUnit(RH3DM_UnitSystem units)
+{
+  return ONC_MetersPerLengthUnit(RH3DM_EnumArg((int)(units)));
 }
 
 int RH3DM_RhinoMath::Clamp(int value, int bound1, int bound2)

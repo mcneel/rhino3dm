@@ -530,6 +530,7 @@ js  DetailView.isParallelProjection [property]
 js  DetailView.isPerspectiveProjection [property]
 js  DetailView.isProjectionLocked [property]
 js  DetailView.pageToModelRatio [property]
+js  DetailView.setScale [function]
 js  Dimension.altLengthFactor [property]
 js  Dimension.altLengthResolution [property]
 js  Dimension.altLengthRoundoff [property]
@@ -1174,6 +1175,7 @@ js  File3dmSettings.modelBasepoint [property]
 js  File3dmSettings.modelDistanceDisplayPrecision [property]
 js  File3dmSettings.modelRelativeTolerance [property]
 js  File3dmSettings.modelUnitSystem [property]
+js  File3dmSettings.modelUnits [property]
 js  File3dmSettings.modelUrl [property]
 js  File3dmSettings.pageAbsoluteTolerance [property]
 js  File3dmSettings.pageAngleToleranceDegrees [property]
@@ -1181,6 +1183,7 @@ js  File3dmSettings.pageAngleToleranceRadians [property]
 js  File3dmSettings.pageDistanceDisplayPrecision [property]
 js  File3dmSettings.pageRelativeTolerance [property]
 js  File3dmSettings.pageUnitSystem [property]
+js  File3dmSettings.pageUnits [property]
 js  File3dmSettings.renderSettings [property]
 js  File3dmSettings.saveTextureBitmapsInFile [property]
 js  File3dmShutLining.addCurve [function]
@@ -1502,6 +1505,30 @@ js  Leader.leaderTextVerticalAlignment [property]
 js  Leader.plainTextToRtf [class_function]
 js  Leader.points2D [property]
 js  Leader.points3D [property]
+js  LengthUnit.centimeters [class_function]
+js  LengthUnit.compareTo [function]
+js  LengthUnit.constructor<>
+js  LengthUnit.equals [function]
+js  LengthUnit.feet [class_function]
+js  LengthUnit.fromCustomUnitSystem [class_function]
+js  LengthUnit.fromKnownUnitSystem [class_function]
+js  LengthUnit.inches [class_function]
+js  LengthUnit.isCustom [class_function]
+js  LengthUnit.isKnownLengthUnit [class_function]
+js  LengthUnit.isKnownUnitSystem [function]
+js  LengthUnit.isNone [class_function]
+js  LengthUnit.isUnset [class_function]
+js  LengthUnit.kilometers [class_function]
+js  LengthUnit.meters [class_function]
+js  LengthUnit.miles [class_function]
+js  LengthUnit.millimeters [class_function]
+js  LengthUnit.name [property]
+js  LengthUnit.none [class_function]
+js  LengthUnit.scale [class_function]
+js  LengthUnit.size [function]
+js  LengthUnit.toUnitSystem [function]
+js  LengthUnit.unset [class_function]
+js  LengthUnit.yards [class_function]
 js  Light.ambient [property]
 js  Light.attenuationVector [property]
 js  Light.computeMemoryEstimate [class_function]
@@ -3781,6 +3808,7 @@ py  DetailView.IsParallelProjection [property rw]
 py  DetailView.IsPerspectiveProjection [property rw]
 py  DetailView.IsProjectionLocked [property rw]
 py  DetailView.PageToModelRatio [property ro]
+py  DetailView.SetScale(modelLength, modelUnits, pageLength, pageUnits)
 py  Dimension.AltLengthFactor [property rw]
 py  Dimension.AltLengthResolution [property rw]
 py  Dimension.AltLengthRoundoff [property rw]
@@ -3988,6 +4016,7 @@ py  EarthAnchorPoint.EarthLocationIsSet()
 py  EarthAnchorPoint.GetEarthAnchorPlane()
 py  EarthAnchorPoint.GetModelCompass()
 py  EarthAnchorPoint.GetModelToEarthTransform(modelUnitSystem)
+py  EarthAnchorPoint.GetModelToEarthTransform(modelUnits)
 py  EarthAnchorPoint.KMLOrientationHeadingAngleDegrees [property ro]
 py  EarthAnchorPoint.KMLOrientationHeadingAngleRadians [property ro]
 py  EarthAnchorPoint.KMLOrientationRollAngleDegrees [property ro]
@@ -4452,6 +4481,7 @@ py  File3dmSettings.ModelBasepoint [property rw]
 py  File3dmSettings.ModelDistanceDisplayPrecision [property rw]
 py  File3dmSettings.ModelRelativeTolerance [property rw]
 py  File3dmSettings.ModelUnitSystem [property rw]
+py  File3dmSettings.ModelUnits [property rw]
 py  File3dmSettings.ModelUrl [property rw]
 py  File3dmSettings.PageAbsoluteTolerance [property rw]
 py  File3dmSettings.PageAngleToleranceDegrees [property rw]
@@ -4459,6 +4489,7 @@ py  File3dmSettings.PageAngleToleranceRadians [property rw]
 py  File3dmSettings.PageDistanceDisplayPrecision [property rw]
 py  File3dmSettings.PageRelativeTolerance [property rw]
 py  File3dmSettings.PageUnitSystem [property rw]
+py  File3dmSettings.PageUnits [property rw]
 py  File3dmSettings.RenderSettings [property ro]
 py  File3dmSettings.SaveTextureBitmapsInFile [property rw]
 py  File3dmShutLining.AddCurve()
@@ -4771,6 +4802,30 @@ py  Leader.LeaderTextVerticalAlignment [property rw]
 py  Leader.Points2D [property rw]
 py  Leader.Points3D [property rw]
 py  Leader.__init__()
+py  LengthUnit.Centimeters [property ro static]
+py  LengthUnit.CompareTo(other)
+py  LengthUnit.Equals(other)
+py  LengthUnit.Feet [property ro static]
+py  LengthUnit.FromCustomUnitSystem(name, customUnitSize, knownUnitSystem) [static]
+py  LengthUnit.FromKnownUnitSystem(knownUnitSystem) [static]
+py  LengthUnit.Inches [property ro static]
+py  LengthUnit.IsCustom(unit) [static]
+py  LengthUnit.IsKnownLengthUnit(unitSystem) [static]
+py  LengthUnit.IsKnownUnitSystem()
+py  LengthUnit.IsNone(unit) [static]
+py  LengthUnit.IsUnset(unit) [static]
+py  LengthUnit.Kilometers [property ro static]
+py  LengthUnit.Meters [property ro static]
+py  LengthUnit.Miles [property ro static]
+py  LengthUnit.Millimeters [property ro static]
+py  LengthUnit.Name [property ro]
+py  LengthUnit.None_ [property ro static]
+py  LengthUnit.Scale(from, to) [static]
+py  LengthUnit.Size(unit)
+py  LengthUnit.ToUnitSystem()
+py  LengthUnit.Unset [property ro static]
+py  LengthUnit.Yards [property ro static]
+py  LengthUnit.__init__()
 py  Light.Ambient [property rw]
 py  Light.AttenuationVector [property rw]
 py  Light.CoordinateSystem [property ro]
@@ -4863,6 +4918,7 @@ py  LinearDimension.ExtensionLine1End [property rw]
 py  LinearDimension.ExtensionLine2End [property rw]
 py  LinearDimension.Get3dPoints()
 py  LinearDimension.GetDisplayLines(style, scale)
+py  LinearDimension.GetDistanceDisplayText(units, style)
 py  LinearDimension.GetDistanceDisplayText(unitsystem, style)
 py  LinearDimension.GetTextRectangle()
 py  LinearDimension.SetLocations(extensionLine1End, extensionLine2End, pointOnDimensionLine)
@@ -5427,6 +5483,7 @@ py  OrdinateDimension.DefPoint [property rw]
 py  OrdinateDimension.Direction [property rw]
 py  OrdinateDimension.Get3dPoints()
 py  OrdinateDimension.GetDisplayLines(style, scale)
+py  OrdinateDimension.GetDistanceDisplayText(units, style)
 py  OrdinateDimension.GetDistanceDisplayText(unitsystem, style)
 py  OrdinateDimension.GetTextRectangle()
 py  OrdinateDimension.KinkOffset1 [property rw]
@@ -5894,6 +5951,7 @@ py  RadialDimension.Create(dimStyle, dimtype, plane, centerpoint, radiuspoint, d
 py  RadialDimension.DimlinePoint [property rw]
 py  RadialDimension.Get3dPoints()
 py  RadialDimension.GetDisplayLines(style, scale)
+py  RadialDimension.GetDistanceDisplayText(units, style)
 py  RadialDimension.GetDistanceDisplayText(unitsystem, style)
 py  RadialDimension.GetTextRectangle()
 py  RadialDimension.IsDiameterDimension [property ro]

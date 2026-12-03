@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"

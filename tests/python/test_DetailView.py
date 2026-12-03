@@ -36,6 +36,16 @@ class TestDetailView(unittest.TestCase):
         d.IsPerspectiveProjection = True
         self.assertEqual((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), (False, True, 0))
 
+    def test_detailViewSetScale(self):
+        """SetScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it."""
+        d = details(helpers.read_model('layouts.3dm'))[0][1]
+        self.assertTrue(d.SetScale(1, rhino3dm.LengthUnit.Meters, 10, rhino3dm.LengthUnit.Millimeters))
+        self.assertEqual(d.PageToModelRatio, 0.01)
+        self.assertTrue(d.SetScale(1, rhino3dm.LengthUnit.Inches, 1, rhino3dm.LengthUnit.Inches))
+        self.assertEqual(d.PageToModelRatio, 1)
+        d.IsPerspectiveProjection = True
+        self.assertFalse(d.SetScale(1, rhino3dm.LengthUnit.Meters, 10, rhino3dm.LengthUnit.Millimeters))
+
 
 if __name__ == '__main__':
     unittest.main()

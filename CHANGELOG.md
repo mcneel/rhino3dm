@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - (py, js) `DetailView`: the details on a model's layouts read as `DetailView` geometry instead of `None`/`null`, with RhinoCommon's `IsParallelProjection`, `IsPerspectiveProjection`, `IsProjectionLocked` and `PageToModelRatio` (JS: `isParallelProjection`, ...). `SetScale` is not available yet.
+- (py, js) `LengthUnit`: RhinoCommon's length units (`LengthUnit.Millimeters`, ..., `FromKnownUnitSystem`, `FromCustomUnitSystem`, `ToUnitSystem`, `Scale`, `Size`, `Name`, `CompareTo`; Python: `LengthUnit.None_`, as enums spell `None`). With it: `DetailView.SetScale`, `File3dmSettings.ModelUnits` / `PageUnits` (custom units included), and the `LengthUnit` overloads of `EarthAnchorPoint.GetModelToEarthTransform` and the dimensions' `GetDistanceDisplayText` (Python). Not bound: `LengthUnit.Symbol` and `ToUnitSystem(out factor, unitSystems)`.
 
 ## [9.2.0-beta.2] - 2026.11.23
 

@@ -762,6 +762,17 @@ class SectionLabelStyle(enum.IntEnum):
     TextFromName = 2
     """Label shown as text with content from name"""
 
+class Shapes(enum.IntEnum):
+    Square = 0
+    Wide = 1
+
+class Sizes(enum.IntEnum):
+    Unset = 0
+    Tiny = 1
+    Small = 2
+    Medium = 3
+    Large = 4
+
 class SphereSphereIntersection(enum.IntEnum):
     """Represents all possible cases of a Sphere|Sphere intersection event."""
     None_ = 0
@@ -8631,6 +8642,143 @@ class PageSettings:
     @PrinterName.setter
     def PrinterName(self, arg: str, /) -> None:
         ...
+
+class LengthUnit:
+    """Represents a length unit."""
+
+    def __init__(self) -> None:
+        """Every field zero: C#'s `default(LengthUnit)`."""
+
+    def Equals(self, other: LengthUnit) -> bool:
+        """Indicates whether the current object is equal to another object of the same type.
+
+        Name is ignored on the comparison (Meters and Metres are considered the same)
+
+        Returns:
+            true if the current object is equal to the `other` object otherwise false.
+        """
+
+    def CompareTo(self, other: LengthUnit) -> int:
+        """Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object.
+
+        Name is ignored on the comparison (Meters and Metres are considered the same)
+
+        Args:
+            other: A `LengthUnit` to compare with this instance.
+
+        Returns:
+            A value that indicates the relative order of the objects being compared.
+        """
+    None_: LengthUnit = ...
+    """RhinoCommon's `None` (`LengthUnit.None` is not Python syntax). No unit"""
+    Unset: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Millimeters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Centimeters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Meters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Kilometers: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Inches: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Feet: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Yards: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Miles: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+
+    @property
+    def Name(self) -> str:
+        """Non localized lower case plural unit name."""
+
+    @staticmethod
+    def IsNone(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is None."""
+
+    @staticmethod
+    def IsUnset(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is Unset."""
+
+    @staticmethod
+    def IsCustom(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is a custom unit."""
+
+    def IsKnownUnitSystem(self) -> tuple[bool, UnitSystem]:
+        """Determines whether the instance value is a known unit system.
+
+        Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+
+        Returns:
+            True when this instance value is a valid known `UnitSystem`, False otherwise.
+        """
+
+    @staticmethod
+    def IsKnownLengthUnit(unitSystem: UnitSystem) -> tuple[bool, LengthUnit]:
+        """Determines whether the provided value is a known unit system.
+
+        Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+
+        Returns:
+            True when provided `lengthUnit` value is a valid known `UnitSystem`, False otherwise.
+        """
+
+    @staticmethod
+    def FromCustomUnitSystem(name: str, customUnitSize: float, knownUnitSystem: UnitSystem) -> LengthUnit:
+        """Creates a custom `LengthUnit` based on its size expressed on a known `UnitSystem`.
+
+        Args:
+            name: Name of the custom unit
+            customUnitSize: Meters per custom unit in case `knownUnitSystem` is omitted
+            knownUnitSystem: A known unit system. Meters when omitted
+
+        Raises:
+            ArgumentNullException: When `name` is null
+            ArgumentException: When `customUnitSize` is not a positive finite number
+        """
+
+    @staticmethod
+    def FromKnownUnitSystem(knownUnitSystem: UnitSystem) -> LengthUnit:
+        """Constructs a `LengthUnit` from a `UnitSystem`.
+
+        Args:
+            knownUnitSystem: A known unit system.
+        """
+
+    def ToUnitSystem(self) -> tuple[UnitSystem, float]:
+        """Returns a `UnitSystem` equivalent to this instance and its size expressed on meters.
+
+        Returns:
+            A `UnitSystem` value.
+        """
+
+    def Size(self, unit: LengthUnit) -> float:
+        """Returns the size of this unit expressed on a different length unit.
+
+        Size of None is always 1.0 expressed on any other length unit.
+
+        Size of Unset is always NaN expressed on any other length unit.
+
+        Args:
+            unit: Size unit.
+
+        Returns:
+            The size of this length unit expressed on the specified length `unit`.
+        """
+
+    @staticmethod
+    def Scale(from_: LengthUnit, to: LengthUnit) -> float:
+        """Computes the scale factor for changing a measurement on different units.
+
+        Args:
+            from: The units to convert from.
+            to: The units to convert measurements into.
+
+        Returns:
+            A unit scale factor.
+        """
 
 class Point3dList:
     """Represents a list of `Point3d`."""
@@ -18272,6 +18420,7 @@ class EarthAnchorPoint:
             A plane value. This might be invalid on error.
         """
 
+    @overload
     def GetModelToEarthTransform(self, modelUnitSystem: UnitSystem) -> Transform:
         """Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
 
@@ -18286,6 +18435,21 @@ class EarthAnchorPoint:
             Transform on success. Invalid Transform on error.
 
         Deprecated since 9.0.
+        """
+
+    @overload
+    def GetModelToEarthTransform(self, modelUnits: LengthUnit) -> Transform:
+        """Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
+
+        If M is a point in model coordinates and E = model_to_earth*M, then E.x = latitude in decimal degrees E.y = longitude in decimal degrees E.z = elevation in meters above mean sea level Because the earth is not flat, there is a small amount of error when using a linear transformation to calculate oblate spherical coordinates. This error is small. If the distance from P to M is d meters, then the approximation error is latitude error <= longitude error <= elevation error <= 6379000*((1 + (d/6356000)^2)-1) meters
+
+        In particular, if every point in the model is within 1000 meters of the m_model_basepoint, then the maximum approximation errors are latitude error <= longitude error <= elevation error <= 8 centimeters.
+
+        Args:
+            modelUnits: The model length unit.
+
+        Returns:
+            Transform on success. Invalid Transform on error.
         """
 
     @property
@@ -18640,6 +18804,34 @@ class DetailView(GeometryBase):
         """Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
 
         This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+        """
+
+    @overload
+    def SetScale(self, modelLength: float, modelUnits: LengthUnit, pageLength: float, pageUnits: LengthUnit) -> bool:
+        """Sets the detail viewport's projection so geometry is displayed at a certain scale.
+
+        Args:
+            modelLength: Reference model length.
+            modelUnits: Units for model length.
+            pageLength: Length on page that the modelLength should equal.
+            pageUnits: Units for page length.
+
+        Returns:
+            true on success. false if the DetailView projection is perspective or input values are incongruous.
+        """
+
+    @overload
+    def SetScale(self, modelLength: float, modelUnits: UnitSystem, pageLength: float, pageUnits: UnitSystem) -> bool:
+        """Sets the detail viewport's projection so geometry is displayed at a certain scale.
+
+        Args:
+            modelLength: Reference model length.
+            modelUnits: Units for model length.
+            pageLength: Length on page that the modelLength should equal.
+            pageUnits: Units for page length.
+
+        Returns:
+            true on success. false if the DetailView projection is perspective or input values are incongruous.
         """
 
 class Hatch(GeometryBase):
@@ -21043,7 +21235,17 @@ class Dimension(AnnotationBase):
     def ToleranceUpperValue(self, arg: float, /) -> None:
         ...
 
+    @overload
     def UpdateDimensionText(self, style: DimensionStyle, units: UnitSystem) -> None:
+        """Remakes dimension text geometry object and sets it on the dimension.
+
+        Args:
+            style: The dimension style.
+            units: The length units.
+        """
+
+    @overload
+    def UpdateDimensionText(self, style: DimensionStyle, units: LengthUnit) -> None:
         """Remakes dimension text geometry object and sets it on the dimension.
 
         Args:
@@ -21199,8 +21401,13 @@ class LinearDimension(Dimension):
             true = success
         """
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def Aligned(self) -> bool:
@@ -21477,8 +21684,13 @@ class RadialDimension(Dimension):
     def Get3dPoints(self) -> tuple[bool, Point3d, Point3d, Point3d, Point3d]:
         """Get locations of dimension's 3d points"""
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def KneePoint(self) -> Point2d:
@@ -21617,8 +21829,13 @@ class OrdinateDimension(Dimension):
     def Get3dPoints(self) -> tuple[bool, Point3d, Point3d, Point3d, Point3d, Point3d]:
         """Get locations of dimension's 3d points"""
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def KinkOffset1(self) -> float:
@@ -24779,11 +24996,27 @@ class File3dmSettings:
         ...
 
     @property
+    def ModelUnits(self) -> LengthUnit:
+        """Gets or sets the model length units, using `Rhino.LengthUnit` value."""
+
+    @ModelUnits.setter
+    def ModelUnits(self, arg: LengthUnit, /) -> None:
+        ...
+
+    @property
     def PageAngleToleranceDegrees(self) -> float:
         """Gets or sets the page space angle tolerance."""
 
     @PageAngleToleranceDegrees.setter
     def PageAngleToleranceDegrees(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def PageUnits(self) -> LengthUnit:
+        """Gets or sets the page length units, using `Rhino.LengthUnit` value."""
+
+    @PageUnits.setter
+    def PageUnits(self, arg: LengthUnit, /) -> None:
         ...
 
 class File3dmStringTable:

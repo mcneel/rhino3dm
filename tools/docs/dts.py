@@ -188,7 +188,8 @@ class Py:
                 else:
                     members.setdefault(s.name, []).append(('static' if 'staticmethod' in decos else 'method', s))
             elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name):
-                members.setdefault(s.target.id, []).append(('attr', s))
+                # a static `None_` (LengthUnit) is RhinoCommon's `None`, as on enums
+                members.setdefault('None' if s.target.id == 'None_' else s.target.id, []).append(('attr', s))
 
 
 def tsdoc(d, params=(), indent='\t\t'):

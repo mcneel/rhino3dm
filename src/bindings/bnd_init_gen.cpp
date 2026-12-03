@@ -174,6 +174,7 @@ void initGenConstructionPlaneGridDefaults(rh3dmpymodule&);
 void initGenFile3dmWriteOptions(rh3dmpymodule&);
 void initGenDracoCompressionOptions(rh3dmpymodule&);
 void initGenPageSettings(rh3dmpymodule&);
+void initGenLengthUnit(rh3dmpymodule&);
 void initGenRhinoList(rh3dmpymodule&);
 void initGenPoint3dList(rh3dmpymodule&);
 void initGenPolyline(rh3dmpymodule&);
@@ -538,6 +539,15 @@ void initGeneratedBindings(rh3dmpymodule& m)
       .value("None", RH3DM_SectionLabelStyle::None)
       .value("TextDotFromName", RH3DM_SectionLabelStyle::TextDotFromName)
       .value("TextFromName", RH3DM_SectionLabelStyle::TextFromName);
+  py::enum_<RH3DM_Shapes>(m, "Shapes", py::is_arithmetic())
+      .value("Square", RH3DM_Shapes::Square)
+      .value("Wide", RH3DM_Shapes::Wide);
+  py::enum_<RH3DM_Sizes>(m, "Sizes", py::is_arithmetic())
+      .value("Unset", RH3DM_Sizes::Unset)
+      .value("Tiny", RH3DM_Sizes::Tiny)
+      .value("Small", RH3DM_Sizes::Small)
+      .value("Medium", RH3DM_Sizes::Medium)
+      .value("Large", RH3DM_Sizes::Large);
   py::enum_<RH3DM_SphereSphereIntersection>(m, "SphereSphereIntersection", py::is_arithmetic())
       .value("None", RH3DM_SphereSphereIntersection::None)
       .value("Point", RH3DM_SphereSphereIntersection::Point)
@@ -776,6 +786,7 @@ void initGeneratedBindings(rh3dmpymodule& m)
   initGenFile3dmWriteOptions(m);
   initGenDracoCompressionOptions(m);
   initGenPageSettings(m);
+  initGenLengthUnit(m);
   initGenRhinoList(m);
   initGenPoint3dList(m);
   initGenPolyline(m);
@@ -1453,6 +1464,7 @@ void initGenConstructionPlaneGridDefaults(void);
 void initGenFile3dmWriteOptions(void);
 void initGenDracoCompressionOptions(void);
 void initGenPageSettings(void);
+void initGenLengthUnit(void);
 void initGenRhinoList(void);
 void initGenPoint3dList(void);
 void initGenPolyline(void);
@@ -2117,6 +2129,15 @@ void initGeneratedBindings(void)
       .value("None", RH3DM_SectionLabelStyle::None)
       .value("TextDotFromName", RH3DM_SectionLabelStyle::TextDotFromName)
       .value("TextFromName", RH3DM_SectionLabelStyle::TextFromName);
+  enum_<RH3DM_Shapes>("Shapes")
+      .value("Square", RH3DM_Shapes::Square)
+      .value("Wide", RH3DM_Shapes::Wide);
+  enum_<RH3DM_Sizes>("Sizes")
+      .value("Unset", RH3DM_Sizes::Unset)
+      .value("Tiny", RH3DM_Sizes::Tiny)
+      .value("Small", RH3DM_Sizes::Small)
+      .value("Medium", RH3DM_Sizes::Medium)
+      .value("Large", RH3DM_Sizes::Large);
   enum_<RH3DM_SphereSphereIntersection>("SphereSphereIntersection")
       .value("None", RH3DM_SphereSphereIntersection::None)
       .value("Point", RH3DM_SphereSphereIntersection::Point)
@@ -2355,6 +2376,7 @@ void initGeneratedBindings(void)
   initGenFile3dmWriteOptions();
   initGenDracoCompressionOptions();
   initGenPageSettings();
+  initGenLengthUnit();
   initGenRhinoList();
   initGenPoint3dList();
   initGenPolyline();

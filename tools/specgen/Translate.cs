@@ -79,6 +79,9 @@ static class TranslateCommand
             ["File3dmWriteOptions"] = "BND_File3dmWriteOptions",
             ["DracoCompressionOptions"] = "BND_DracoCompressionOptions",   // G107
             ["PageSettings"] = "BND_PageSettings",
+            // a length unit: known unit system, or custom name + meters per unit
+            // (DetailView.SetScale, File3dmSettings.ModelUnits)
+            ["LengthUnit"] = "BND_LengthUnit",
             // managed-state classes (G80; Luis 2026-10-14, option 4): RhinoList<T> read
             // as RhinoList of Point3d (monomorphized below), its subclasses on it
             ["RhinoList"] = "BND_RhinoListPoint3d",
@@ -473,6 +476,8 @@ class TypeInfo
     public string Cs, Cpp;
     public bool IsStaticClass;
     public List<TypeDeclarationSyntax> Decls;
+    // a C# struct (LengthUnit): a data struct is never null, so its statics return it by value
+    public bool IsStruct => Decls?.Any(d => d is StructDeclarationSyntax) == true;
     public Dictionary<string, string> Fields = new();          // instance fields -> C++ type
     public Dictionary<string, string> FieldCs = new();         // instance fields -> C# type
     public int LayoutSize;                                      // [StructLayout(Size = N)], 0 if none
@@ -991,6 +996,11 @@ class Tx
                 return $"$$enumtype:{ek}$$";
             if (t is QualifiedNameSyntax qen && EnumKey(qen.ToString()) is string qek && qek.Contains('.'))
                 return $"$$enumtype:{qek}$$";                                   // `DimensionStyle.ArrowType` (G122)
+            // `Rhino.LengthUnit`, `Rhino.UnitSystem` (DetailView.SetScale): a namespace qualifier, not a
+            // nesting type -- the type as named without it
+            if (t is QualifiedNameSyntax nsq && nsq.Left.ToString() is var nsl && (nsl == "Rhino" || nsl.StartsWith("Rhino."))
+                && nsl.Split('.').Last() is var nsLast && !All.ContainsKey(nsLast) && !Enums.ContainsKey(nsLast) && ClassOf(nsq.Left) == null)
+                return Type(nsq.Right);
             if (ClassOf(t) is string ccn) return $"$$class:{ccn}$$";
             // System.Drawing.Color passes through to the generated siblings unopened (G79)
             if (t.ToString() is "Color" or "System.Drawing.Color" or "Drawing.Color") return "BND_Color";
@@ -1601,7 +1611,10 @@ class Tx
             var nm = Rn(p.Identifier.Text);
             Scope[p.Identifier.Text] = p.Type.ToString();
             var def = "";
-            if (p.Default != null && allowDefaults) def = " = " + Expr(p.Default.Value);
+            if (p.Default != null && allowDefaults)
+                def = ty == "std::wstring" && p.Default.Value.IsKind(SyntaxKind.NullLiteralExpression)
+                    ? " = std::wstring()"                       // `string name = null`: empty stands for null (G79)
+                    : " = " + Expr(p.Default.Value);
             // a sequence: by reference, const unless the body writes it -- then C#'s
             // caller sees the writes too (an array is a reference), and so does the
             // binding's; `ref T[]` that is never written is an input (G70, G72)
@@ -1642,7 +1655,12 @@ class Tx
             if (Cur.IsStaticClass) throw new NotSupported("static class ctor");
             var (list, ps) = Params(c.ParameterList);
             r.Params = ps;
-            r.Keys = new[] { $"{Cur.Cs}.#ctor/{ps.Length}", Typed(Cur.Cs, "#ctor", ParamCs) };
+            var ctorKeys = new List<string> { $"{Cur.Cs}.#ctor/{ps.Length}", Typed(Cur.Cs, "#ctor", ParamCs) };
+            // a call leaving trailing optional parameters out names the shorter form
+            // (`new LengthUnit(UnitSystem.Meters)` of `LengthUnit(UnitSystem, string = null, double = NaN)`)
+            for (int k = ps.Length - 1; k >= 0 && c.ParameterList.Parameters[k].Default != null; k--)
+                ctorKeys.AddRange(new[] { $"{Cur.Cs}.#ctor/{k}", Typed(Cur.Cs, "#ctor", ParamCs.Take(k)) });
+            r.Keys = ctorKeys.ToArray();
             if (ps.Length == 1 && ps[0].Type == Cur.Cpp && ps[0].Mode == "")
             {
                 // C# copy ctor == C++ implicit copy (and C++ forbids a by-value one)
@@ -1678,7 +1696,7 @@ class Tx
         if (m.TypeParameterList != null) throw new NotSupported("generic method");
         var ret = Type(m.ReturnType);
         if (ret.StartsWith("std::vector<")) { _retVector = ret; r.NullAsEmpty = m.DescendantNodes().OfType<ReturnStatementSyntax>().Any(x => x.Expression is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression }); }
-        if (Cur.IsData && m.ReturnType is IdentifierNameSyntax drt && All.TryGetValue(drt.Identifier.Text, out var dti) && dti.IsData)
+        if (Cur.IsData && m.ReturnType is IdentifierNameSyntax drt && All.TryGetValue(drt.Identifier.Text, out var dti) && dti.IsData && !dti.IsStruct)
         {
             // `static T FromIntPtr(IntPtr p)`: null or a new object -- a pointer the binding owns
             ret += "*"; _retDataPtr = true; _retDataCpp = dti.Cpp;
@@ -1686,7 +1704,13 @@ class Tx
         if (Cur.IsData && ret.StartsWith("$$class:")) _retClass = true;        // a new generated object, or null (G82)
         var (list, ps) = Params(m.ParameterList, body: m.Body ?? (SyntaxNode)m.ExpressionBody);
         r.Ret = ret; r.Params = ps;
-        r.Keys = new[] { $"{Cur.Cs}.{r.Name}/{ps.Length}", Typed(Cur.Cs, r.Name, ParamCs) };
+        var mKeys = new List<string> { $"{Cur.Cs}.{r.Name}/{ps.Length}", Typed(Cur.Cs, r.Name, ParamCs) };
+        // a static's call leaving trailing optional parameters out (`LengthUnit.FromCustomUnitSystem(name, size)`)
+        // names the shorter form; statics only -- instance keys feed the mutability propagation
+        if (r.Static)
+            for (int k = ps.Length - 1; k >= 0 && m.ParameterList.Parameters[k].Default != null; k--)
+                mKeys.AddRange(new[] { $"{Cur.Cs}.{r.Name}/{k}", Typed(Cur.Cs, r.Name, ParamCs.Take(k)) });
+        r.Keys = mKeys.ToArray();
         r.Decl = $"{(r.Static ? "static " : "")}{ret} {Rn(r.Name)}({list});";
         r.Def = $"{ret} {Cur.Cpp}::{Rn(r.Name)}({StripDefaults(list)})\n" + Body(m.Body, m.ExpressionBody, ret == "void");
     }
@@ -2412,6 +2436,7 @@ class Tx
     }
 
     readonly List<string> _hoist = new();          // declarations an `out var` needs before its statement (G70)
+    int _argTemps;                                  // native-call argument temporaries named so far (unique per translator)
 
     // the callee's parameters, when its declaration is at hand (a method of this
     // type or of a translated type named by the receiver); null otherwise
@@ -2425,7 +2450,7 @@ class Tx
             name = ma.Name.Identifier.Text;
             if (ma.Expression is ThisExpressionSyntax) t = Cur;
             else if (IsTypeName(ma.Expression, out var tt)) t = tt;
-            else if (TypeOf(ma.Expression) is string rt) All.TryGetValue(rt, out t);
+            else if (TypeOf(ma.Expression) is string rt) All.TryGetValue(rt.Split('.').Last(), out t);   // `Rhino.LengthUnit modelUnits`
         }
         if (t == null || name == null) return null;
         var cands = t.Decls.SelectMany(d => d.Members).OfType<MethodDeclarationSyntax>()
@@ -3088,6 +3113,15 @@ class Tx
                         if (lt2 == null || rt2 == null) throw new NotSupported("operator on unknown operand type");
                         Refs.Add(Typed("op", b.OperatorToken.Text, new[] { lt2, rt2 }));
                     }
+                    // `_Name != null` on a string in a data body (LengthUnit.Name): never null in a
+                    // binding (G79) -- the empty string stands for null, as the empty vector does (D35)
+                    if ((b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression)) && Cur.IsData
+                        && (lt2 == "string" && b.Right is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression }
+                            || rt2 == "string" && b.Left is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression }))
+                    {
+                        var str = lt2 == "string" ? Expr(b.Left) : Expr(b.Right);
+                        return b.IsKind(SyntaxKind.EqualsExpression) ? $"({str}).empty()" : $"!({str}).empty()";
+                    }
                     // `corners == null` on a sequence (G70): the empty vector stands for null (D35)
                     if ((b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression))
                         && (ArrayCs(lt2) != null && b.Right is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression }
@@ -3188,6 +3222,10 @@ class Tx
                 }
                 if (a.IsKind(SyntaxKind.CoalesceAssignmentExpression)) throw new NotSupported("??=");
                 return Expr(a.Left) + " " + a.OperatorToken.Text + " " + Expr(a.Right);
+            // `name is null` of a string in a data body: never null in a binding (G79)
+            case IsPatternExpressionSyntax { Pattern: ConstantPatternSyntax { Expression: LiteralExpressionSyntax nlp } } inp
+                    when Cur.IsData && nlp.IsKind(SyntaxKind.NullLiteralExpression) && TypeOf(inp.Expression) == "string":
+                return "false";
             case CastExpressionSyntax cce when Cur.IsData && (cce.Expression is ParenthesizedExpressionSyntax { Expression: var cpe } ? cpe : cce.Expression)
                     is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "Clone",
                         Expression: ParenthesizedExpressionSyntax { Expression: BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AsExpression, Left: ThisExpressionSyntax } } } }
@@ -3761,14 +3799,30 @@ class Tx
                 args.Add(Expr(e));                             // an ON_UUID by value (G89, G91)
             else if (Cur.ClassMode && e is CastExpressionSyntax { Type: PredefinedTypeSyntax { Keyword.Text: "int" } } ce0 && IsEnumT(TypeOf(ce0.Expression)))
                 args.Add($"(int)({Expr(ce0.Expression)})");   // `(int)side` (G84)
-            else if (Cur.IsData && IsEnumT(t))
-                args.Add($"(int)({Expr(e)})");
-            else if (Cur.ClassMode && IsEnumT(t))
-                args.Add($"RH3DM_EnumArg((int)({Expr(e)}))");   // to the C enum (or int) it takes (G91)
+            else if (IsEnumT(t))
+                args.Add($"RH3DM_EnumArg((int)({Expr(e)}))");   // to the C enum (or int) it takes (G91); data and
+                                                               // static-class bodies too (RhinoMath.MetersPerUnit)
             else if (Cur.ClassMode && NativeEnumOf(t) != null)
                 args.Add($"RH3DM_EnumArg((int)({Expr(e)}))");   // a C-layer enum's value (G96)
             else
                 throw new NotSupported("native arg " + e);
+        }
+        // an argument declaring an `out var` a later argument reads (DetailView.SetScale:
+        // `units.ToUnitSystem(out var mpu), mpu`): C# evaluates left to right, C++ in no set
+        // order -- the arguments up to it become temporaries before the statement, in order
+        var lastOut = -1;
+        for (int i = 0; i < inv.ArgumentList.Arguments.Count; i++)
+            if (inv.ArgumentList.Arguments[i].Expression.DescendantNodesAndSelf().OfType<DeclarationExpressionSyntax>().Any()) lastOut = i;
+        if (lastOut >= 0 && lastOut < args.Count - 1)
+        {
+            if (inv.Parent is not (EqualsValueClauseSyntax or ExpressionStatementSyntax or ReturnStatementSyntax))
+                throw new NotSupported("out var in a native call's arguments, not a statement of its own");
+            for (int i = 0; i <= lastOut; i++)
+            {
+                var tmp = $"rh3dm_a{_argTemps++}";
+                _hoist.Add($"auto {tmp} = {args[i]};");
+                args[i] = tmp;
+            }
         }
         // class mode (G85): a native's pointer result is an IntPtr in C# -- `void*`
         // whatever the C side's constness (RH3DM_R); any other result passes through
@@ -3857,6 +3911,14 @@ class Tx
         if (Cur.ClassMode && inv.ArgumentList.Arguments.Count == 0
             && inv.Expression is IdentifierNameSyntax { Identifier.Text: "ConstPointer" or "NonConstPointer" } sp0)
             return sp0.Identifier.Text == "ConstPointer" ? "$$self:Const$$" : "$$self:NonConst$$";       // G84
+        // `typeof(UnitSystem).IsEnumDefined(x)` in a value or data body: one of the translated
+        // enum's declared values (the Enum.IsDefined form below is class mode's)
+        if (!Cur.ClassMode && inv.Expression is MemberAccessExpressionSyntax { Expression: TypeOfExpressionSyntax ito, Name.Identifier.Text: "IsEnumDefined" }
+            && inv.ArgumentList.Arguments is [var iva] && Enums.TryGetValue(ito.Type.ToString().Split('.').Last(), out var ied))
+        {
+            var iec = UseEnum(ito.Type.ToString().Split('.').Last());
+            return $"RH3DM_IsDefined((int)({Expr(iva.Expression)}), {{{string.Join(", ", ied.Members.Select(x => $"(int){iec}::{x.Identifier.Text}"))}}})";
+        }
         // `Enum.IsDefined(typeof(ModelComponentType), type)` (G91): one of the enum's declared values
         if (Cur.ClassMode && inv.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Enum" }, Name.Identifier.Text: "IsDefined" }
             && inv.ArgumentList.Arguments is [{ Expression: TypeOfExpressionSyntax dto }, var dva]
@@ -3957,7 +4019,7 @@ class Tx
                         throw new NotSupported($"call {rn}.{name}");
                     // a data class's static making a new object (`ConstructionPlane.FromIntPtr`) is a
                     // pointer the caller owns -- a class body holds data objects by value (G84)
-                    if (Cur.ClassMode && t.IsData && TypeOf(inv) is string dsr && All.TryGetValue(dsr.Split('.').Last(), out var dst) && dst.IsData
+                    if (Cur.ClassMode && t.IsData && TypeOf(inv) is string dsr && All.TryGetValue(dsr.Split('.').Last(), out var dst) && dst.IsData && !dst.IsStruct
                         && !(inv.Parent is AssignmentExpressionSyntax { Left: IdentifierNameSyntax dol } && _ptrOuts.Contains(dol.Identifier.Text)))
                         throw new NotSupported($"data object from {rn}.{name}");
                     inv = ThisAsSequence(inv, t, name);
@@ -3968,6 +4030,10 @@ class Tx
             if (ma.Expression is PredefinedTypeSyntax pt && pt.Keyword.Text is "double" or "float"
                 && DoubleFns.TryGetValue(name, out var df))
                 return $"{df}({Args(inv.ArgumentList)})";
+            // `a.CompareTo(b)` of two numbers (LengthUnit.CompareTo): .NET's order, NaN first
+            if (name == "CompareTo" && n == 1 && TypeOf(ma.Expression) is "double" or "float" or "int"
+                && TypeOf(inv.ArgumentList.Arguments[0].Expression) == TypeOf(ma.Expression))
+                return $"RH3DM_CompareTo({Expr(ma.Expression)}, {Args(inv.ArgumentList)})";
             if (Cur.ClassMode && ma.Expression is PredefinedTypeSyntax { Keyword.Text: "string" } && name == "IsNullOrEmpty" && n == 1)
                 return $"({Args(inv.ArgumentList)}).empty()";           // never null in a binding (G79)
             if (Cur.ClassMode && TypeOf(ma.Expression) == "string" && !IsTypeName(ma.Expression, out _))

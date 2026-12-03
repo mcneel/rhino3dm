@@ -89,6 +89,7 @@ template <class V, class P> V* RH3DM_Primed(V* view, const P* resolved) { view->
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_pagesettings_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_rhinolist_gen.h"
 #include "bnd_point3dlist_gen.h"
 #include "bnd_polyline_gen.h"
@@ -98,6 +99,8 @@ template <class T> inline T RH3DM_Pub(T v) { return v; }
 inline RH3DM_ComponentIndexType RH3DM_Pub(RH3DM_ComponentIndexType v) { return (RH3DM_ComponentIndexType)(int)v; }
 inline RH3DM_DracoColorFormat RH3DM_Pub(RH3DM_DracoColorFormat v) { return (RH3DM_DracoColorFormat)(int)v; }
 inline RH3DM_ObjectType RH3DM_Pub(RH3DM_ObjectType v) { return (RH3DM_ObjectType)(int)v; }
+inline RH3DM_Shapes RH3DM_Pub(RH3DM_Shapes v) { return (RH3DM_Shapes)(int)v; }
+inline RH3DM_Sizes RH3DM_Pub(RH3DM_Sizes v) { return (RH3DM_Sizes)(int)v; }
 inline RH3DM_SubDVertexTag RH3DM_Pub(RH3DM_SubDVertexTag v) { return (RH3DM_SubDVertexTag)(int)v; }
 inline RH3DM_TransformRigidType RH3DM_Pub(RH3DM_TransformRigidType v) { return (RH3DM_TransformRigidType)(int)v; }
 inline RH3DM_TransformSimilarityType RH3DM_Pub(RH3DM_TransformSimilarityType v) { return (RH3DM_TransformSimilarityType)(int)v; }
@@ -1478,6 +1481,8 @@ extern "C" bool ON_3dmRenderSettings_GetBool(const ON_3dmRenderSettings* pConstR
 extern "C" bool ON_3dmRenderSettings_GetRenderEnvironmentOverride(const ON_3dmRenderSettings* rs, int u);
 extern "C" bool ON_3dmRevisionHistory_GetDate(const ON_3dmRevisionHistory* pConstRevisionHistory, bool created, int* seconds, int* minutes, int* hours, int* days, int* months, int* years);
 extern "C" bool ON_3dmSettings_GetBool(const ON_3dmSettings* pConstSettings, enum Settings3dmBool which);
+extern "C" bool ON_3dmSettings_GetLengthUnits(const ON_3dmSettings* pSettings, bool model, ON::LengthUnitSystem* us, double* meters_per_unit, CRhCmnStringHolder* pString);
+extern "C" bool ON_3dmSettings_SetLengthUnits(ON_3dmSettings* pSettings, bool model, ON::LengthUnitSystem us, double meters_per_unit, const RHMONO_STRING* _name);
 extern "C" bool ON_3dmView_GetBool(const ON_3dmView* pConstView, enum View3dmBool which);
 extern "C" bool ON_3dmView_WallpaperGetGrayScale(const ON_3dmView* pView);
 extern "C" bool ON_3dmView_WallpaperGetHidden(const ON_3dmView* pView);
@@ -1557,6 +1562,7 @@ extern "C" bool ON_Decal_TextureMapping(const ON_Decal* decal, ON_TextureMapping
 extern "C" bool ON_Decal_VectorAcross(const ON_Decal* decal, ON_3dVector* vec);
 extern "C" bool ON_Decal_VectorUp(const ON_Decal* decal, ON_3dVector* vec);
 extern "C" bool ON_DetailView_GetBool(const ON_DetailView* pConstDetail, int which);
+extern "C" bool ON_DetailView_SetScale(ON_DetailView* pDetail, double model_length, ON::LengthUnitSystem model_unit_system, double metersPerModelUnit, double paper_length, ON::LengthUnitSystem paper_unit_system, double metersPerPageUnit);
 extern "C" bool ON_DimStyle_GetBool(const ON_DimStyle* constDimStyle, ON_DimStyle::field field);
 extern "C" bool ON_DimStyle_HasFieldOverrides(const ON_DimStyle* dimstyle);
 extern "C" bool ON_DimStyle_IsChildDimStyle(const ON_DimStyle* constDimStyle);
@@ -2107,6 +2113,7 @@ extern "C" double ON_SubDEdgeSharpness_Sanitize(double sharpness, double invalid
 extern "C" double ON_SubDEdgeSharpness_SharpnessFromNormalizedValue(double normalized_slider_value);
 extern "C" double ON_SubDEdgeSharpness_SharpnessFromSliderValue(ON_INTERVAL_STRUCT slider_domain, double slider_value, double invalid_input_result);
 extern "C" double ON_SubDEdgeSharpness_ToPercentage(double sharpness, double crease_percentage);
+extern "C" double ON_SubDEdgeSharpness_VertexSharpness(ON_SubDVertexTag vertex_tag, double interior_crease_vertex_sharpness, unsigned int sharp_edge_end_count, double maximum_edge_end_sharpness);
 extern "C" double ON_SubDEdge_EndSharpness(const ON_SubDEdge* constEdgePtr, unsigned int evi, bool bUseCreaseSharpness);
 extern "C" double ON_SubDFace_MaximumEdgeSharpness(const ON_SubDFace* constFacePtr);
 extern "C" double ON_SubDVertex_VertexSharpness(const ON_SubDVertex* constVertexPtr);
@@ -2684,6 +2691,7 @@ extern "C" void ON_Layer_UnsetModelPersistentVisibility(ON_Layer* pLayer);
 extern "C" void ON_Layer_UnsetPersistentLocking(ON_Layer* pLayer);
 extern "C" void ON_Layer_UnsetPersistentVisibility(ON_Layer* pLayer);
 extern "C" void ON_Leader_SetDimRadialTextAngleStyle(ON_Dimension* dim, const ON_DimStyle* parent_style, ON_DimStyle::ContentAngleStyle angle_style);
+extern "C" void ON_LengthUnitSystem_Name(ON::LengthUnitSystem us, CRhCmnStringHolder* pString);
 extern "C" void ON_Light_GetAttenuationVector(const ON_Light* pConstLight, ON_3dVector* v);
 extern "C" void ON_Light_GetLocation(const ON_Light* pConstLight, ON_3dPoint* pt);
 extern "C" void ON_Light_GetName(const ON_Light* pConstLight, CRhCmnStringHolder* pString);

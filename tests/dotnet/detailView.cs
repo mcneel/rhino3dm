@@ -50,4 +50,17 @@ public class DetailViewTests
         d.IsPerspectiveProjection = true;
         Assert.That((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), Is.EqualTo((false, true, 0.0)));
     }
+
+    // SetScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it.
+    [Test]
+    public void DetailViewSetScale()
+    {
+        var d = Details(Helpers.ReadModel("layouts.3dm"))[0].Detail;
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Meters, 10, Rhino.LengthUnit.Millimeters), Is.True);
+        Assert.That(d.PageToModelRatio, Is.EqualTo(0.01));
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Inches, 1, Rhino.LengthUnit.Inches), Is.True);
+        Assert.That(d.PageToModelRatio, Is.EqualTo(1.0));
+        d.IsPerspectiveProjection = true;
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Meters, 10, Rhino.LengthUnit.Millimeters), Is.False);
+    }
 }

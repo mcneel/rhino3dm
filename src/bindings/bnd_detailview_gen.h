@@ -72,4 +72,6 @@ public:
   void Gen_set_IsPerspectiveProjection(bool value);
   void Gen_set_IsProjectionLocked(bool value);
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
+  bool Gen_SetScale(double modelLength, BND_LengthUnit modelUnits, double pageLength, BND_LengthUnit pageUnits);
+  bool Gen_SetScale_2(double modelLength, RH3DM_UnitSystem modelUnits, double pageLength, RH3DM_UnitSystem pageUnits);
 };

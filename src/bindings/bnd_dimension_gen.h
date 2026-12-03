@@ -105,6 +105,7 @@ public:
   RH3DM_Dimension_ForceText Gen_ForceTextPosition() const;
   std::wstring Gen_Prefix() const;
   std::wstring Gen_Suffix() const;
+  void Gen_UpdateDimensionText_2(const BND_DimensionStyle& style, BND_LengthUnit units);
   void Gen_set_DimensionLineExtension(double value);
   void Gen_set_AltPrefix(std::wstring value);
   void Gen_set_AltSuffix(std::wstring value);

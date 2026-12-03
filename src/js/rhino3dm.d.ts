@@ -854,6 +854,19 @@ declare module 'rhino3dm' {
 		TextFromName = 2
 	}
 
+	enum Shapes {
+		Square = 0,
+		Wide = 1
+	}
+
+	enum Sizes {
+		Unset = 0,
+		Tiny = 1,
+		Small = 2,
+		Medium = 3,
+		Large = 4
+	}
+
 	enum SphereSphereIntersection {
 		None = 0,
 		Point = 1,
@@ -4898,6 +4911,24 @@ declare module 'rhino3dm' {
 		 * This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
 		 */
 		readonly pageToModelRatio: number;
+		/**
+		 * Sets the detail viewport's projection so geometry is displayed at a certain scale.
+		 * @param modelLength Reference model length.
+		 * @param modelUnits Units for model length.
+		 * @param pageLength Length on page that the modelLength should equal.
+		 * @param pageUnits Units for page length.
+		 * @returns true on success. false if the DetailView projection is perspective or input values are incongruous.
+		 */
+		setScale(modelLength: number, modelUnits: LengthUnit, pageLength: number, pageUnits: LengthUnit): boolean;
+		/**
+		 * Sets the detail viewport's projection so geometry is displayed at a certain scale.
+		 * @param modelLength Reference model length.
+		 * @param modelUnits Units for model length.
+		 * @param pageLength Length on page that the modelLength should equal.
+		 * @param pageUnits Units for page length.
+		 * @returns true on success. false if the DetailView projection is perspective or input values are incongruous.
+		 */
+		setScale(modelLength: number, modelUnits: UnitSystem, pageLength: number, pageUnits: UnitSystem): boolean;
 	}
 
 	/**
@@ -4999,6 +5030,12 @@ declare module 'rhino3dm' {
 		 * @param units The length units.
 		 */
 		updateDimensionText(style: DimensionStyle, units: UnitSystem): void;
+		/**
+		 * Remakes dimension text geometry object and sets it on the dimension.
+		 * @param style The dimension style.
+		 * @param units The length units.
+		 */
+		updateDimensionText(style: DimensionStyle, units: LengthUnit): void;
 		useDefaultTextPoint: boolean;
 		zeroSuppression: DimensionStyleZeroSuppression;
 	}
@@ -5439,6 +5476,16 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getModelToEarthTransform(modelUnitSystem: UnitSystem): Transform;
+		/**
+		 * Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
+		 *
+		 * If M is a point in model coordinates and E = model_to_earth*M, then E.x = latitude in decimal degrees E.y = longitude in decimal degrees E.z = elevation in meters above mean sea level Because the earth is not flat, there is a small amount of error when using a linear transformation to calculate oblate spherical coordinates. This error is small. If the distance from P to M is d meters, then the approximation error is latitude error <= longitude error <= elevation error <= 6379000*((1 + (d/6356000)^2)-1) meters
+		 *
+		 * In particular, if every point in the model is within 1000 meters of the m_model_basepoint, then the maximum approximation errors are latitude error <= longitude error <= elevation error <= 8 centimeters.
+		 * @param modelUnits The model length unit.
+		 * @returns Transform on success. Invalid Transform on error.
+		 */
+		getModelToEarthTransform(modelUnits: LengthUnit): Transform;
 		/**
 		 * Gets Keyhole Markup Language (KML) orientation heading angle in degrees.
 		 */
@@ -8154,6 +8201,10 @@ declare module 'rhino3dm' {
 		 */
 		modelUnitSystem: UnitSystem;
 		/**
+		 * Gets or sets the model length units, using `Rhino.LengthUnit` value.
+		 */
+		modelUnits: LengthUnit;
+		/**
 		 * Gets or sets a Uniform Resource Locator (URL) direction for the model.
 		 */
 		modelUrl: string;
@@ -8181,6 +8232,10 @@ declare module 'rhino3dm' {
 		 * Gets or sets the page unit system, using `Rhino.UnitSystem` enumeration.
 		 */
 		pageUnitSystem: UnitSystem;
+		/**
+		 * Gets or sets the page length units, using `Rhino.LengthUnit` value.
+		 */
+		pageUnits: LengthUnit;
 		/**
 		 * Gets or sets the render settings.
 		 */
@@ -9802,6 +9857,132 @@ declare module 'rhino3dm' {
 	}
 
 	/**
+	 * Represents a length unit.
+	 */
+	class LengthUnit {
+		/**
+		 * 1 millimeter = 1.0e-2 meters
+		 */
+		static readonly centimeters: LengthUnit;
+		/**
+		 * Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object.
+		 *
+		 * Name is ignored on the comparison (Meters and Metres are considered the same)
+		 * @param other A `LengthUnit` to compare with this instance.
+		 * @returns A value that indicates the relative order of the objects being compared.
+		 */
+		compareTo(other: LengthUnit): number;
+		constructor();
+		/**
+		 * Indicates whether the current object is equal to another object of the same type.
+		 *
+		 * Name is ignored on the comparison (Meters and Metres are considered the same)
+		 * @returns true if the current object is equal to the `other` object otherwise false.
+		 */
+		equals(other: LengthUnit): boolean;
+		/**
+		 * 1 foot = 0.3048 meters = 12 inches
+		 */
+		static readonly feet: LengthUnit;
+		/**
+		 * Creates a custom `LengthUnit` based on its size expressed on a known `UnitSystem`.
+		 * @param name Name of the custom unit
+		 * @param customUnitSize Meters per custom unit in case `knownUnitSystem` is omitted
+		 * @param knownUnitSystem A known unit system. Meters when omitted
+		 */
+		static fromCustomUnitSystem(name: string, customUnitSize: number, knownUnitSystem: UnitSystem): LengthUnit;
+		/**
+		 * Constructs a `LengthUnit` from a `UnitSystem`.
+		 * @param knownUnitSystem A known unit system.
+		 */
+		static fromKnownUnitSystem(knownUnitSystem: UnitSystem): LengthUnit;
+		/**
+		 * 1 inch = 0.0254 meters = 1/12 foot
+		 */
+		static readonly inches: LengthUnit;
+		/**
+		 * Determines whether the specified value is a custom unit.
+		 */
+		static isCustom(unit: LengthUnit): boolean;
+		/**
+		 * Determines whether the provided value is a known unit system.
+		 *
+		 * Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+		 * @returns True when provided `lengthUnit` value is a valid known `UnitSystem`, False otherwise.
+		 */
+		static isKnownLengthUnit(unitSystem: UnitSystem): [boolean, LengthUnit];
+		/**
+		 * Determines whether the instance value is a known unit system.
+		 *
+		 * Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+		 * @returns True when this instance value is a valid known `UnitSystem`, False otherwise.
+		 */
+		isKnownUnitSystem(): [boolean, UnitSystem];
+		/**
+		 * Determines whether the specified value is None.
+		 */
+		static isNone(unit: LengthUnit): boolean;
+		/**
+		 * Determines whether the specified value is Unset.
+		 */
+		static isUnset(unit: LengthUnit): boolean;
+		/**
+		 * 1 kilometer = 1.0e+3 meters
+		 */
+		static readonly kilometers: LengthUnit;
+		/**
+		 * SI meter length unit
+		 */
+		static readonly meters: LengthUnit;
+		/**
+		 * 1 yard = 1609.344 meters = 5280 feet
+		 */
+		static readonly miles: LengthUnit;
+		/**
+		 * 1 millimeter = 1.0e-3 meters
+		 */
+		static readonly millimeters: LengthUnit;
+		/**
+		 * Non localized lower case plural unit name.
+		 */
+		readonly name: string;
+		/**
+		 * No unit
+		 */
+		static readonly none: LengthUnit;
+		/**
+		 * Computes the scale factor for changing a measurement on different units.
+		 * @param from The units to convert from.
+		 * @param to The units to convert measurements into.
+		 * @returns A unit scale factor.
+		 */
+		static scale(from: LengthUnit, to: LengthUnit): number;
+		/**
+		 * Returns the size of this unit expressed on a different length unit.
+		 *
+		 * Size of None is always 1.0 expressed on any other length unit.
+		 *
+		 * Size of Unset is always NaN expressed on any other length unit.
+		 * @param unit Size unit.
+		 * @returns The size of this length unit expressed on the specified length `unit`.
+		 */
+		size(unit: LengthUnit): number;
+		/**
+		 * Returns a `UnitSystem` equivalent to this instance and its size expressed on meters.
+		 * @returns A `UnitSystem` value.
+		 */
+		toUnitSystem(): [UnitSystem, number];
+		/**
+		 * Unset unit
+		 */
+		static readonly unset: LengthUnit;
+		/**
+		 * 1 yard = 0.9144 meters = 3 feet
+		 */
+		static readonly yards: LengthUnit;
+	}
+
+	/**
 	 * Represents a light that shines in the modeling space.
 	 */
 	class Light extends GeometryBase {
@@ -10347,6 +10528,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		static plainTextToRtf(str: string): string;
 		/**
@@ -13435,6 +13617,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		kinkOffset1: number;
 		kinkOffset2: number;
@@ -15759,6 +15942,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		/**
 		 * Gets a value indicating whether the value refers to the diameter, rather than the radius.
@@ -20273,6 +20457,8 @@ declare module 'rhino3dm' {
 		RenderSettingsEnvironmentUsage: typeof RenderSettingsEnvironmentUsage;
 		RenderSettingsRenderingSources: typeof RenderSettingsRenderingSources;
 		SectionLabelStyle: typeof SectionLabelStyle;
+		Shapes: typeof Shapes;
+		Sizes: typeof Sizes;
 		SphereSphereIntersection: typeof SphereSphereIntersection;
 		SubDComponentLocation: typeof SubDComponentLocation;
 		SubDEdgeTag: typeof SubDEdgeTag;
@@ -20405,6 +20591,7 @@ declare module 'rhino3dm' {
 		Interval: typeof Interval;
 		Layer: typeof Layer;
 		Leader: typeof Leader;
+		LengthUnit: typeof LengthUnit;
 		Light: typeof Light;
 		Line: typeof Line;
 		LineCurve: typeof LineCurve;
