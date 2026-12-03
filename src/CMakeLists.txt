@@ -50,7 +50,6 @@ endif()
 # use nothing else), listed by tools/dev/draco_subset.py; lib/draco_config supplies draco_features.h
 # (Draco's own CMake would generate it). The src/lib/draco submodule stays as the source.
 include("${CMAKE_CURRENT_SOURCE_DIR}/draco_sources.cmake")
-include_directories(${draco_subset_INCLUDE})
 add_library(draco_subset STATIC ${draco_subset_SRC})
 set_target_properties(draco_subset PROPERTIES POSITION_INDEPENDENT_CODE ON
   CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
@@ -63,20 +62,36 @@ set(zlib_SRC ${RHINO3DM_ZLIB_SRC})
 set(opennurbs_SRC ${RHINO3DM_OPENNURBS_SRC})
 set(uuid_SRC ${RHINO3DM_UUID_SRC})
 
+# Compile settings are per target (RH3DM-196). Until 9.2 they were directory-wide
+# (add_definitions, include_directories, CMAKE_<LANG>_FLAGS, add_compile_options), so every target
+# built here got them, the third-party ones (Draco, nanobind's library, FreeType) included. The
+# lists below are that same set, applied to the same targets at the end of this file, so no
+# compile line changed. Taking them off the third-party targets is a separate change.
+#   rhino3dm_DEFINITIONS, rhino3dm_INCLUDES: every target
+#   rhino3dm_CXX_OPTIONS, rhino3dm_C_OPTIONS: every target, by source language
+#   rhino3dm_LATE_OPTIONS: every target but Draco (an add_compile_options reached only the
+#                          targets created after it, and Draco is created first)
+set(rhino3dm_DEFINITIONS)
+set(rhino3dm_INCLUDES ${draco_subset_INCLUDE})
+set(rhino3dm_CXX_OPTIONS)
+set(rhino3dm_C_OPTIONS)
+set(rhino3dm_LATE_OPTIONS)
+set(rhino3dm_LINK_OPTIONS)   # rhino3dm.js only
+
 if(${RHINO3DM_JS})
   # we will eventually want the following warning flags on both compiles
   # for now, just WASM
-  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-overloaded-virtual -Wno-switch -Wno-unknown-pragmas -Wno-unused-private-field")
+  list(APPEND rhino3dm_CXX_OPTIONS -Wall -Wno-overloaded-virtual -Wno-switch -Wno-unknown-pragmas -Wno-unused-private-field)
   if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     message("debug mode")
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
+    list(APPEND rhino3dm_CXX_OPTIONS -g)
   else()
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Oz")
+    list(APPEND rhino3dm_CXX_OPTIONS -Oz)
     # -Oz is for opennurbs and the bindings (download size). The compression code is small and
     # its loops are where the time goes: the C sources (zlib, uuid) had no -O flag at all, and
-    # Draco, built as its own Release project until 9.x, had -O3. The last -O on the line wins.
-    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3")
-    target_compile_options(draco_subset PRIVATE -O3)
+    # Draco, built as its own Release project until 9.x, had -O3 (added after these, below).
+    # The last -O on the line wins.
+    list(APPEND rhino3dm_C_OPTIONS -O3)
     # every string the bindings return goes through these two UTF conversions, one unit at a time
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/lib/opennurbs/opennurbs_unicode.cpp"
       "${CMAKE_CURRENT_SOURCE_DIR}/librhino3dm_native/stringholder.cpp" PROPERTIES COMPILE_OPTIONS "-O3")
@@ -95,58 +110,56 @@ if(${RHINO3DM_JS})
     # -sMEMORY64 is a codegen/target flag (wasm32 -> wasm64): it must be applied
     # at compile time to C sources (zlib, uuid) as well as C++, and to draco_subset,
     # or the objects link as mixed
-    # wasm32/wasm64 and fail. (It also reaches the link line via CXX flags.)
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -sMEMORY64=1")
-    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -sMEMORY64=1")
+    # wasm32/wasm64 and fail. It is a link flag too.
+    list(APPEND rhino3dm_CXX_OPTIONS -sMEMORY64=1)
+    list(APPEND rhino3dm_C_OPTIONS -sMEMORY64=1)
     # -sMEMORY64 only lifts the address width; the heap cap still defaults to
     # 2GB when ALLOW_MEMORY_GROWTH is on and MAXIMUM_MEMORY is unset. Without
     # this the wasm64 binary is still capped at 2GB (memory.grow fails past it,
     # malloc returns null), defeating the point of the build. Raise it past 4GB
     # (link-only flag; only valid with MEMORY64, hence gated here).
-    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sMAXIMUM_MEMORY=16GB")
+    list(APPEND rhino3dm_LINK_OPTIONS -sMAXIMUM_MEMORY=16GB)
   else()
     # wasm32 has the same 2GB default cap; 4GB is wasm32's address limit (Emscripten
     # then treats pointers as unsigned in the JS glue). Larger models need the wasm64 build.
-    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sMAXIMUM_MEMORY=4GB")
+    list(APPEND rhino3dm_LINK_OPTIONS -sMAXIMUM_MEMORY=4GB)
   endif()
   # The remaining -s settings and -lembind are link-only; keep them out of the
   # compile flags so every object doesn't emit a "linker setting ignored during
   # compilation" / "linker input unused" warning.
-  set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sMODULARIZE=1 -sEXPORT_NAME=rhino3dm -sALLOW_MEMORY_GROWTH=1 -lembind")
+  list(APPEND rhino3dm_LINK_OPTIONS -sMODULARIZE=1 -sEXPORT_NAME=rhino3dm -sALLOW_MEMORY_GROWTH=1 -lembind)
   # C++ exceptions as JS errors (Luis, 2026-10-17): without exception support a C++ throw -- every
   # RhinoCommon guard (an index out of range), a dispatcher's "no overload matches" -- ABORTED the
   # whole module. WebAssembly exception handling (Chrome 95, Firefox 100, Safari 15.2, Node 17)
   # raises a catchable error instead; the helpers let JS read its message (getExceptionMessage).
-  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fwasm-exceptions")
-  set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fwasm-exceptions")
-  set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fwasm-exceptions -sEXPORTED_RUNTIME_METHODS=getExceptionMessage,incrementExceptionRefcount,decrementExceptionRefcount")
+  list(APPEND rhino3dm_CXX_OPTIONS -fwasm-exceptions)
+  list(APPEND rhino3dm_C_OPTIONS -fwasm-exceptions)
+  list(APPEND rhino3dm_LINK_OPTIONS -fwasm-exceptions -sEXPORTED_RUNTIME_METHODS=getExceptionMessage,incrementExceptionRefcount,decrementExceptionRefcount)
   if(MODULE)
     # the ES module is the browser build (package.json "browser"/"import" exports; Node gets
     # rhino3dm.js): without Node support it has no `node:` or `ws` imports, which bundlers
     # (webpack 5) cannot resolve for the web. Its .wasm is byte-identical to rhino3dm.js's.
-    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sEXPORT_ES6=1 -sENVIRONMENT=web,worker")
+    list(APPEND rhino3dm_LINK_OPTIONS -sEXPORT_ES6=1 -sENVIRONMENT=web,worker)
   endif()
 endif()
 
 if (${RHINO3DM_PY})
   # Set default symbol visibility to hidden to prevent conflicts with other libraries
   if(NOT MSVC)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fvisibility=hidden")
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fvisibility=hidden")
+    list(APPEND rhino3dm_CXX_OPTIONS -fvisibility=hidden)
+    list(APPEND rhino3dm_C_OPTIONS -fvisibility=hidden)
   endif()
 endif()
 
 if(MSVC)
   # Faster MSVC builds: parallelize the solution over projects (/MP), and each
   # project over files via the multi-tool task scheduler; use incremental linking.
-  add_compile_options("/MP")
+  list(APPEND rhino3dm_LATE_OPTIONS /MP)
   set (CMAKE_VS_GLOBALS "${CMAKE_VS_GLOBALS};UseMultiToolTask=true;EnforceProcessCountAcrossBuilds=true")
-  add_compile_options("/openmp")     # OpenNURBS can use OpenMP; no need to force the single-threaded variant
-  add_link_options("/INCREMENTAL")
+  list(APPEND rhino3dm_LATE_OPTIONS /openmp)     # OpenNURBS can use OpenMP; no need to force the single-threaded variant
 endif()
 
-add_definitions(-D_GNU_SOURCE)
-add_definitions(-DON_COMPILING_OPENNURBS)
+list(APPEND rhino3dm_DEFINITIONS _GNU_SOURCE ON_COMPILING_OPENNURBS)
 # NOTE: OPENNURBS_FREETYPE_INC_ is opennurbs_freetype.h's OWN include guard.
 # Pre-defining it makes that header a no-op, hiding every ON_FreeType*
 # declaration. opennurbs 9.x defines OPENNURBS_FREETYPE_SUPPORT whenever
@@ -154,23 +167,24 @@ add_definitions(-DON_COMPILING_OPENNURBS)
 # would hide. Skip it there; same fix as src/librhino3dm_native/CMakeLists.txt.
 # (EMSCRIPTEN is unaffected either way: it gets ON_RUNTIME_WASM, no freetype.)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  add_definitions(-DOPENNURBS_FREETYPE_INC_)
+  list(APPEND rhino3dm_DEFINITIONS OPENNURBS_FREETYPE_INC_)
 endif()
-add_definitions(-DMY_ZCALLOC -DZ_PREFIX)
-add_definitions(-DOPENNURBS_ZLIB_LIB_DIR)
+list(APPEND rhino3dm_DEFINITIONS MY_ZCALLOC Z_PREFIX OPENNURBS_ZLIB_LIB_DIR)
 # RH3DM-179: we link zlib via CMake, not the MSVC #pragma comment(lib,...) path, so tell
 # opennurbs to skip that pragma block (otherwise OPENNURBS_ZLIB_LIB_DIR being valueless
 # yields a malformed string -> MSVC C4081). The native librhino3dm_native build already
 # defines this; mirror it here for the JS/Python build.
-add_definitions(-DON_CMAKE_BUILD)
+list(APPEND rhino3dm_DEFINITIONS ON_CMAKE_BUILD)
 # No fused multiply-add contraction: the bindings must reproduce RhinoCommon's (.NET) results
 # bit for bit (tests/parity), and a contracted a*b+c rounds once instead of twice. GCC on aarch64
 # and Apple clang contract by default; MSVC does not unless /fp:contract
 if(NOT MSVC)
-  add_compile_options(-ffp-contract=off)
+  list(APPEND rhino3dm_LATE_OPTIONS -ffp-contract=off)
 endif()
-add_definitions(-DUNICODE)
-add_definitions(-DON_INCLUDE_DRACO)
+list(APPEND rhino3dm_DEFINITIONS UNICODE ON_INCLUDE_DRACO)
+if (RHINO3DM_PY AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  list(APPEND rhino3dm_DEFINITIONS ON_RUNTIME_LINUX ON_CLANG_CONSTRUCTOR_BUG)
+endif()
 # The generated bindings call the flat C layer (RhinoCommon's c/), so those C
 # translation units compile INTO the module. RHINO3DM_BUILD is per-source: the
 # C layer needs it, nothing else does.
@@ -212,12 +226,13 @@ if(${RHINO3DM_JS})
   set_property(TARGET rhino3dm APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/bnd_pre_gen.js")
   set_property(TARGET rhino3dm APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/bindings/bnd_post_gen.js")
   target_link_libraries(rhino3dm draco_subset)
+  # CMake passed the C++ compile flags to the link line too, and emcc acts on several of them
+  # there (-Oz drives the wasm optimizer, -sMEMORY64, -fwasm-exceptions)
+  target_link_options(rhino3dm PRIVATE ${rhino3dm_CXX_OPTIONS} ${rhino3dm_LINK_OPTIONS})
 endif()
 
 if (${RHINO3DM_PY})
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    add_definitions(-DON_RUNTIME_LINUX)
-    add_definitions(-DON_CLANG_CONSTRUCTOR_BUG)
     set_property(SOURCE ${pilot_clayer_SRC} APPEND PROPERTY COMPILE_DEFINITIONS RHINO3DM_BUILD)
     # M2 (Luis 2026-11-03): one abi3 wheel for Python 3.12+ (nanobind applies STABLE_ABI only from
     # 3.12). No FREE_THREADED (Luis 2026-11-10): opennurbs is not safe for parallel use (const SubD
@@ -275,6 +290,36 @@ if (${RHINO3DM_PY})
 
   # the wheel (pyproject.toml, scikit-build-core): the module goes into the rhino3dm package
   install(TARGETS _rhino3dm LIBRARY DESTINATION rhino3dm COMPONENT python)
+  if (MSVC)
+    target_link_options(_rhino3dm PRIVATE /INCREMENTAL)
+  endif()
+endif()
+
+# The per-target settings described at the top. nanobind_add_module builds nanobind's own library
+# (nanobind-static, -abi3, ...) in this directory, so it got the directory's settings as well.
+set(rhino3dm_ALL_TARGETS draco_subset)
+foreach(t rhino3dm _rhino3dm zlib_static opennurbs_static opennurbs_public_freetype)
+  if (TARGET ${t})
+    list(APPEND rhino3dm_ALL_TARGETS ${t})
+  endif()
+endforeach()
+if (TARGET _rhino3dm)
+  get_target_property(_rhino3dm_libs _rhino3dm LINK_LIBRARIES)
+  list(FILTER _rhino3dm_libs INCLUDE REGEX "^nanobind")
+  list(APPEND rhino3dm_ALL_TARGETS ${_rhino3dm_libs})
+endif()
+foreach(t ${rhino3dm_ALL_TARGETS})
+  target_compile_definitions(${t} PRIVATE ${rhino3dm_DEFINITIONS})
+  target_include_directories(${t} BEFORE PRIVATE ${rhino3dm_INCLUDES})
+  target_compile_options(${t} PRIVATE
+    "$<$<COMPILE_LANGUAGE:CXX>:${rhino3dm_CXX_OPTIONS}>" "$<$<COMPILE_LANGUAGE:C>:${rhino3dm_C_OPTIONS}>")
+  if (NOT t STREQUAL "draco_subset")
+    target_compile_options(${t} PRIVATE ${rhino3dm_LATE_OPTIONS})
+  endif()
+endforeach()
+if(RHINO3DM_JS AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+  # after the -Oz above, so it wins (see the -Oz comment)
+  target_compile_options(draco_subset PRIVATE -O3)
 endif()
 
 if (MSVC AND TARGET _rhino3dm)
