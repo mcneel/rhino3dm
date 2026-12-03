@@ -83,4 +83,19 @@ public class LengthUnitTests
         Assert.That(page.ToUnitSystem(out var mpu), Is.EqualTo(UnitSystem.CustomUnits));
         Assert.That(mpu, Is.EqualTo(1.7018));
     }
+
+    // The LengthUnit overloads give what their UnitSystem siblings give for the same unit.
+    [Test]
+    public void LengthUnitOverloadsMatchUnitSystem()
+    {
+        var s = new Rhino.DocObjects.DimensionStyle();
+        var ld = Rhino.Geometry.LinearDimension.Create(Rhino.Geometry.AnnotationType.Aligned, s, Rhino.Geometry.Plane.WorldXY,
+            new Rhino.Geometry.Vector3d(1, 0, 0), new Rhino.Geometry.Point3d(0, 0, 0), new Rhino.Geometry.Point3d(4, 1, 0),
+            new Rhino.Geometry.Point3d(2, 3, 0), 0.0);
+        Assert.That(ld.GetDistanceDisplayText(LengthUnit.Inches, s), Is.EqualTo(ld.GetDistanceDisplayText(UnitSystem.Inches, s)));
+        ld.UpdateDimensionText(s, LengthUnit.Feet);
+        var byUnit = ld.PlainText;
+        ld.UpdateDimensionText(s, UnitSystem.Feet);
+        Assert.That(byUnit, Is.EqualTo(ld.PlainText));
+    }
 }

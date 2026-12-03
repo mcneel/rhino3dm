@@ -71,3 +71,15 @@ test('file3dmSettingsModelUnits', () => {
   const page = f.settings.pageUnits
   expect([page.name, page.toUnitSystem()]).toEqual(['smoot', [rhino.UnitSystem.CustomUnits, 1.7018]])
 })
+
+test('lengthUnitOverloadsMatchUnitSystem', () => {
+  // the LengthUnit overloads give what their UnitSystem siblings give for the same unit
+  const S = new rhino.DimensionStyle()
+  const P = (x, y) => ({ X: x, Y: y, Z: 0 })
+  const ld = rhino.LinearDimension.create(rhino.AnnotationType.Aligned, S, rhino.Plane.worldXY, { X: 1, Y: 0, Z: 0 }, P(0, 0), P(4, 1), P(2, 3), 0.0)
+  expect(ld.getDistanceDisplayText(rhino.LengthUnit.inches, S)).toBe(ld.getDistanceDisplayText(rhino.UnitSystem.Inches, S))
+  ld.updateDimensionText(S, rhino.LengthUnit.feet)
+  const byUnit = ld.plainText
+  ld.updateDimensionText(S, rhino.UnitSystem.Feet)
+  expect(byUnit).toBe(ld.plainText)
+})

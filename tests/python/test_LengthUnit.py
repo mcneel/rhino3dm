@@ -58,6 +58,17 @@ class TestLengthUnit(unittest.TestCase):
         page = f.Settings.PageUnits
         self.assertEqual((page.Name, page.ToUnitSystem()), ('smoot', (UnitSystem.CustomUnits, 1.7018)))
 
+    def test_lengthUnitOverloadsMatchUnitSystem(self):
+        """The LengthUnit overloads give what their UnitSystem siblings give for the same unit."""
+        P, S = rhino3dm.Point3d, rhino3dm.DimensionStyle()
+        ld = rhino3dm.LinearDimension.Create(rhino3dm.AnnotationType.Aligned, S, rhino3dm.Plane.WorldXY,
+                                             rhino3dm.Vector3d(1, 0, 0), P(0, 0, 0), P(4, 1, 0), P(2, 3, 0), 0.0)
+        self.assertEqual(ld.GetDistanceDisplayText(LengthUnit.Inches, S), ld.GetDistanceDisplayText(UnitSystem.Inches, S))
+        ld.UpdateDimensionText(S, LengthUnit.Feet)
+        by_unit = ld.PlainText
+        ld.UpdateDimensionText(S, UnitSystem.Feet)
+        self.assertEqual(by_unit, ld.PlainText)
+
 
 if __name__ == '__main__':
     unittest.main()
