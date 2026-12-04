@@ -18,7 +18,6 @@ file(GLOB bindings_SRC "./*.h" "./*.cpp")
 # draco.cpp (synced from RhinoCommon's c/draco.cpp): the Draco encode/decode subset rhino3dm compiles,
 # not all of Draco (../draco_sources.cmake, written by tools/dev/draco_subset.py)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../draco_sources.cmake")
-include_directories(${draco_subset_INCLUDE})
 list(APPEND bindings_SRC ${draco_subset_SRC})
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/opennurbs_sources.cmake")
 set(zlib_SRC ${RHINO3DM_ZLIB_SRC})
@@ -28,36 +27,32 @@ set(uuid_SRC ${RHINO3DM_UUID_SRC})
 # C++17 on every platform: opennurbs 9 uses <execution> (std::execution::par_unseq) on MSVC and
 # std::to_chars for doubles
 set (CMAKE_CXX_STANDARD 17)
+# Compile settings are per target (RH3DM-196). Until 9.2 they were directory-wide
+# (add_definitions, include_directories, add_compile_options), so the third-party targets built
+# here (FreeType on Linux, Android's app-glue) got them too. The lists below are that same set,
+# applied to the same targets at the end of this file, so no compile line changed.
+set(rhino3dm_INCLUDES ${draco_subset_INCLUDE})
+set(rhino3dm_OPTIONS)
 # No fused multiply-add contraction on Linux: GCC defaults to -ffp-contract=fast, which fuses
 # across statements. Apple clang keeps its default (on: within an expression), so macOS arm64
 # can differ from x64 in the last bit; MSVC does not contract unless /fp:contract
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  add_compile_options(-ffp-contract=off)
+  list(APPEND rhino3dm_OPTIONS -ffp-contract=off)
 endif()
 
-#set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
-
-add_definitions(-D_GNU_SOURCE)
-add_definitions(-DON_COMPILING_OPENNURBS)
+set(rhino3dm_DEFINITIONS _GNU_SOURCE ON_COMPILING_OPENNURBS)
 # NOTE: OPENNURBS_FREETYPE_INC_ is opennurbs_freetype.h's OWN include guard.
 # Pre-defining it here makes that header a no-op, suppressing every
 # ON_FreeType* declaration. That was harmless while nothing referenced them,
 # but opennurbs 9.x defines OPENNURBS_FREETYPE_SUPPORT for ON_RUNTIME_LINUX,
 # so the .cpp files now call functions this would hide. Skip it on Linux.
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  add_definitions(-DOPENNURBS_FREETYPE_INC_)
+  list(APPEND rhino3dm_DEFINITIONS OPENNURBS_FREETYPE_INC_)
 endif()
-add_definitions(-DMY_ZCALLOC -DZ_PREFIX)
-add_definitions(-DOPENNURBS_ZLIB_LIB_DIR)
-add_definitions(-DUNICODE)
-add_definitions(-DRHINO3DM_BUILD)
-add_definitions(-DCMAKE_BUILD)
-add_definitions(-DON_CMAKE_BUILD)
+list(APPEND rhino3dm_DEFINITIONS MY_ZCALLOC Z_PREFIX OPENNURBS_ZLIB_LIB_DIR UNICODE RHINO3DM_BUILD CMAKE_BUILD ON_CMAKE_BUILD)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set (CMAKE_CXX_STANDARD 17)
-  add_definitions(-DON_RUNTIME_LINUX)
-  add_definitions(-DON_CLANG_CONSTRUCTOR_BUG)
+  list(APPEND rhino3dm_DEFINITIONS ON_RUNTIME_LINUX ON_CLANG_CONSTRUCTOR_BUG)
   add_library(librhino3dm_native SHARED ${bindings_SRC} ${opennurbs_SRC} ${zlib_SRC} ${uuid_SRC})
   #target_link_libraries(librhino3dm_native -luuid)
   # opennurbs 9.x defines OPENNURBS_FREETYPE_SUPPORT whenever ON_RUNTIME_LINUX is
@@ -95,16 +90,8 @@ if(IOS)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Android")
-  set (CMAKE_CXX_STANDARD 17)
-  add_definitions(-DRHINO3DM_BUILD)
-  add_definitions(-DON_COMPILING_OPENNURBS)
-  add_definitions(-DFT2_BUILD_LIBRARY)
-  add_definitions(-DMONO_BUILD)
-  add_definitions(-D__ANDROID__)
-  add_definitions(-DON_64BIT_RUNTIME)
-  add_definitions(-DON_LITTLE_ENDIAN)
-  add_definitions(-DON_COMPILER_ANDROIDNDK)   
-  add_definitions(-D__GXX_EXPERIMENTAL_CXX0X__)
+  list(APPEND rhino3dm_DEFINITIONS FT2_BUILD_LIBRARY MONO_BUILD __ANDROID__ ON_64BIT_RUNTIME ON_LITTLE_ENDIAN
+    ON_COMPILER_ANDROIDNDK __GXX_EXPERIMENTAL_CXX0X__)
   add_library(librhino3dm_native SHARED ${uuid_SRC} ${bindings_SRC} ${opennurbs_SRC} ${zlib_SRC})
   find_library(log-lib log)
   target_link_libraries(librhino3dm_native ${log-lib})
@@ -122,4 +109,13 @@ if (WIN32)
 endif()
 
 set_target_properties(librhino3dm_native PROPERTIES PREFIX "")
+
+# The per-target settings described at the top
+foreach(t librhino3dm_native opennurbs_public_freetype app-glue)
+  if (TARGET ${t})
+    target_compile_definitions(${t} PRIVATE ${rhino3dm_DEFINITIONS})
+    target_include_directories(${t} BEFORE PRIVATE ${rhino3dm_INCLUDES})
+    target_compile_options(${t} PRIVATE ${rhino3dm_OPTIONS})
+  endif()
+endforeach()
 
