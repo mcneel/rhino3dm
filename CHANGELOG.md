@@ -4,11 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [9.2.0] - 2026.12.09
+
+diff: https://github.com/mcneel/rhino3dm/compare/9.2.0-beta.2...9.2.0
 
 ### Added
 
 - (py, js) `DetailView`: the details on a model's layouts read as `DetailView` geometry instead of `None`/`null`, with RhinoCommon's `IsParallelProjection`, `IsPerspectiveProjection`, `IsProjectionLocked` and `PageToModelRatio` (JS: `isParallelProjection`, ...). `SetScale` is not available yet.
+
+### Changed
+
+- openNURBS submodule to the public 9.2 release, `v9.2.26342.13001` (`3f83e25d`). Only the version number changes.
+- Build: the CMake files set compile definitions, include directories and options per target instead of for the whole directory. The compile lines are unchanged.
 
 ## [9.2.0-beta.2] - 2026.11.23
 
