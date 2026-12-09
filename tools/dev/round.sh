@@ -17,7 +17,8 @@
 #   tools/dev/round.sh perf [update|record]   tests/perf: the reference release (8.35) vs the last builds
 #                               (build + dotnet first), gated on tests/perf/baseline/linux-arm64-docker.json;
 #                               `update` rewrites that baseline, `record` adds the run to tests/perf/history
-#                               (PERF_NOTES: its notes). PERF_SCALE=full uses the ~145 MB model
+#                               (PERF_NOTES: its notes). PERF_SCALE=full uses the ~145 MB model;
+#                               PERF_CUR=<version> measures that published release instead of the builds
 #   tools/dev/round.sh drift    the typings regenerated into build/dev/typings and compared with the
 #                               committed ones; fails when they differ (also the last step of build/all)
 #
@@ -49,17 +50,18 @@ run() {   # run <image> <script> <args...>
 py()   { run $PY_IMAGE /src/tools/dev/container/python.sh "$@"; }
 wasm() { run $WASM_IMAGE /src/tools/dev/container/wasm.sh "$@"; }
 perf() {     # one container per library; the results are gated on the host
-  local env="-e PERF_REF=${PERF_REF:-8.35.0} -e PERF_SCALE=${PERF_SCALE:-small} -e PERF_REPEATS=${PERF_REPEATS:-5} -e PERF_ROUNDS=${PERF_ROUNDS:-3}"
+  local env="-e PERF_REF=${PERF_REF:-8.35.0} -e PERF_CUR=${PERF_CUR:-} -e PERF_SCALE=${PERF_SCALE:-small} -e PERF_REPEATS=${PERF_REPEATS:-5} -e PERF_ROUNDS=${PERF_ROUNDS:-3}"
   local m="-v $REPO:/src -v $WORK:/work -v $VOLUME:/build"
   rm -rf "$WORK/perf/results" && mkdir -p "$WORK/perf/results"
   # what record.py needs to say which tree and machine these numbers belong to
   local dirty=""; git -C "$REPO" diff --quiet HEAD -- src || dirty=" + uncommitted changes in src/"
+  local cur="round.sh dev builds (-ffp-contract=off, no LTO)"; [ -n "${PERF_CUR:-}" ] && cur="the published $PERF_CUR packages"
   python3 - "$WORK/perf/results/run.json" <<EOF
 import json, sys
 json.dump({'env': 'linux-arm64-docker', 'date': '$(date '+%Y-%m-%d %H:%M %z')',
   'commit': '$(git -C "$REPO" rev-parse HEAD)', 'branch': '$(git -C "$REPO" branch --show-current)$dirty',
   'scale': '${PERF_SCALE:-small}', 'rounds': '${PERF_ROUNDS:-3}', 'repeats': '${PERF_REPEATS:-5}',
-  'builds': 'round.sh dev builds (-ffp-contract=off, no LTO) vs the published ${PERF_REF:-8.35.0} packages',
+  'builds': '$cur vs the published ${PERF_REF:-8.35.0} packages',
   'machine': '$(sysctl -n machdep.cpu.brand_string 2>/dev/null || uname -m), Docker $(docker info --format '{{.NCPU}} CPUs' 2>/dev/null)',
   'notes': '''${PERF_NOTES:-}'''}, open(sys.argv[1], 'w'), indent=1)
 EOF
