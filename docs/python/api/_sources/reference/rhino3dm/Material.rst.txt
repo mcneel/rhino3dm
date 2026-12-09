@@ -14,6 +14,11 @@ rhino3dm.Material
 
    .. py:method:: CommitChanges() -> bool
 
+      Commits changes to a material in a Rhino document. Does nothing in rhino3dm.
+
+      :returns: Always true in rhino3dm.
+
+
 
    .. py:method:: CompareAppearance(material1: Material, material2: Material) -> int
       :staticmethod:

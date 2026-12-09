@@ -6,7 +6,7 @@ rhino3dm.Brep
    Bases: :py:obj:`GeometryBase`
 
 
-   /// Boundary Representation. A surface or polysurface along with trim curve information.
+   Boundary Representation. A surface or polysurface along with trim curve information.
 
 
    .. py:method:: AddEdgeCurve(curve: Curve) -> int

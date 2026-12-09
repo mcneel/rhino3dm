@@ -1,0 +1,40 @@
+rhino3dm.DetailView
+===================
+
+.. py:class:: rhino3dm.DetailView
+
+   Bases: :py:obj:`GeometryBase`
+
+
+   Represents a view of the model placed on a page layout.
+
+
+   .. py:property:: IsParallelProjection
+      :type: bool
+
+
+      Gets or sets whether the view is parallel.
+
+
+   .. py:property:: IsPerspectiveProjection
+      :type: bool
+
+
+      Gets or sets whether the view is perspective.
+
+
+   .. py:property:: IsProjectionLocked
+      :type: bool
+
+
+      Gets or sets whether the view is locked.
+
+
+   .. py:property:: PageToModelRatio
+      :type: float
+
+
+      Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
+
+      This property is only meaningful when ``IsParallelProjection`` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+

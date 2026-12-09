@@ -11,7 +11,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: Add(item: File3dmObject) -> None
                   Add(item: GeometryBase, attributes: ObjectAttributes | None) -> uuid.UUID
 
-      Duplicates the object, then adds a copy of the object to the document.
+      Duplicates the object, then adds a copy of the object to the table.
 
       :param item: The item to duplicate and add.
       :param attributes: The attributes to link with geometry.
@@ -32,7 +32,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddArc(arc: Arc, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddArc(arc: Arc) -> uuid.UUID
 
-      Adds a curve object to the document representing an arc.
+      Adds a curve object to the table representing an arc.
 
       :param arc: An arc.
 
@@ -54,7 +54,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddCircle(circle: Circle, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddCircle(circle: Circle) -> uuid.UUID
 
-      Adds a curve object to the document representing a circle.
+      Adds a curve object to the table representing a circle.
 
       :param circle: A circle to add.
 
@@ -76,7 +76,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddEllipse(ellipse: Ellipse, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddEllipse(ellipse: Ellipse) -> uuid.UUID
 
-      Adds a curve object to the document representing an ellipse.
+      Adds a curve object to the table representing an ellipse.
 
       :param ellipse: An ellipse to add.
 
@@ -98,7 +98,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddHatch(hatch: Hatch, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddHatch(hatch: Hatch) -> uuid.UUID
 
-      Adds a hatch to the document.
+      Adds a hatch to the table.
 
       :param hatch: A hatch.
 
@@ -123,7 +123,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddLeader(text: str, plane: Plane, points: collections.abc.Sequence[Point2d], attributes: ObjectAttributes | None) -> uuid.UUID
                   AddLeader(text: str, plane: Plane, points: collections.abc.Sequence[Point2d]) -> uuid.UUID
 
-      Adds an annotation leader to the document.
+      Adds an annotation leader to the table.
 
       :param text: The text.
       :param plane: A plane.
@@ -198,7 +198,7 @@ rhino3dm.File3dmObjectTable
                   AddPointCloud(points: collections.abc.Sequence[Point3d]) -> uuid.UUID
                   AddPointCloud(cloud: PointCloud) -> uuid.UUID
 
-      Adds a point cloud object to the document.
+      Adds a point cloud object to the table.
 
       :param cloud: PointCloud to add.
 
@@ -231,7 +231,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddSphere(sphere: Sphere, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddSphere(sphere: Sphere) -> uuid.UUID
 
-      Adds a surface object to the document representing a sphere.
+      Adds a surface object to the table representing a sphere.
 
       :param sphere: A sphere to add.
 
@@ -242,7 +242,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddSubD(subd: SubD, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddSubD(subd: SubD) -> uuid.UUID
 
-      Adds a SubD to the document
+      Adds a SubD to the table
 
       :param subd: the Subd to add
 
@@ -264,7 +264,7 @@ rhino3dm.File3dmObjectTable
    .. py:method:: AddText(text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification, attributes: ObjectAttributes | None) -> uuid.UUID
                   AddText(text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification) -> uuid.UUID
 
-      Adds an annotation text object to the document.
+      Adds an annotation text object to the table.
 
       :param text: Text string.
       :param plane: Plane of text.

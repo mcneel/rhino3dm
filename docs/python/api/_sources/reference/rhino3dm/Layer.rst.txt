@@ -437,7 +437,7 @@ rhino3dm.Layer
       :type: int
 
 
-      Runtime index used to sort layers in layer dialog.
+      Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm.
 
 
    .. py:property:: UserStringCount
