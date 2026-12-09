@@ -40,9 +40,19 @@ the built bindings, what it means from RhinoCommon's XML doc comments (read from
 4. `tools/docs/make_docs.sh all --publish`: copies them into `docs/python/api` and `docs/javascript/api`.
    The last 8.x reference (rhino3dm 8.35 for Python, 8.32 for JavaScript) is kept in `docs/8/python/api`
    and `docs/8/javascript/api`.
-5. GitHub Pages serves the `docs/` folder of the `main` branch (`docs/python/api` →
+5. GitHub Pages serves the API reference folders (`docs/python/api` →
    `https://mcneel.github.io/rhino3dm/python/api/`, `docs/8/python/api` →
-   `https://mcneel.github.io/rhino3dm/8/python/api/`), so nothing is live until the folders reach `main`.
+   `https://mcneel.github.io/rhino3dm/8/python/api/`). Nothing is deployed on push: at release time, run
+   the `workflow_pages` workflow on the branch being released (e.g. `9.3`), so the site matches the
+   published version.
+
+## Branches
+
+`9.x` is the trunk. Each release has its own branch (`9.3`, `9.4`, ...) cut from `9.x`; that version's
+work and fixes land there and are released from it. Every push to a release branch makes the
+`workflow_merge_down` workflow open a PR merging it into `9.x` (or leaves the open one to pick up the new
+commits); merge it with a merge commit. A patch release for an older version gets its branch from that
+version's tag when it is needed.
 
 After a RhinoCommon re-pin that changes doc comments, refresh `api/docs.json` first:
 `dotnet run -c Release --project tools/specgen -- docs src/dotnet api/docs.json`.

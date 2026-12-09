@@ -1,0 +1,43 @@
+# Merge-down: every push to a release branch (9.3, 9.4, ...) opens a PR merging it into its
+# major's trunk (9.x), or leaves the open one to pick up the new commits. Conflicts show up on the
+# PR and are resolved by hand. Requires Settings > Actions > General > "Allow GitHub Actions to
+# create and approve pull requests". PRs opened with GITHUB_TOKEN do not trigger workflow_ci;
+# the push to the release branch already ran it.
+
+name: workflow merge-down
+on:
+  push:
+    branches: ['[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: merge-down-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: ${{ github.ref_name }}
+    steps:
+      - name: open or keep the merge-down PR
+        run: |
+          TARGET="${SOURCE%%.*}.x"
+          OPEN=$(gh pr list --base "$TARGET" --head "$SOURCE" --state open --json number --jq '.[0].number')
+          if [ -n "$OPEN" ]; then
+            echo "PR #$OPEN already merges $SOURCE into $TARGET; it now carries the new commits"
+            exit 0
+          fi
+          AHEAD=$(gh api "repos/$GH_REPO/compare/$TARGET...$SOURCE" --jq '.ahead_by')
+          if [ "$AHEAD" = "0" ]; then
+            echo "$TARGET already has every commit on $SOURCE"
+            exit 0
+          fi
+          gh pr create --base "$TARGET" --head "$SOURCE" \
+            --title "Merge $SOURCE into $TARGET" \
+            --body "Automatic merge-down of $SOURCE into $TARGET ($AHEAD commit(s)). Merge with a merge commit (not squash or rebase) so the branches stay related; resolve conflicts on a branch off $TARGET if needed."

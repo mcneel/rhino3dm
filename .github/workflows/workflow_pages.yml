@@ -1,17 +1,11 @@
 # GitHub Pages: publishes only the API reference (docs/python/api, docs/javascript/api, the 8.x
 # reference in docs/8) and docs/images (logo used by the 8.x JavaScript index). The markdown under
 # docs/ stays in the repository and is not served. Requires Settings > Pages > Source: GitHub Actions.
+# Run by hand at release time on the branch being released (e.g. 9.3), so the site always matches a
+# published version; the github-pages environment must allow deployments from that branch.
 
 name: workflow pages
 on:
-  push:
-    branches: [9.x]
-    paths:
-      - 'docs/python/api/**'
-      - 'docs/javascript/api/**'
-      - 'docs/8/**'
-      - 'docs/images/**'
-      - '.github/workflows/workflow_pages.yml'
   workflow_dispatch:
 
 permissions:
