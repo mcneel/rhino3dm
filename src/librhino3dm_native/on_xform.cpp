@@ -138,6 +138,14 @@ RH_C_FUNCTION bool ON_Xform_IsZeroTransformation(const ON_Xform* xf, double tole
   return rc;
 }
 
+RH_C_FUNCTION bool ON_Xform_IsTranslation(const ON_Xform* xf, double tolerance)
+{
+  bool rc = false;
+  if (xf)
+    rc = xf->IsTranslation(tolerance);
+  return rc;
+}
+
 
 RH_C_FUNCTION int ON_Xform_IsSimilarity(const ON_Xform* xf)
 {

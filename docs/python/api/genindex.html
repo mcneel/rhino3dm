@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; rhino3dm.py 9.2.0</title>
+  <title>Index &mdash; rhino3dm.py 9.3.0-beta.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e8b940be"></script>
+      <script src="_static/documentation_options.js?v=79504c29"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -157,6 +157,8 @@
 </li>
         <li><a href="reference/rhino3dm/BrepVertexList.html#rhino3dm.BrepVertexList.Add">(rhino3dm.BrepVertexList method)</a>
 </li>
+        <li><a href="reference/rhino3dm/Decals.html#rhino3dm.Decals.Add">(rhino3dm.Decals method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmBitmapTable.html#rhino3dm.File3dmBitmapTable.Add">(rhino3dm.File3dmBitmapTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmDimStyleTable.html#rhino3dm.File3dmDimStyleTable.Add">(rhino3dm.File3dmDimStyleTable method)</a>
@@ -171,7 +173,11 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.Add">(rhino3dm.File3dmLayerTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.Add">(rhino3dm.File3dmLightTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.Add">(rhino3dm.File3dmLinetypeTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.Add">(rhino3dm.File3dmMarkupTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.Add">(rhino3dm.File3dmMaterialTable method)</a>
 </li>
@@ -184,6 +190,8 @@
         <li><a href="reference/rhino3dm/File3dmRenderMaterials.html#rhino3dm.File3dmRenderMaterials.Add">(rhino3dm.File3dmRenderMaterials method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmRenderTextures.html#rhino3dm.File3dmRenderTextures.Add">(rhino3dm.File3dmRenderTextures method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.Add">(rhino3dm.File3dmSectionStyleTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmViewTable.html#rhino3dm.File3dmViewTable.Add">(rhino3dm.File3dmViewTable method)</a>
 </li>
@@ -209,6 +217,8 @@
       <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.AddArc">AddArc() (rhino3dm.File3dmObjectTable method)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.AddBrep">AddBrep() (rhino3dm.File3dmObjectTable method)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.AddCentermark">AddCentermark() (rhino3dm.File3dmObjectTable method)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.AddCircle">AddCircle() (rhino3dm.File3dmObjectTable method)</a>
 </li>
@@ -350,13 +360,19 @@
 </li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllLayers">AllLayers (rhino3dm.File3dm property)</a>
 </li>
+      <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllLights">AllLights (rhino3dm.File3dm property)</a>
+</li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllLinetypes">AllLinetypes (rhino3dm.File3dm property)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllMarkups">AllMarkups (rhino3dm.File3dm property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllMaterials">AllMaterials (rhino3dm.File3dm property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllNamedConstructionPlanes">AllNamedConstructionPlanes (rhino3dm.File3dm property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllNamedViews">AllNamedViews (rhino3dm.File3dm property)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllSectionStyles">AllSectionStyles (rhino3dm.File3dm property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.AllViews">AllViews (rhino3dm.File3dm property)</a>
 </li>
@@ -390,6 +406,8 @@
         <li><a href="reference/rhino3dm/DimensionStyle.Field.html#rhino3dm.DimensionStyle.Field.AlternateLengthFactor">(rhino3dm.DimensionStyle.Field attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.AlternateLengthResolution">AlternateLengthResolution (rhino3dm.DimensionStyle property)</a>
 
       <ul>
@@ -402,8 +420,6 @@
         <li><a href="reference/rhino3dm/DimensionStyle.Field.html#rhino3dm.DimensionStyle.Field.AlternatePrefix">(rhino3dm.DimensionStyle.Field attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.AlternateRoundoff">AlternateRoundoff (rhino3dm.DimensionStyle property)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.AlternateSuffix">AlternateSuffix (rhino3dm.DimensionStyle property)</a>
@@ -744,6 +760,12 @@
 </li>
       <li><a href="reference/rhino3dm/RenderSettings.html#RenderSettings.BackgroundColorTop">BackgroundColorTop (RenderSettings property)</a>
 </li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BackgroundFillColor">BackgroundFillColor (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BackgroundFillMode">BackgroundFillMode (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BackgroundFillPrintColor">BackgroundFillPrintColor (SectionStyle property)</a>
+</li>
       <li><a href="reference/rhino3dm/Environment.html#rhino3dm.Environment.BackgroundImage">BackgroundImage (rhino3dm.Environment property)</a>
 </li>
       <li><a href="reference/rhino3dm/Environment.html#rhino3dm.Environment.BackgroundProjection">BackgroundProjection (rhino3dm.Environment property)</a>
@@ -810,10 +832,10 @@
         <li><a href="reference/rhino3dm/DecalProjection.html#rhino3dm.DecalProjection.Both">(rhino3dm.DecalProjection attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/ObjectDecoration.html#rhino3dm.ObjectDecoration.BothArrowhead">BothArrowhead (rhino3dm.ObjectDecoration attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/File3dmThickening.html#rhino3dm.File3dmThickening.BothSides">BothSides (rhino3dm.File3dmThickening property)</a>
 </li>
       <li><a href="reference/rhino3dm/TextJustification.html#rhino3dm.TextJustification.Bottom">Bottom (rhino3dm.TextJustification attribute)</a>
@@ -835,6 +857,22 @@
       <li><a href="reference/rhino3dm/TextJustification.html#rhino3dm.TextJustification.BottomRight">BottomRight (rhino3dm.TextJustification attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/BrepTrimType.html#rhino3dm.BrepTrimType.Boundary">Boundary (rhino3dm.BrepTrimType attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DetailView.html#rhino3dm.DetailView.Boundary">(rhino3dm.DetailView property)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryColor">BoundaryColor (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryLinetypeIndex">BoundaryLinetypeIndex (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryPlotWeightMillimeters">BoundaryPlotWeightMillimeters (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryPrintColor">BoundaryPrintColor (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryVisible">BoundaryVisible (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.BoundaryWidthScale">BoundaryWidthScale (SectionStyle property)</a>
 </li>
       <li><a href="reference/rhino3dm/Box.html#Box.BoundingBox">BoundingBox (Box property)</a>
 
@@ -1021,6 +1059,8 @@
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.Centimeters">Centimeters (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Centimeters">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Centimeters">(rhino3dm.UnitSystem attribute)</a>
 </li>
       </ul></li>
@@ -1029,6 +1069,8 @@
       <li><a href="reference/rhino3dm/Transform.html#Transform.ChangeBasis">ChangeBasis() (Transform static method)</a>
 </li>
       <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.ChangeClosedCurveSeam">ChangeClosedCurveSeam() (rhino3dm.Curve method)</a>
+</li>
+      <li><a href="reference/rhino3dm/NurbsSurface.html#NurbsSurface.ChangeClosedSurfaceSeam">ChangeClosedSurfaceSeam() (NurbsSurface method)</a>
 </li>
       <li><a href="reference/rhino3dm/BezierCurve.html#rhino3dm.BezierCurve.ChangeDimension">ChangeDimension() (rhino3dm.BezierCurve method)</a>
 
@@ -1202,7 +1244,13 @@
       </ul></li>
       <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.ClosedCurveOrientation">ClosedCurveOrientation() (rhino3dm.Curve method)</a>
 </li>
+      <li><a href="reference/rhino3dm/ObjectSectionFillRule.html#rhino3dm.ObjectSectionFillRule.ClosedCurves">ClosedCurves (rhino3dm.ObjectSectionFillRule attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/MeshingParameters.html#MeshingParameters.ClosedObjectPostProcess">ClosedObjectPostProcess (MeshingParameters property)</a>
+</li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.CloseGap">CloseGap() (rhino3dm.PolyCurve method)</a>
+</li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.CloseGaps">CloseGaps() (rhino3dm.PolyCurve method)</a>
 </li>
       <li><a href="reference/rhino3dm/Point3dList.html#Point3dList.ClosestIndex">ClosestIndex() (Point3dList method)</a>
 </li>
@@ -1254,6 +1302,8 @@
 </li>
       <li><a href="reference/rhino3dm/Polyline.html#Polyline.CollapseShortSegments">CollapseShortSegments() (Polyline method)</a>
 </li>
+      <li><a href="reference/rhino3dm/NurbsSurface.html#NurbsSurface.CollapseSide">CollapseSide() (NurbsSurface method)</a>
+</li>
       <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.Color">Color (rhino3dm.Layer property)</a>
 
       <ul>
@@ -1294,14 +1344,10 @@
 </li>
       <li><a href="reference/rhino3dm/MeshVertexList.html#rhino3dm.MeshVertexList.CombineIdentical">CombineIdentical() (rhino3dm.MeshVertexList method)</a>
 </li>
-      <li><a href="reference/rhino3dm/Linetype.html#Linetype.CommitChanges">CommitChanges() (Linetype method)</a>
-
-      <ul>
-        <li><a href="reference/rhino3dm/Material.html#Material.CommitChanges">(Material method)</a>
+      <li><a href="reference/rhino3dm/Markup.html#Markup.Comments">Comments (Markup property)</a>
 </li>
-        <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.CommitChanges">(rhino3dm.Layer method)</a>
+      <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.CommitChanges">CommitChanges() (rhino3dm.Layer method)</a>
 </li>
-      </ul></li>
       <li><a href="reference/rhino3dm/Brep.html#rhino3dm.Brep.Compact">Compact() (rhino3dm.Brep method)</a>
 
       <ul>
@@ -1324,6 +1370,8 @@
         <li><a href="reference/rhino3dm/Point3d.html#Point3d.CompareTo">(Point3d method)</a>
 </li>
         <li><a href="reference/rhino3dm/Point3f.html#Point3f.CompareTo">(Point3f method)</a>
+</li>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.CompareTo">(rhino3dm.LengthUnit method)</a>
 </li>
         <li><a href="reference/rhino3dm/Transform.html#Transform.CompareTo">(Transform method)</a>
 </li>
@@ -1353,6 +1401,8 @@
       <ul>
         <li><a href="reference/rhino3dm/Linetype.html#Linetype.ComponentType">(Linetype property)</a>
 </li>
+        <li><a href="reference/rhino3dm/Markup.html#Markup.ComponentType">(Markup property)</a>
+</li>
         <li><a href="reference/rhino3dm/Material.html#Material.ComponentType">(Material property)</a>
 </li>
         <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.ComponentType">(rhino3dm.DimensionStyle property)</a>
@@ -1369,7 +1419,11 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.ComponentType">(rhino3dm.File3dmLayerTable property)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.ComponentType">(rhino3dm.File3dmLightTable property)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.ComponentType">(rhino3dm.File3dmLinetypeTable property)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.ComponentType">(rhino3dm.File3dmMarkupTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.ComponentType">(rhino3dm.File3dmMaterialTable property)</a>
 </li>
@@ -1378,6 +1432,8 @@
         <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.ComponentType">(rhino3dm.File3dmObjectTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmRenderContent.html#rhino3dm.File3dmRenderContent.ComponentType">(rhino3dm.File3dmRenderContent property)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.ComponentType">(rhino3dm.File3dmSectionStyleTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/Group.html#rhino3dm.Group.ComponentType">(rhino3dm.Group property)</a>
 </li>
@@ -1388,6 +1444,8 @@
         <li><a href="reference/rhino3dm/ManifestTable.html#rhino3dm.ManifestTable.ComponentType">(rhino3dm.ManifestTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/TextureMapping.html#rhino3dm.TextureMapping.ComponentType">(rhino3dm.TextureMapping property)</a>
+</li>
+        <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.ComponentType">(SectionStyle property)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1517,7 +1575,11 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.Count">(rhino3dm.File3dmLayerTable property)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.Count">(rhino3dm.File3dmLightTable property)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.Count">(rhino3dm.File3dmLinetypeTable property)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.Count">(rhino3dm.File3dmMarkupTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.Count">(rhino3dm.File3dmMaterialTable property)</a>
 </li>
@@ -1526,6 +1588,8 @@
         <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.Count">(rhino3dm.File3dmObjectTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmPlugInDataTable.html#rhino3dm.File3dmPlugInDataTable.Count">(rhino3dm.File3dmPlugInDataTable property)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.Count">(rhino3dm.File3dmSectionStyleTable property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmStringTable.html#rhino3dm.File3dmStringTable.Count">(rhino3dm.File3dmStringTable property)</a>
 </li>
@@ -1583,6 +1647,8 @@
 </li>
         <li><a href="reference/rhino3dm/RadialDimension.html#RadialDimension.Create">(RadialDimension static method)</a>
 </li>
+        <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.Create">(rhino3dm.Decal static method)</a>
+</li>
         <li><a href="reference/rhino3dm/Extrusion.html#rhino3dm.Extrusion.Create">(rhino3dm.Extrusion static method)</a>
 </li>
         <li><a href="reference/rhino3dm/Leader.html#rhino3dm.Leader.Create">(rhino3dm.Leader static method)</a>
@@ -1620,7 +1686,15 @@
 </li>
       <li><a href="reference/rhino3dm/File3dmMeshModifiers.html#rhino3dm.File3dmMeshModifiers.CreateEdgeSoftening">CreateEdgeSoftening() (rhino3dm.File3dmMeshModifiers method)</a>
 </li>
-      <li><a href="reference/rhino3dm/BrepFace.html#rhino3dm.BrepFace.CreateExtrusion">CreateExtrusion() (rhino3dm.BrepFace method)</a>
+      <li><a href="reference/rhino3dm/Brep.html#rhino3dm.Brep.CreateExtrusion">CreateExtrusion() (rhino3dm.Brep method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/BrepFace.html#rhino3dm.BrepFace.CreateExtrusion">(rhino3dm.BrepFace method)</a>
+</li>
+        <li><a href="reference/rhino3dm/BrepLoop.html#rhino3dm.BrepLoop.CreateExtrusion">(rhino3dm.BrepLoop method)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/rhino3dm/BrepFace.html#rhino3dm.BrepFace.CreateExtrusionToPoint">CreateExtrusionToPoint() (rhino3dm.BrepFace method)</a>
 </li>
       <li><a href="reference/rhino3dm/NurbsCurve.html#NurbsCurve.CreateFromArc">CreateFromArc() (NurbsCurve static method)</a>
 </li>
@@ -1694,6 +1768,8 @@
       </ul></li>
       <li><a href="reference/rhino3dm/Polyline.html#Polyline.CreateInscribedPolygon">CreateInscribedPolygon() (Polyline static method)</a>
 </li>
+      <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.CreateInterpolatedCurve">CreateInterpolatedCurve() (rhino3dm.Curve static method)</a>
+</li>
       <li><a href="reference/rhino3dm/TextureMapping.html#rhino3dm.TextureMapping.CreateOcsMapping">CreateOcsMapping() (rhino3dm.TextureMapping static method)</a>
 </li>
       <li><a href="reference/rhino3dm/Mesh.html#rhino3dm.Mesh.CreatePartitions">CreatePartitions() (rhino3dm.Mesh method)</a>
@@ -1707,6 +1783,8 @@
       <li><a href="reference/rhino3dm/Extrusion.html#rhino3dm.Extrusion.CreatePipeExtrusion">CreatePipeExtrusion() (rhino3dm.Extrusion static method)</a>
 </li>
       <li><a href="reference/rhino3dm/TextureMapping.html#rhino3dm.TextureMapping.CreatePlaneMapping">CreatePlaneMapping() (rhino3dm.TextureMapping static method)</a>
+</li>
+      <li><a href="reference/rhino3dm/PlaneSurface.html#PlaneSurface.CreatePseudoInfinitePlane">CreatePseudoInfinitePlane() (PlaneSurface static method)</a>
 </li>
       <li><a href="reference/rhino3dm/Brep.html#rhino3dm.Brep.CreateQuadSphere">CreateQuadSphere() (rhino3dm.Brep static method)</a>
 </li>
@@ -1788,6 +1866,8 @@
 </li>
       <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.CurrentWireDensity">CurrentWireDensity (rhino3dm.File3dmSettings property)</a>
 </li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity.Curvature">Curvature (rhino3dm.BlendContinuity attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/BezierCurve.html#rhino3dm.BezierCurve.CurvatureAt">CurvatureAt() (rhino3dm.BezierCurve method)</a>
 
       <ul>
@@ -1865,9 +1945,17 @@
       <li><a href="reference/rhino3dm/TextureCombineMode.html#rhino3dm.TextureCombineMode.Decal">Decal (rhino3dm.TextureCombineMode attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.DecalMapping">DecalMapping (rhino3dm.Decal property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.DecalMapping">(rhino3dm.DecalCreateParams property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.DecalProjection">DecalProjection (rhino3dm.Decal property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.DecalProjection">(rhino3dm.DecalCreateParams property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.Decals">Decals (rhino3dm.ObjectAttributes property)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.AngleDisplayFormat.html#rhino3dm.DimensionStyle.AngleDisplayFormat.DecimalDegrees">DecimalDegrees (rhino3dm.DimensionStyle.AngleDisplayFormat attribute)</a>
@@ -1969,13 +2057,19 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.Delete">(rhino3dm.File3dmLayerTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.Delete">(rhino3dm.File3dmLightTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.Delete">(rhino3dm.File3dmLinetypeTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.Delete">(rhino3dm.File3dmMarkupTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.Delete">(rhino3dm.File3dmMaterialTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmNamedConstructionPlanes.html#rhino3dm.File3dmNamedConstructionPlanes.Delete">(rhino3dm.File3dmNamedConstructionPlanes method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.Delete">(rhino3dm.File3dmObjectTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.Delete">(rhino3dm.File3dmSectionStyleTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmStringTable.html#rhino3dm.File3dmStringTable.Delete">(rhino3dm.File3dmStringTable method)</a>
 </li>
@@ -2034,9 +2128,13 @@
 </li>
       <li><a href="reference/rhino3dm/RenderSettings.html#RenderSettings.DepthCue">DepthCue (RenderSettings property)</a>
 </li>
-      <li><a href="reference/rhino3dm/Circle.html#Circle.DerivativeAt">DerivativeAt() (Circle method)</a>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.DerivativeAt">DerivativeAt() (Arc method)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Circle.html#Circle.DerivativeAt">(Circle method)</a>
+</li>
+        <li><a href="reference/rhino3dm/Polyline.html#Polyline.DerivativeAt">(Polyline method)</a>
+</li>
         <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.DerivativeAt">(rhino3dm.Curve method)</a>
 </li>
       </ul></li>
@@ -2102,10 +2200,10 @@
         <li><a href="reference/rhino3dm/TextureType.html#rhino3dm.TextureType.Diffuse">(rhino3dm.TextureType attribute)</a>
 </li>
       </ul></li>
-      <li><a href="reference/rhino3dm/Material.html#Material.DiffuseColor">DiffuseColor (Material property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/rhino3dm/Material.html#Material.DiffuseColor">DiffuseColor (Material property)</a>
+</li>
       <li><a href="reference/rhino3dm/CachedTextureCoordinates.html#rhino3dm.CachedTextureCoordinates.Dim">Dim (rhino3dm.CachedTextureCoordinates property)</a>
 </li>
       <li><a href="reference/rhino3dm/ComponentIndexType.html#rhino3dm.ComponentIndexType.DimAngularPoint">DimAngularPoint (rhino3dm.ComponentIndexType attribute)</a>
@@ -2339,13 +2437,19 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.Dump">(rhino3dm.File3dmLayerTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.Dump">(rhino3dm.File3dmLightTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.Dump">(rhino3dm.File3dmLinetypeTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.Dump">(rhino3dm.File3dmMarkupTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.Dump">(rhino3dm.File3dmMaterialTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.Dump">(rhino3dm.File3dmObjectTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmPlugInDataTable.html#rhino3dm.File3dmPlugInDataTable.Dump">(rhino3dm.File3dmPlugInDataTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.Dump">(rhino3dm.File3dmSectionStyleTable method)</a>
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.DumpSummary">DumpSummary() (rhino3dm.File3dm method)</a>
@@ -2544,6 +2648,10 @@
 </li>
       <li><a href="reference/rhino3dm/ObjectDecoration.html#rhino3dm.ObjectDecoration.EndArrowhead">EndArrowhead (rhino3dm.ObjectDecoration attribute)</a>
 </li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.EndLatitude">EndLatitude (rhino3dm.DecalCreateParams property)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.EndLongitude">EndLongitude (rhino3dm.DecalCreateParams property)</a>
+</li>
       <li><a href="reference/rhino3dm/Arc.html#Arc.EndPoint">EndPoint (Arc property)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdge.html#rhino3dm.SubDEdge.EndSharpness">EndSharpness() (rhino3dm.SubDEdge method)</a>
@@ -2660,6 +2768,8 @@
         <li><a href="reference/rhino3dm/Point4d.html#Point4d.Equals">(Point4d method)</a>
 </li>
         <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.Equals">(rhino3dm.Layer method)</a>
+</li>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Equals">(rhino3dm.LengthUnit method)</a>
 </li>
         <li><a href="reference/rhino3dm/SubDComponent.html#rhino3dm.SubDComponent.Equals">(rhino3dm.SubDComponent method)</a>
 </li>
@@ -2828,8 +2938,12 @@
 </li>
       <li><a href="reference/rhino3dm/MeshingParameters.html#MeshingParameters.FastRenderMesh">FastRenderMesh (MeshingParameters attribute)</a>
 </li>
-      <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Feet">Feet (rhino3dm.UnitSystem attribute)</a>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Feet">Feet (rhino3dm.LengthUnit attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Feet">(rhino3dm.UnitSystem attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.FeetAndInches">FeetAndInches (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.FeetDecimal">FeetDecimal (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
@@ -2895,11 +3009,17 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.FindId">(rhino3dm.File3dmLayerTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.FindId">(rhino3dm.File3dmLightTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.FindId">(rhino3dm.File3dmLinetypeTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.FindId">(rhino3dm.File3dmMarkupTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.FindId">(rhino3dm.File3dmMaterialTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmObjectTable.html#rhino3dm.File3dmObjectTable.FindId">(rhino3dm.File3dmObjectTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.FindId">(rhino3dm.File3dmSectionStyleTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/ManifestTable.html#rhino3dm.ManifestTable.FindId">(rhino3dm.ManifestTable method)</a>
 </li>
@@ -2919,9 +3039,15 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable.FindIndex">(rhino3dm.File3dmLayerTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable.FindIndex">(rhino3dm.File3dmLightTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.FindIndex">(rhino3dm.File3dmLinetypeTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.FindIndex">(rhino3dm.File3dmMarkupTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable.FindIndex">(rhino3dm.File3dmMaterialTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.FindIndex">(rhino3dm.File3dmSectionStyleTable method)</a>
 </li>
         <li><a href="reference/rhino3dm/ManifestTable.html#rhino3dm.ManifestTable.FindIndex">(rhino3dm.ManifestTable method)</a>
 </li>
@@ -2939,9 +3065,15 @@
 </li>
         <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable.FindName">(rhino3dm.File3dmLinetypeTable method)</a>
 </li>
+        <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable.FindName">(rhino3dm.File3dmMarkupTable method)</a>
+</li>
+        <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable.FindName">(rhino3dm.File3dmSectionStyleTable method)</a>
+</li>
         <li><a href="reference/rhino3dm/ManifestTable.html#rhino3dm.ManifestTable.FindName">(rhino3dm.ManifestTable method)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.FindNextGap">FindNextGap() (rhino3dm.PolyCurve method)</a>
+</li>
       <li><a href="reference/rhino3dm/Point3dList.html#Point3dList.First">First (Point3dList property)</a>
 
       <ul>
@@ -2962,6 +3094,8 @@
         <li><a href="reference/rhino3dm/DimensionStyle.Field.html#rhino3dm.DimensionStyle.Field.FixedExtensionLength">(rhino3dm.DimensionStyle.Field attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.FixedExtensionOn">FixedExtensionOn (rhino3dm.DimensionStyle property)</a>
 
       <ul>
@@ -2970,8 +3104,6 @@
       </ul></li>
       <li><a href="reference/rhino3dm/Dimension.html#rhino3dm.Dimension.FixedLengthExtensionOn">FixedLengthExtensionOn (rhino3dm.Dimension property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/File3dmCurvePiping.CapTypes.html#rhino3dm.File3dmCurvePiping.CapTypes.Flat">Flat (rhino3dm.File3dmCurvePiping.CapTypes attribute)</a>
 
       <ul>
@@ -3074,11 +3206,15 @@
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.FromConstantPercentage">FromConstantPercentage() (SubDEdgeSharpness static method)</a>
 </li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.FromCustomUnitSystem">FromCustomUnitSystem() (rhino3dm.LengthUnit static method)</a>
+</li>
       <li><a href="reference/rhino3dm/SubDTextureCoordinateType.html#rhino3dm.SubDTextureCoordinateType.FromFaceTexturePoints">FromFaceTexturePoints (rhino3dm.SubDTextureCoordinateType attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Interval.html#Interval.FromIntersection">FromIntersection() (Interval static method)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.FromIntervalPercentage">FromIntervalPercentage() (SubDEdgeSharpness static method)</a>
+</li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.FromKnownUnitSystem">FromKnownUnitSystem() (rhino3dm.LengthUnit static method)</a>
 </li>
       <li><a href="reference/rhino3dm/ObjectSectionAttributesSource.html#rhino3dm.ObjectSectionAttributesSource.FromLayer">FromLayer (rhino3dm.ObjectSectionAttributesSource attribute)</a>
 </li>
@@ -3176,6 +3312,10 @@
 </li>
       <li><a href="reference/rhino3dm/Continuity.html#rhino3dm.Continuity.G2_locus_continuous">G2_locus_continuous (rhino3dm.Continuity attribute)</a>
 </li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity.G3">G3 (rhino3dm.BlendContinuity attribute)</a>
+</li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity.G4">G4 (rhino3dm.BlendContinuity attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/File3dmObject.html#rhino3dm.File3dmObject.Geometry">Geometry (rhino3dm.File3dmObject property)</a>
 </li>
       <li><a href="reference/rhino3dm/AngularDimension.html#AngularDimension.Get3dPoints">Get3dPoints() (AngularDimension method)</a>
@@ -3195,6 +3335,8 @@
       <li><a href="reference/rhino3dm/Light.html#rhino3dm.Light.GetAttenuation">GetAttenuation() (rhino3dm.Light method)</a>
 </li>
       <li><a href="reference/rhino3dm/Material.html#Material.GetBitmapTexture">GetBitmapTexture() (Material method)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.GetBoundaryLinetype">GetBoundaryLinetype() (SectionStyle method)</a>
 </li>
       <li><a href="reference/rhino3dm/BezierCurve.html#rhino3dm.BezierCurve.GetBoundingBox">GetBoundingBox() (rhino3dm.BezierCurve method)</a>
 
@@ -3240,6 +3382,12 @@
 </li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.GetCustomLinetype">GetCustomLinetype() (rhino3dm.ObjectAttributes method)</a>
 </li>
+      <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.GetCustomSectionStyle">GetCustomSectionStyle() (rhino3dm.Layer method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.GetCustomSectionStyle">(rhino3dm.ObjectAttributes method)</a>
+</li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Sun.html#rhino3dm.Sun.GetDateTime">GetDateTime() (rhino3dm.Sun method)</a>
 </li>
       <li><a href="reference/rhino3dm/AnnotationBase.html#rhino3dm.AnnotationBase.GetDimensionStyle">GetDimensionStyle() (rhino3dm.AnnotationBase method)</a>
@@ -3374,10 +3522,10 @@
         <li><a href="reference/rhino3dm/Arrowhead.html#rhino3dm.Arrowhead.GetPoints">(rhino3dm.Arrowhead static method)</a>
 </li>
       </ul></li>
-      <li><a href="reference/rhino3dm/PointCloud.html#PointCloud.GetPointValues">GetPointValues() (PointCloud method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/rhino3dm/PointCloud.html#PointCloud.GetPointValues">GetPointValues() (PointCloud method)</a>
+</li>
       <li><a href="reference/rhino3dm/Extrusion.html#rhino3dm.Extrusion.GetProfilePlane">GetProfilePlane() (rhino3dm.Extrusion method)</a>
 </li>
       <li><a href="reference/rhino3dm/Extrusion.html#rhino3dm.Extrusion.GetProfileTransformation">GetProfileTransformation() (rhino3dm.Extrusion method)</a>
@@ -3612,6 +3760,8 @@
 </li>
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.HasGap">HasGap (rhino3dm.PolyCurve property)</a>
 </li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.HasGapAt">HasGapAt() (rhino3dm.PolyCurve method)</a>
+</li>
       <li><a href="reference/rhino3dm/LinearWorkflow.html#LinearWorkflow.Hash">Hash (LinearWorkflow property)</a>
 
       <ul>
@@ -3666,12 +3816,14 @@
 </li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.HatchBoundaryPlotColorSource">HatchBoundaryPlotColorSource (rhino3dm.ObjectAttributes property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.HatchBoundaryPlotWeightMillimeters">HatchBoundaryPlotWeightMillimeters (rhino3dm.ObjectAttributes property)</a>
 </li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.HatchBoundaryVisible">HatchBoundaryVisible (rhino3dm.ObjectAttributes property)</a>
 </li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchIndex">HatchIndex (SectionStyle property)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/HatchPattern.html#HatchPattern.HatchLineCount">HatchLineCount (HatchPattern property)</a>
 </li>
       <li><a href="reference/rhino3dm/ComponentIndexType.html#rhino3dm.ComponentIndexType.HatchLoop">HatchLoop (rhino3dm.ComponentIndexType attribute)</a>
@@ -3682,7 +3834,17 @@
         <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.HatchPattern">(rhino3dm.ModelComponentType attribute)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchPatternColor">HatchPatternColor (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchPatternPlotWeightMillimeters">HatchPatternPlotWeightMillimeters (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchPatternPrintColor">HatchPatternPrintColor (SectionStyle property)</a>
+</li>
       <li><a href="reference/rhino3dm/File3dm.html#rhino3dm.File3dm.HatchPatterns">HatchPatterns (rhino3dm.File3dm property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchRotationRadians">HatchRotationRadians (SectionStyle property)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.HatchScale">HatchScale (SectionStyle property)</a>
 </li>
       <li><a href="reference/rhino3dm/TextRunType.html#rhino3dm.TextRunType.Header">Header (rhino3dm.TextRunType attribute)</a>
 </li>
@@ -3696,6 +3858,8 @@
         <li><a href="reference/rhino3dm/Bitmap.html#rhino3dm.Bitmap.Height">(rhino3dm.Bitmap property)</a>
 </li>
         <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.Height">(rhino3dm.Decal property)</a>
+</li>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.Height">(rhino3dm.DecalCreateParams property)</a>
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/Cylinder.html#Cylinder.Height1">Height1 (Cylinder property)</a>
@@ -3780,8 +3944,12 @@
 </li>
       <li><a href="reference/rhino3dm/RenderSettings.html#RenderSettings.ImageUnitSystem">ImageUnitSystem (RenderSettings property)</a>
 </li>
-      <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Inches">Inches (rhino3dm.UnitSystem attribute)</a>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Inches">Inches (rhino3dm.LengthUnit attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Inches">(rhino3dm.UnitSystem attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.InchesDecimal">InchesDecimal (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.InchesFractional">InchesFractional (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
@@ -3866,6 +4034,8 @@
         <li><a href="reference/rhino3dm/PointCloud.html#PointCloud.InsertRange">(PointCloud method)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.InsertSegment">InsertSegment() (rhino3dm.PolyCurve method)</a>
+</li>
       <li><a href="reference/rhino3dm/Dimension.ForceArrow.html#rhino3dm.Dimension.ForceArrow.Inside">Inside (rhino3dm.Dimension.ForceArrow attribute)</a>
 
       <ul>
@@ -3956,8 +4126,12 @@
 </li>
       <li><a href="reference/rhino3dm/NurbsCurveKnotList.html#rhino3dm.NurbsCurveKnotList.IsClampedStart">IsClampedStart (rhino3dm.NurbsCurveKnotList property)</a>
 </li>
-      <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsClosable">IsClosable() (rhino3dm.Curve method)</a>
+      <li><a href="reference/rhino3dm/NurbsSurface.html#NurbsSurface.IsClosable">IsClosable() (NurbsSurface method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsClosable">(rhino3dm.Curve method)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Polyline.html#Polyline.IsClosed">IsClosed (Polyline property)</a>
 
       <ul>
@@ -4001,6 +4175,8 @@
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.IsCreaseOrSharp">IsCreaseOrSharp (SubDEdgeSharpness property)</a>
+</li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.IsCustom">IsCustom() (rhino3dm.LengthUnit static method)</a>
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.IsCylinder">IsCylinder() (rhino3dm.Surface method)</a>
 </li>
@@ -4048,9 +4224,13 @@
 </li>
       <li><a href="reference/rhino3dm/Font.html#Font.IsEngravingFont">IsEngravingFont (Font property)</a>
 </li>
+      <li><a href="reference/rhino3dm/Markup.html#Markup.IsEraser">IsEraser() (Markup static method)</a>
+</li>
       <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.IsExpanded">IsExpanded (rhino3dm.Layer property)</a>
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.IsExtrusion">IsExtrusion() (rhino3dm.Surface method)</a>
+</li>
+      <li><a href="reference/rhino3dm/Line.html#Line.IsFartherThan">IsFartherThan() (Line method)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.html#rhino3dm.DimensionStyle.IsFieldOverriden">IsFieldOverriden() (rhino3dm.DimensionStyle method)</a>
 </li>
@@ -4080,8 +4260,6 @@
 </li>
       <li><a href="reference/rhino3dm/Transform.html#Transform.IsIdentity">IsIdentity (Transform property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/Interval.html#Interval.IsIncreasing">IsIncreasing (Interval property)</a>
 
       <ul>
@@ -4090,9 +4268,13 @@
       </ul></li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.IsInGroup">IsInGroup() (rhino3dm.ObjectAttributes method)</a>
 </li>
-      <li><a href="reference/rhino3dm/Circle.html#Circle.IsInPlane">IsInPlane() (Circle method)</a>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.IsInPlane">IsInPlane() (Arc method)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Circle.html#Circle.IsInPlane">(Circle method)</a>
+</li>
         <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsInPlane">(rhino3dm.Curve method)</a>
 </li>
       </ul></li>
@@ -4104,10 +4286,18 @@
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.IsIsoparametric">IsIsoparametric() (rhino3dm.Surface method)</a>
 </li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.IsKnownLengthUnit">IsKnownLengthUnit() (rhino3dm.LengthUnit static method)</a>
+</li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.IsKnownUnitSystem">IsKnownUnitSystem() (rhino3dm.LengthUnit method)</a>
+</li>
       <li><a href="reference/rhino3dm/Transform.html#Transform.IsLinear">IsLinear (Transform property)</a>
 </li>
-      <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsLinear">IsLinear() (rhino3dm.Curve method)</a>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.IsLinear">IsLinear() (Arc method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsLinear">(rhino3dm.Curve method)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Light.html#rhino3dm.Light.IsLinearLight">IsLinearLight (rhino3dm.Light property)</a>
 </li>
       <li><a href="reference/rhino3dm/InstanceDefinitionGeometry.html#rhino3dm.InstanceDefinitionGeometry.IsLinkedType">IsLinkedType (rhino3dm.InstanceDefinitionGeometry property)</a>
@@ -4126,13 +4316,15 @@
 </li>
       <li><a href="reference/rhino3dm/Extrusion.html#rhino3dm.Extrusion.IsMiteredAtStart">IsMiteredAtStart (rhino3dm.Extrusion property)</a>
 </li>
-      <li><a href="reference/rhino3dm/Linetype.html#Linetype.IsModified">IsModified (Linetype property)</a>
-</li>
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.IsNested">IsNested (rhino3dm.PolyCurve property)</a>
+</li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.IsNone">IsNone() (rhino3dm.LengthUnit static method)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.IsNotValid">IsNotValid (SubDEdgeSharpness property)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.IsNotValidNorCrease">IsNotValidNorCrease (SubDEdgeSharpness property)</a>
+</li>
+      <li><a href="reference/rhino3dm/RevSurface.html#rhino3dm.RevSurface.IsoArc">IsoArc() (rhino3dm.RevSurface method)</a>
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.IsoCurve">IsoCurve() (rhino3dm.Surface method)</a>
 </li>
@@ -4142,6 +4334,8 @@
 </li>
       <li><a href="reference/rhino3dm/BrepTrim.html#rhino3dm.BrepTrim.IsoStatus">IsoStatus (rhino3dm.BrepTrim property)</a>
 </li>
+      <li><a href="reference/rhino3dm/Markup.html#Markup.IsPageView">IsPageView (Markup property)</a>
+</li>
       <li><a href="reference/rhino3dm/DetailView.html#rhino3dm.DetailView.IsParallelProjection">IsParallelProjection (rhino3dm.DetailView property)</a>
 
       <ul>
@@ -4149,8 +4343,6 @@
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/Vector3d.html#Vector3d.IsParallelTo">IsParallelTo() (Vector3d method)</a>
-</li>
-      <li><a href="reference/rhino3dm/Linetype.html#Linetype.IsPatternLocked">IsPatternLocked (Linetype property)</a>
 </li>
       <li><a href="reference/rhino3dm/Curve.html#rhino3dm.Curve.IsPeriodic">IsPeriodic (rhino3dm.Curve property)</a>
 </li>
@@ -4286,6 +4478,10 @@
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.IsTorus">IsTorus() (rhino3dm.Surface method)</a>
 </li>
+      <li><a href="reference/rhino3dm/Transform.html#Transform.IsTranslation">IsTranslation (Transform property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Transform.html#Transform.IsTranslationWithTolerance">IsTranslationWithTolerance() (Transform method)</a>
+</li>
       <li><a href="reference/rhino3dm/RevSurface.html#rhino3dm.RevSurface.IsTransposed">IsTransposed (rhino3dm.RevSurface property)</a>
 </li>
       <li><a href="reference/rhino3dm/MeshFace.html#MeshFace.IsTriangle">IsTriangle (MeshFace property)</a>
@@ -4300,8 +4496,18 @@
         <li><a href="reference/rhino3dm/Vector3f.html#Vector3f.IsUnitVector">(Vector3f property)</a>
 </li>
       </ul></li>
-      <li><a href="reference/rhino3dm/ComponentIndex.html#ComponentIndex.IsUnset">IsUnset() (ComponentIndex method)</a>
+      <li><a href="reference/rhino3dm/Markup.html#Markup.IsUnset">IsUnset (Markup property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.IsUnset">(SectionStyle property)</a>
 </li>
+      </ul></li>
+      <li><a href="reference/rhino3dm/ComponentIndex.html#ComponentIndex.IsUnset">IsUnset() (ComponentIndex method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.IsUnset">(rhino3dm.LengthUnit static method)</a>
+</li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Arc.html#Arc.IsValid">IsValid (Arc property)</a>
 
       <ul>
@@ -4334,6 +4540,8 @@
         <li><a href="reference/rhino3dm/Polyline.html#Polyline.IsValid">(Polyline property)</a>
 </li>
         <li><a href="reference/rhino3dm/BezierCurve.html#rhino3dm.BezierCurve.IsValid">(rhino3dm.BezierCurve property)</a>
+</li>
+        <li><a href="reference/rhino3dm/CachedTextureCoordinates.html#rhino3dm.CachedTextureCoordinates.IsValid">(rhino3dm.CachedTextureCoordinates property)</a>
 </li>
         <li><a href="reference/rhino3dm/CommonObject.html#rhino3dm.CommonObject.IsValid">(rhino3dm.CommonObject property)</a>
 </li>
@@ -4377,6 +4585,8 @@
       <li><a href="reference/rhino3dm/Brep.html#rhino3dm.Brep.IsValidTopology">IsValidTopology() (rhino3dm.Brep method)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.IsValidValue">IsValidValue() (SubDEdgeSharpness static method)</a>
+</li>
+      <li><a href="reference/rhino3dm/Polyline.html#Polyline.IsValidWithinTolerance">IsValidWithinTolerance() (Polyline method)</a>
 </li>
       <li><a href="reference/rhino3dm/CommonObject.html#rhino3dm.CommonObject.IsValidWithLog">IsValidWithLog() (rhino3dm.CommonObject method)</a>
 </li>
@@ -4437,6 +4647,8 @@
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.Kilometers">Kilometers (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Kilometers">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Kilometers">(rhino3dm.UnitSystem attribute)</a>
 </li>
       </ul></li>
@@ -4454,10 +4666,10 @@
 </li>
       <li><a href="reference/rhino3dm/EarthAnchorPoint.html#rhino3dm.EarthAnchorPoint.KMLOrientationHeadingAngleRadians">KMLOrientationHeadingAngleRadians (rhino3dm.EarthAnchorPoint property)</a>
 </li>
-      <li><a href="reference/rhino3dm/EarthAnchorPoint.html#rhino3dm.EarthAnchorPoint.KMLOrientationRollAngleDegrees">KMLOrientationRollAngleDegrees (rhino3dm.EarthAnchorPoint property)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/rhino3dm/EarthAnchorPoint.html#rhino3dm.EarthAnchorPoint.KMLOrientationRollAngleDegrees">KMLOrientationRollAngleDegrees (rhino3dm.EarthAnchorPoint property)</a>
+</li>
       <li><a href="reference/rhino3dm/EarthAnchorPoint.html#rhino3dm.EarthAnchorPoint.KMLOrientationRollAngleRadians">KMLOrientationRollAngleRadians (rhino3dm.EarthAnchorPoint property)</a>
 </li>
       <li><a href="reference/rhino3dm/EarthAnchorPoint.html#rhino3dm.EarthAnchorPoint.KMLOrientationTiltAngleDegrees">KMLOrientationTiltAngleDegrees (rhino3dm.EarthAnchorPoint property)</a>
@@ -4491,6 +4703,8 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/Color4f.html#Color4f.L">L (Color4f property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes.Large">Large (rhino3dm.Sizes attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Point3dList.html#Point3dList.Last">Last (Point3dList property)</a>
 </li>
@@ -4862,6 +5076,8 @@
 </li>
       <li><a href="reference/rhino3dm/Torus.html#Torus.MajorRadius">MajorRadius (Torus property)</a>
 </li>
+      <li><a href="reference/rhino3dm/NurbsSurface.html#NurbsSurface.MakeClosed">MakeClosed() (NurbsSurface method)</a>
+</li>
       <li><a href="reference/rhino3dm/GeometryBase.html#rhino3dm.GeometryBase.MakeDeformable">MakeDeformable() (rhino3dm.GeometryBase method)</a>
 </li>
       <li><a href="reference/rhino3dm/Interval.html#Interval.MakeIncreasing">MakeIncreasing() (Interval method)</a>
@@ -4915,12 +5131,22 @@
       <li><a href="reference/rhino3dm/TextureMapping.html#rhino3dm.TextureMapping.MappingType">MappingType (rhino3dm.TextureMapping property)</a>
 </li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.MapToInside">MapToInside (rhino3dm.Decal property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.MapToInside">(rhino3dm.DecalCreateParams property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.CenterMarkStyle.html#rhino3dm.DimensionStyle.CenterMarkStyle.Mark">Mark (rhino3dm.DimensionStyle.CenterMarkStyle attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.CenterMarkStyle.html#rhino3dm.DimensionStyle.CenterMarkStyle.MarkAndLines">MarkAndLines (rhino3dm.DimensionStyle.CenterMarkStyle attribute)</a>
 </li>
-      <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.Markup">Markup (rhino3dm.ModelComponentType attribute)</a>
+      <li><a href="reference/rhino3dm/Markup.html#Markup">Markup (built-in class)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.Markup">(rhino3dm.ModelComponentType attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.MarkupId">MarkupId (rhino3dm.ObjectAttributes property)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.Field.html#rhino3dm.DimensionStyle.Field.MaskBorder">MaskBorder (rhino3dm.DimensionStyle.Field attribute)</a>
 </li>
@@ -5004,9 +5230,11 @@
 </li>
       <li><a href="reference/rhino3dm/SubDEdgeSharpness.html#SubDEdgeSharpness.Maximum">Maximum (SubDEdgeSharpness attribute)</a>
 </li>
-      <li><a href="reference/rhino3dm/Point2d.html#Point2d.MaximumCoordinate">MaximumCoordinate (Point2d property)</a>
+      <li><a href="reference/rhino3dm/Line.html#Line.MaximumCoordinate">MaximumCoordinate (Line property)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Point2d.html#Point2d.MaximumCoordinate">(Point2d property)</a>
+</li>
         <li><a href="reference/rhino3dm/Point3d.html#Point3d.MaximumCoordinate">(Point3d property)</a>
 </li>
         <li><a href="reference/rhino3dm/Vector3d.html#Vector3d.MaximumCoordinate">(Vector3d property)</a>
@@ -5026,6 +5254,10 @@
 </li>
       <li><a href="reference/rhino3dm/Material.html#Material.MaxShine">MaxShine (Material attribute)</a>
 </li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.MaxU">MaxU (rhino3dm.DecalCreateParams property)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.MaxV">MaxV (rhino3dm.DecalCreateParams property)</a>
+</li>
       <li><a href="reference/rhino3dm/Sun.html#rhino3dm.Sun.MaxYear">MaxYear (rhino3dm.Sun attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/BasepointZero.html#rhino3dm.BasepointZero.MeanSeaLevel">MeanSeaLevel (rhino3dm.BasepointZero attribute)</a>
@@ -5039,6 +5271,8 @@
       <ul>
         <li><a href="reference/rhino3dm/Font.FontWeight.html#rhino3dm.Font.FontWeight.Medium">(rhino3dm.Font.FontWeight attribute)</a>
 </li>
+        <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes.Medium">(rhino3dm.Sizes attribute)</a>
+</li>
       </ul></li>
       <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Megameters">Megameters (rhino3dm.UnitSystem attribute)</a>
 </li>
@@ -5046,10 +5280,10 @@
 </li>
       <li><a href="reference/rhino3dm/PointCloud.html#PointCloud.Merge">Merge() (PointCloud method)</a>
 </li>
-      <li><a href="reference/rhino3dm/ObjectType.html#rhino3dm.ObjectType.Mesh">Mesh (rhino3dm.ObjectType attribute)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/rhino3dm/ObjectType.html#rhino3dm.ObjectType.Mesh">Mesh (rhino3dm.ObjectType attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/ObjectType.html#rhino3dm.ObjectType.MeshEdge">MeshEdge (rhino3dm.ObjectType attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/MeshFace.html#MeshFace">MeshFace (built-in class)</a>
@@ -5083,6 +5317,8 @@
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.Meters">Meters (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Meters">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Meters">(rhino3dm.UnitSystem attribute)</a>
 </li>
       </ul></li>
@@ -5117,11 +5353,17 @@
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.Miles">Miles (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Miles">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Miles">(rhino3dm.UnitSystem attribute)</a>
 </li>
       </ul></li>
-      <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Millimeters">Millimeters (rhino3dm.UnitSystem attribute)</a>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Millimeters">Millimeters (rhino3dm.LengthUnit attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Millimeters">(rhino3dm.UnitSystem attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.Millmeters">Millmeters (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Mils">Mils (rhino3dm.UnitSystem attribute)</a>
@@ -5157,6 +5399,10 @@
       <li><a href="reference/rhino3dm/MeshingParameters.html#MeshingParameters.MinimumTolerance">MinimumTolerance (MeshingParameters property)</a>
 </li>
       <li><a href="reference/rhino3dm/Torus.html#Torus.MinorRadius">MinorRadius (Torus property)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.MinU">MinU (rhino3dm.DecalCreateParams property)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.MinV">MinV (rhino3dm.DecalCreateParams property)</a>
 </li>
       <li><a href="reference/rhino3dm/Sun.html#rhino3dm.Sun.MinYear">MinYear (rhino3dm.Sun attribute)</a>
 </li>
@@ -5213,12 +5459,18 @@
       <li><a href="reference/rhino3dm/ActiveSpace.html#rhino3dm.ActiveSpace.ModelSpace">ModelSpace (rhino3dm.ActiveSpace attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/DimensionStyle.LengthDisplay.html#rhino3dm.DimensionStyle.LengthDisplay.ModelUnits">ModelUnits (rhino3dm.DimensionStyle.LengthDisplay attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.ModelUnits">(rhino3dm.File3dmSettings property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.ModelUnitSystem">ModelUnitSystem (rhino3dm.File3dmSettings property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.ModelUrl">ModelUrl (rhino3dm.File3dmSettings property)</a>
 </li>
       <li><a href="reference/rhino3dm/ViewType.html#rhino3dm.ViewType.ModelView">ModelView (rhino3dm.ViewType attribute)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmInstanceDefinitionTable.html#rhino3dm.File3dmInstanceDefinitionTable.ModifySourceArchive">ModifySourceArchive() (rhino3dm.File3dmInstanceDefinitionTable method)</a>
 </li>
       <li><a href="reference/rhino3dm/TextureCombineMode.html#rhino3dm.TextureCombineMode.Modulate">Modulate (rhino3dm.TextureCombineMode attribute)</a>
 </li>
@@ -5287,6 +5539,8 @@
         <li><a href="reference/rhino3dm/File3dmObject.html#rhino3dm.File3dmObject.Name">(rhino3dm.File3dmObject property)</a>
 </li>
         <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.Name">(rhino3dm.Layer property)</a>
+</li>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Name">(rhino3dm.LengthUnit property)</a>
 </li>
         <li><a href="reference/rhino3dm/Light.html#rhino3dm.Light.Name">(rhino3dm.Light property)</a>
 </li>
@@ -5394,6 +5648,8 @@
 </li>
         <li><a href="reference/rhino3dm/IsoStatus.html#rhino3dm.IsoStatus.None_">(rhino3dm.IsoStatus attribute)</a>
 </li>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.None_">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/LightStyle.html#rhino3dm.LightStyle.None_">(rhino3dm.LightStyle attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/LineCircleIntersection.html#rhino3dm.LineCircleIntersection.None_">(rhino3dm.LineCircleIntersection attribute)</a>
@@ -5411,6 +5667,8 @@
         <li><a href="reference/rhino3dm/PlaneSphereIntersection.html#rhino3dm.PlaneSphereIntersection.None_">(rhino3dm.PlaneSphereIntersection attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/Projection.html#rhino3dm.Projection.None_">(rhino3dm.Projection attribute)</a>
+</li>
+        <li><a href="reference/rhino3dm/SectionBackgroundFillMode.html#rhino3dm.SectionBackgroundFillMode.None_">(rhino3dm.SectionBackgroundFillMode attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/SectionLabelStyle.html#rhino3dm.SectionLabelStyle.None_">(rhino3dm.SectionLabelStyle attribute)</a>
 </li>
@@ -5439,9 +5697,11 @@
 </li>
       <li><a href="reference/rhino3dm/KnotStyle.html#rhino3dm.KnotStyle.NonUniform">NonUniform (rhino3dm.KnotStyle attribute)</a>
 </li>
-      <li><a href="reference/rhino3dm/Circle.html#Circle.Normal">Normal (Circle property)</a>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.Normal">Normal (Arc property)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Circle.html#Circle.Normal">(Circle property)</a>
+</li>
         <li><a href="reference/rhino3dm/Plane.html#Plane.Normal">(Plane property)</a>
 </li>
         <li><a href="reference/rhino3dm/Font.FontWeight.html#rhino3dm.Font.FontWeight.Normal">(rhino3dm.Font.FontWeight attribute)</a>
@@ -5561,14 +5821,14 @@
 </li>
       <li><a href="reference/rhino3dm/PhysicallyBasedMaterial.html#rhino3dm.PhysicallyBasedMaterial.OpacityRoughness">OpacityRoughness (rhino3dm.PhysicallyBasedMaterial property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/DimensionStyle.ArrowType.html#rhino3dm.DimensionStyle.ArrowType.OpenArrow">OpenArrow (rhino3dm.DimensionStyle.ArrowType attribute)</a>
 
       <ul>
         <li><a href="reference/rhino3dm/DimensionStyle.ClippingArrowType.html#rhino3dm.DimensionStyle.ClippingArrowType.OpenArrow">(rhino3dm.DimensionStyle.ClippingArrowType attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/NurbsCurve.html#NurbsCurve.Order">Order (NurbsCurve property)</a>
 </li>
       <li><a href="reference/rhino3dm/NurbsSurface.html#NurbsSurface.OrderU">OrderU (NurbsSurface property)</a>
@@ -5593,6 +5853,8 @@
         <li><a href="reference/rhino3dm/Point3f.html#Point3f.Origin">(Point3f attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.Origin">(rhino3dm.Decal property)</a>
+</li>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.Origin">(rhino3dm.DecalCreateParams property)</a>
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/Plane.html#Plane.OriginX">OriginX (Plane property)</a>
@@ -5646,6 +5908,8 @@
       <li><a href="reference/rhino3dm/ActiveSpace.html#rhino3dm.ActiveSpace.PageSpace">PageSpace (rhino3dm.ActiveSpace attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/DetailView.html#rhino3dm.DetailView.PageToModelRatio">PageToModelRatio (rhino3dm.DetailView property)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.PageUnits">PageUnits (rhino3dm.File3dmSettings property)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings.PageUnitSystem">PageUnitSystem (rhino3dm.File3dmSettings property)</a>
 </li>
@@ -5981,6 +6245,8 @@
 </li>
       <li><a href="reference/rhino3dm/ObjectType.html#rhino3dm.ObjectType.PolysrfFilter">PolysrfFilter (rhino3dm.ObjectType attribute)</a>
 </li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity.Position">Position (rhino3dm.BlendContinuity attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/DracoCompressionOptions.html#rhino3dm.DracoCompressionOptions.PositionQuantizationBits">PositionQuantizationBits (rhino3dm.DracoCompressionOptions property)</a>
 </li>
       <li><a href="reference/rhino3dm/PostEffectCollection.html#PostEffectCollection">PostEffectCollection (built-in class)</a>
@@ -6015,6 +6281,10 @@
         <li><a href="reference/rhino3dm/DimensionStyle.Field.html#rhino3dm.DimensionStyle.Field.Prefix">(rhino3dm.DimensionStyle.Field attribute)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.Prepend">Prepend() (rhino3dm.PolyCurve method)</a>
+</li>
+      <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.PrependSegment">PrependSegment() (rhino3dm.PolyCurve method)</a>
+</li>
       <li><a href="reference/rhino3dm/LinearWorkflow.html#LinearWorkflow.PreProcessColors">PreProcessColors (LinearWorkflow property)</a>
 </li>
       <li><a href="reference/rhino3dm/LinearWorkflow.html#LinearWorkflow.PreProcessGamma">PreProcessGamma (LinearWorkflow property)</a>
@@ -6105,6 +6375,8 @@
         <li><a href="reference/rhino3dm/AnnotationType.html#rhino3dm.AnnotationType.Radius">(rhino3dm.AnnotationType attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.Radius">(rhino3dm.Decal property)</a>
+</li>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.Radius">(rhino3dm.DecalCreateParams property)</a>
 </li>
         <li><a href="reference/rhino3dm/File3dmCurvePiping.html#rhino3dm.File3dmCurvePiping.Radius">(rhino3dm.File3dmCurvePiping property)</a>
 </li>
@@ -6215,6 +6487,8 @@
         <li><a href="reference/rhino3dm/MeshFaceList.html#rhino3dm.MeshFaceList.RemoveAt">(rhino3dm.MeshFaceList method)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.RemoveBoundaryLinetype">RemoveBoundaryLinetype() (SectionStyle method)</a>
+</li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.RemoveCustomLinetype">RemoveCustomLinetype() (rhino3dm.ObjectAttributes method)</a>
 </li>
       <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.RemoveCustomSectionStyle">RemoveCustomSectionStyle() (rhino3dm.Layer method)</a>
@@ -6238,7 +6512,11 @@
       <li><a href="reference/rhino3dm/Point3dList.html#Point3dList.RemoveRange">RemoveRange() (Point3dList method)</a>
 </li>
       <li><a href="reference/rhino3dm/Linetype.html#Linetype.RemoveSegment">RemoveSegment() (Linetype method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.RemoveSegment">(rhino3dm.PolyCurve method)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/BrepFaceList.html#rhino3dm.BrepFaceList.RemoveSlits">RemoveSlits() (rhino3dm.BrepFaceList method)</a>
 </li>
       <li><a href="reference/rhino3dm/Linetype.html#Linetype.RemoveTaper">RemoveTaper() (Linetype method)</a>
@@ -6364,6 +6642,8 @@
 </li>
       <li><a href="reference/rhino3dm/Bitmap.html#rhino3dm.Bitmap">rhino3dm.Bitmap (built-in class)</a>
 </li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity">rhino3dm.BlendContinuity (built-in class)</a>
+</li>
       <li><a href="reference/rhino3dm/BoundingBox.html#rhino3dm.BoundingBox">rhino3dm.BoundingBox (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/Box.html#rhino3dm.Box">rhino3dm.Box (built-in class)</a>
@@ -6443,6 +6723,8 @@
       <li><a href="reference/rhino3dm/DateTimeKind.html#rhino3dm.DateTimeKind">rhino3dm.DateTimeKind (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal">rhino3dm.Decal (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams">rhino3dm.DecalCreateParams (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/DecalMapping.html#rhino3dm.DecalMapping">rhino3dm.DecalMapping (built-in class)</a>
 </li>
@@ -6548,8 +6830,6 @@
 </li>
       <li><a href="reference/rhino3dm/File3dmGroupTableIter.html#rhino3dm.File3dmGroupTableIter">rhino3dm.File3dmGroupTableIter (built-in class)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/File3dmHatchPatternTable.html#rhino3dm.File3dmHatchPatternTable">rhino3dm.File3dmHatchPatternTable (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmHatchPatternTableIter.html#rhino3dm.File3dmHatchPatternTableIter">rhino3dm.File3dmHatchPatternTableIter (built-in class)</a>
@@ -6558,13 +6838,23 @@
 </li>
       <li><a href="reference/rhino3dm/File3dmInstanceDefinitionTableIter.html#rhino3dm.File3dmInstanceDefinitionTableIter">rhino3dm.File3dmInstanceDefinitionTableIter (built-in class)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/File3dmLayerTable.html#rhino3dm.File3dmLayerTable">rhino3dm.File3dmLayerTable (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmLayerTableIter.html#rhino3dm.File3dmLayerTableIter">rhino3dm.File3dmLayerTableIter (built-in class)</a>
 </li>
+      <li><a href="reference/rhino3dm/File3dmLightTable.html#rhino3dm.File3dmLightTable">rhino3dm.File3dmLightTable (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmLightTableIter.html#rhino3dm.File3dmLightTableIter">rhino3dm.File3dmLightTableIter (built-in class)</a>
+</li>
       <li><a href="reference/rhino3dm/File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable">rhino3dm.File3dmLinetypeTable (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmLinetypeTableIter.html#rhino3dm.File3dmLinetypeTableIter">rhino3dm.File3dmLinetypeTableIter (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable">rhino3dm.File3dmMarkupTable (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmMarkupTableIter.html#rhino3dm.File3dmMarkupTableIter">rhino3dm.File3dmMarkupTableIter (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable">rhino3dm.File3dmMaterialTable (built-in class)</a>
 </li>
@@ -6605,6 +6895,10 @@
       <li><a href="reference/rhino3dm/File3dmRenderTextures.html#rhino3dm.File3dmRenderTextures">rhino3dm.File3dmRenderTextures (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmRenderTexturesIter.html#rhino3dm.File3dmRenderTexturesIter">rhino3dm.File3dmRenderTexturesIter (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable">rhino3dm.File3dmSectionStyleTable (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/File3dmSectionStyleTableIter.html#rhino3dm.File3dmSectionStyleTableIter">rhino3dm.File3dmSectionStyleTableIter (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmSettings.html#rhino3dm.File3dmSettings">rhino3dm.File3dmSettings (built-in class)</a>
 </li>
@@ -6664,6 +6958,8 @@
 </li>
       <li><a href="reference/rhino3dm/Leader.html#rhino3dm.Leader">rhino3dm.Leader (built-in class)</a>
 </li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit">rhino3dm.LengthUnit (built-in class)</a>
+</li>
       <li><a href="reference/rhino3dm/Light.html#rhino3dm.Light">rhino3dm.Light (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/LightStyle.html#rhino3dm.LightStyle">rhino3dm.LightStyle (built-in class)</a>
@@ -6691,6 +6987,8 @@
       <li><a href="reference/rhino3dm/ManifestTable.html#rhino3dm.ManifestTable">rhino3dm.ManifestTable (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/ManifestTableIter.html#rhino3dm.ManifestTableIter">rhino3dm.ManifestTableIter (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/Markup.html#rhino3dm.Markup">rhino3dm.Markup (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/Material.html#rhino3dm.Material">rhino3dm.Material (built-in class)</a>
 </li>
@@ -6749,6 +7047,8 @@
       <li><a href="reference/rhino3dm/ObjectPlotWeightSource.html#rhino3dm.ObjectPlotWeightSource">rhino3dm.ObjectPlotWeightSource (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/ObjectSectionAttributesSource.html#rhino3dm.ObjectSectionAttributesSource">rhino3dm.ObjectSectionAttributesSource (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/ObjectSectionFillRule.html#rhino3dm.ObjectSectionFillRule">rhino3dm.ObjectSectionFillRule (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/ObjectType.html#rhino3dm.ObjectType">rhino3dm.ObjectType (built-in class)</a>
 </li>
@@ -6824,7 +7124,15 @@
 </li>
       <li><a href="reference/rhino3dm/SafeFrame.html#rhino3dm.SafeFrame">rhino3dm.SafeFrame (built-in class)</a>
 </li>
+      <li><a href="reference/rhino3dm/SectionBackgroundFillMode.html#rhino3dm.SectionBackgroundFillMode">rhino3dm.SectionBackgroundFillMode (built-in class)</a>
+</li>
       <li><a href="reference/rhino3dm/SectionLabelStyle.html#rhino3dm.SectionLabelStyle">rhino3dm.SectionLabelStyle (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#rhino3dm.SectionStyle">rhino3dm.SectionStyle (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/Shapes.html#rhino3dm.Shapes">rhino3dm.Shapes (built-in class)</a>
+</li>
+      <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes">rhino3dm.Sizes (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/Skylight.html#rhino3dm.Skylight">rhino3dm.Skylight (built-in class)</a>
 </li>
@@ -6952,9 +7260,11 @@
 </li>
       <li><a href="reference/rhino3dm/Transform.html#Transform.RigidType">RigidType (Transform property)</a>
 </li>
-      <li><a href="reference/rhino3dm/Circle.html#Circle.Rotate">Rotate() (Circle method)</a>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.Rotate">Rotate() (Arc method)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Circle.html#Circle.Rotate">(Circle method)</a>
+</li>
         <li><a href="reference/rhino3dm/Plane.html#Plane.Rotate">(Plane method)</a>
 </li>
         <li><a href="reference/rhino3dm/GeometryBase.html#rhino3dm.GeometryBase.Rotate">(rhino3dm.GeometryBase method)</a>
@@ -7027,6 +7337,8 @@
       <li><a href="reference/rhino3dm/GeometryBase.html#rhino3dm.GeometryBase.Scale">Scale() (rhino3dm.GeometryBase method)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Scale">(rhino3dm.LengthUnit static method)</a>
+</li>
         <li><a href="reference/rhino3dm/Transform.html#Transform.Scale">(Transform static method)</a>
 </li>
       </ul></li>
@@ -7058,9 +7370,23 @@
 </li>
       <li><a href="reference/rhino3dm/ViewInfo.html#rhino3dm.ViewInfo.SectionBehavior">SectionBehavior (rhino3dm.ViewInfo property)</a>
 </li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.SectionFillRule">SectionFillRule (SectionStyle property)</a>
+</li>
       <li><a href="reference/rhino3dm/ViewSectionBehavior.html#rhino3dm.ViewSectionBehavior.SectionOnly">SectionOnly (rhino3dm.ViewSectionBehavior attribute)</a>
 </li>
-      <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.SectionStyle">SectionStyle (rhino3dm.ModelComponentType attribute)</a>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle">SectionStyle (built-in class)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.SectionStyle">(rhino3dm.ModelComponentType attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.SectorArea">SectorArea (Arc property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.SectorAreaCentroid">SectorAreaCentroid (Arc property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.SegmentArea">SegmentArea (Arc property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.SegmentAreaCentroid">SegmentAreaCentroid (Arc property)</a>
 </li>
       <li><a href="reference/rhino3dm/Polyline.html#Polyline.SegmentAt">SegmentAt() (Polyline method)</a>
 </li>
@@ -7076,6 +7402,8 @@
 </li>
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.SegmentCurveParameter">SegmentCurveParameter() (rhino3dm.PolyCurve method)</a>
 </li>
+      <li><a href="reference/rhino3dm/Polyline.html#Polyline.SegmentDirection">SegmentDirection() (Polyline method)</a>
+</li>
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.SegmentDomain">SegmentDomain() (rhino3dm.PolyCurve method)</a>
 </li>
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.SegmentIndex">SegmentIndex() (rhino3dm.PolyCurve method)</a>
@@ -7083,6 +7411,8 @@
       <li><a href="reference/rhino3dm/PolyCurve.html#rhino3dm.PolyCurve.SegmentIndexes">SegmentIndexes() (rhino3dm.PolyCurve method)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmCurvePiping.html#rhino3dm.File3dmCurvePiping.Segments">Segments (rhino3dm.File3dmCurvePiping property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Polyline.html#Polyline.SegmentTangent">SegmentTangent() (Polyline method)</a>
 </li>
       <li><a href="reference/rhino3dm/Font.FontWeight.html#rhino3dm.Font.FontWeight.Semibold">Semibold (rhino3dm.Font.FontWeight attribute)</a>
 </li>
@@ -7107,6 +7437,8 @@
       <li><a href="reference/rhino3dm/Material.html#Material.SetBitmapTexture">SetBitmapTexture() (Material method)</a>
 </li>
       <li><a href="reference/rhino3dm/AnnotationBase.html#rhino3dm.AnnotationBase.SetBold">SetBold() (rhino3dm.AnnotationBase method)</a>
+</li>
+      <li><a href="reference/rhino3dm/SectionStyle.html#SectionStyle.SetBoundaryLinetype">SetBoundaryLinetype() (SectionStyle method)</a>
 </li>
       <li><a href="reference/rhino3dm/Material.html#Material.SetBumpTexture">SetBumpTexture() (Material method)</a>
 </li>
@@ -7148,6 +7480,12 @@
 </li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.SetCustomLinetype">SetCustomLinetype() (rhino3dm.ObjectAttributes method)</a>
 </li>
+      <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.SetCustomSectionStyle">SetCustomSectionStyle() (rhino3dm.Layer method)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.SetCustomSectionStyle">(rhino3dm.ObjectAttributes method)</a>
+</li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Sun.html#rhino3dm.Sun.SetDateTime">SetDateTime() (rhino3dm.Sun method)</a>
 </li>
       <li><a href="reference/rhino3dm/Surface.html#rhino3dm.Surface.SetDomain">SetDomain() (rhino3dm.Surface method)</a>
@@ -7235,6 +7573,8 @@
       <li><a href="reference/rhino3dm/Texture.html#rhino3dm.Texture.SetRGBBlendValues">SetRGBBlendValues() (rhino3dm.Texture method)</a>
 </li>
       <li><a href="reference/rhino3dm/AnnotationBase.html#rhino3dm.AnnotationBase.SetRichText">SetRichText() (rhino3dm.AnnotationBase method)</a>
+</li>
+      <li><a href="reference/rhino3dm/DetailView.html#rhino3dm.DetailView.SetScale">SetScale() (rhino3dm.DetailView method)</a>
 </li>
       <li><a href="reference/rhino3dm/ViewportInfo.html#ViewportInfo.SetScreenPort">SetScreenPort() (ViewportInfo method)</a>
 </li>
@@ -7374,14 +7714,14 @@
 </li>
       <li><a href="reference/rhino3dm/Material.html#Material.Shine">Shine (Material property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/DimensionStyle.ArrowType.html#rhino3dm.DimensionStyle.ArrowType.ShortTriangle">ShortTriangle (rhino3dm.DimensionStyle.ArrowType attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/MeshVertexList.html#rhino3dm.MeshVertexList.Show">Show() (rhino3dm.MeshVertexList method)</a>
 </li>
       <li><a href="reference/rhino3dm/MeshVertexList.html#rhino3dm.MeshVertexList.ShowAll">ShowAll() (rhino3dm.MeshVertexList method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/ConstructionPlane.html#rhino3dm.ConstructionPlane.ShowAxes">ShowAxes (rhino3dm.ConstructionPlane property)</a>
 </li>
       <li><a href="reference/rhino3dm/ViewInfo.html#rhino3dm.ViewInfo.ShowConstructionAxes">ShowConstructionAxes (rhino3dm.ViewInfo property)</a>
@@ -7444,6 +7784,8 @@
       </ul></li>
       <li><a href="reference/rhino3dm/BrepTrimType.html#rhino3dm.BrepTrimType.Singular">Singular (rhino3dm.BrepTrimType attribute)</a>
 </li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Size">Size() (rhino3dm.LengthUnit method)</a>
+</li>
       <li><a href="reference/rhino3dm/Bitmap.html#rhino3dm.Bitmap.SizeOfImage">SizeOfImage (rhino3dm.Bitmap property)</a>
 </li>
       <li><a href="reference/rhino3dm/Bitmap.html#rhino3dm.Bitmap.SizeOfScan">SizeOfScan (rhino3dm.Bitmap property)</a>
@@ -7464,6 +7806,8 @@
         <li><a href="reference/rhino3dm/BrepTrimType.html#rhino3dm.BrepTrimType.Slit">(rhino3dm.BrepTrimType attribute)</a>
 </li>
       </ul></li>
+      <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes.Small">Small (rhino3dm.Sizes attribute)</a>
+</li>
       <li><a href="reference/rhino3dm/MeshingParameters.html#MeshingParameters.Smooth">Smooth (MeshingParameters attribute)</a>
 
       <ul>
@@ -7499,8 +7843,14 @@
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/BackgroundStyle.html#rhino3dm.BackgroundStyle.SolidColor">SolidColor (rhino3dm.BackgroundStyle attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/SectionBackgroundFillMode.html#rhino3dm.SectionBackgroundFillMode.SolidColor">(rhino3dm.SectionBackgroundFillMode attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.ArrowType.html#rhino3dm.DimensionStyle.ArrowType.SolidDatumTriangle">SolidDatumTriangle (rhino3dm.DimensionStyle.ArrowType attribute)</a>
+</li>
+      <li><a href="reference/rhino3dm/ObjectSectionFillRule.html#rhino3dm.ObjectSectionFillRule.SolidObjects">SolidObjects (rhino3dm.ObjectSectionFillRule attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Brep.html#rhino3dm.Brep.SolidOrientation">SolidOrientation (rhino3dm.Brep property)</a>
 </li>
@@ -7509,8 +7859,6 @@
       <li><a href="reference/rhino3dm/DimensionStyle.ArrowType.html#rhino3dm.DimensionStyle.ArrowType.SolidTriangle">SolidTriangle (rhino3dm.DimensionStyle.ArrowType attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Point3dList.html#Point3dList.Sort">Sort() (Point3dList method)</a>
-</li>
-      <li><a href="reference/rhino3dm/Layer.html#rhino3dm.Layer.SortIndex">SortIndex (rhino3dm.Layer property)</a>
 </li>
       <li><a href="reference/rhino3dm/InstanceDefinitionGeometry.html#rhino3dm.InstanceDefinitionGeometry.SourceArchive">SourceArchive (rhino3dm.InstanceDefinitionGeometry property)</a>
 </li>
@@ -7575,7 +7923,11 @@
       <li><a href="reference/rhino3dm/RhinoMath.html#rhino3dm.RhinoMath.SqrtEpsilon">SqrtEpsilon (rhino3dm.RhinoMath attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/LineCapStyle.html#rhino3dm.LineCapStyle.Square">Square (rhino3dm.LineCapStyle attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/Shapes.html#rhino3dm.Shapes.Square">(rhino3dm.Shapes attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/DimensionStyle.MaskFrame.html#rhino3dm.DimensionStyle.MaskFrame.SquareFrame">SquareFrame (rhino3dm.DimensionStyle.MaskFrame attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Vector2d.html#Vector2d.SquareLength">SquareLength (Vector2d property)</a>
@@ -7613,6 +7965,10 @@
       <li><a href="reference/rhino3dm/Arc.html#Arc.StartAngleDegrees">StartAngleDegrees (Arc property)</a>
 </li>
       <li><a href="reference/rhino3dm/ObjectDecoration.html#rhino3dm.ObjectDecoration.StartArrowhead">StartArrowhead (rhino3dm.ObjectDecoration attribute)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.StartLatitude">StartLatitude (rhino3dm.DecalCreateParams property)</a>
+</li>
+      <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.StartLongitude">StartLongitude (rhino3dm.DecalCreateParams property)</a>
 </li>
       <li><a href="reference/rhino3dm/Arc.html#Arc.StartPoint">StartPoint (Arc property)</a>
 </li>
@@ -7805,6 +8161,8 @@
 </li>
       </ul></li>
       <li><a href="reference/rhino3dm/File3dmRenderContent.html#rhino3dm.File3dmRenderContent.Tags">Tags (rhino3dm.File3dmRenderContent property)</a>
+</li>
+      <li><a href="reference/rhino3dm/BlendContinuity.html#rhino3dm.BlendContinuity.Tangency">Tangency (rhino3dm.BlendContinuity attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/PlaneCircleIntersection.html#rhino3dm.PlaneCircleIntersection.Tangent">Tangent (rhino3dm.PlaneCircleIntersection attribute)</a>
 </li>
@@ -8007,6 +8365,8 @@
       <li><a href="reference/rhino3dm/DimensionStyle.ArrowType.html#rhino3dm.DimensionStyle.ArrowType.Tick">Tick (rhino3dm.DimensionStyle.ArrowType attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Sun.html#rhino3dm.Sun.TimeZone">TimeZone (rhino3dm.Sun property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes.Tiny">Tiny (rhino3dm.Sizes attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/SafeFrame.html#SafeFrame.TitleFrameLinked">TitleFrameLinked (SafeFrame property)</a>
 </li>
@@ -8236,6 +8596,8 @@
 </li>
       <li><a href="reference/rhino3dm/File3dmRenderTexture.html#rhino3dm.File3dmRenderTexture.ToTexture">ToTexture() (rhino3dm.File3dmRenderTexture method)</a>
 </li>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.ToUnitSystem">ToUnitSystem() (rhino3dm.LengthUnit method)</a>
+</li>
       <li><a href="reference/rhino3dm/Line.html#Line.ToX">ToX (Line property)</a>
 </li>
       <li><a href="reference/rhino3dm/Line.html#Line.ToY">ToY (Line property)</a>
@@ -8288,9 +8650,11 @@
 </li>
       <li><a href="reference/rhino3dm/Transform.html#Transform.TransformList">TransformList() (Transform method)</a>
 </li>
-      <li><a href="reference/rhino3dm/Circle.html#Circle.Translate">Translate() (Circle method)</a>
+      <li><a href="reference/rhino3dm/Arc.html#Arc.Translate">Translate() (Arc method)</a>
 
       <ul>
+        <li><a href="reference/rhino3dm/Circle.html#Circle.Translate">(Circle method)</a>
+</li>
         <li><a href="reference/rhino3dm/Plane.html#Plane.Translate">(Plane method)</a>
 </li>
         <li><a href="reference/rhino3dm/GeometryBase.html#rhino3dm.GeometryBase.Translate">(rhino3dm.GeometryBase method)</a>
@@ -8304,6 +8668,8 @@
 
       <ul>
         <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.Transparency">(rhino3dm.Decal property)</a>
+</li>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.Transparency">(rhino3dm.DecalCreateParams property)</a>
 </li>
         <li><a href="reference/rhino3dm/TextureType.html#rhino3dm.TextureType.Transparency">(rhino3dm.TextureType attribute)</a>
 </li>
@@ -8535,11 +8901,15 @@
 </li>
         <li><a href="reference/rhino3dm/Font.FontWeight.html#rhino3dm.Font.FontWeight.Unset">(rhino3dm.Font.FontWeight attribute)</a>
 </li>
+        <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Unset">(rhino3dm.LengthUnit attribute)</a>
+</li>
         <li><a href="reference/rhino3dm/MeshingParameterTextureRange.html#rhino3dm.MeshingParameterTextureRange.Unset">(rhino3dm.MeshingParameterTextureRange attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/ModelComponentType.html#rhino3dm.ModelComponentType.Unset">(rhino3dm.ModelComponentType attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/OrdinateDimension.MeasuredDirection.html#rhino3dm.OrdinateDimension.MeasuredDirection.Unset">(rhino3dm.OrdinateDimension.MeasuredDirection attribute)</a>
+</li>
+        <li><a href="reference/rhino3dm/Sizes.html#rhino3dm.Sizes.Unset">(rhino3dm.Sizes attribute)</a>
 </li>
         <li><a href="reference/rhino3dm/SubDComponentLocation.html#rhino3dm.SubDComponentLocation.Unset">(rhino3dm.SubDComponentLocation attribute)</a>
 </li>
@@ -8679,11 +9049,19 @@
       <li><a href="reference/rhino3dm/Vector3f.html#Vector3f">Vector3f (built-in class)</a>
 </li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.VectorAcross">VectorAcross (rhino3dm.Decal property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.VectorAcross">(rhino3dm.DecalCreateParams property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Vector3d.html#Vector3d.VectorAngle">VectorAngle() (Vector3d static method)</a>
 </li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.VectorUp">VectorUp (rhino3dm.Decal property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DecalCreateParams.html#rhino3dm.DecalCreateParams.VectorUp">(rhino3dm.DecalCreateParams property)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/index.html#rhino3dm.Version">Version (in module rhino3dm)</a>
 
       <ul>
@@ -8704,10 +9082,10 @@
 </li>
       <li><a href="reference/rhino3dm/SubDEdge.html#rhino3dm.SubDEdge.VertexFrom">VertexFrom (rhino3dm.SubDEdge property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/BrepVertex.html#rhino3dm.BrepVertex.VertexIndex">VertexIndex (rhino3dm.BrepVertex property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="reference/rhino3dm/SubDVertex.html#rhino3dm.SubDVertex.VertexSharpness">VertexSharpness (rhino3dm.SubDVertex property)</a>
 </li>
       <li><a href="reference/rhino3dm/SubDEdge.html#rhino3dm.SubDEdge.VertexTo">VertexTo (rhino3dm.SubDEdge property)</a>
@@ -8728,8 +9106,16 @@
       </ul></li>
       <li><a href="reference/rhino3dm/Decal.html#rhino3dm.Decal.VertSweep">VertSweep() (rhino3dm.Decal method)</a>
 </li>
-      <li><a href="reference/rhino3dm/ViewInfo.html#rhino3dm.ViewInfo.Viewport">Viewport (rhino3dm.ViewInfo property)</a>
+      <li><a href="reference/rhino3dm/Markup.html#Markup.Viewport">Viewport (Markup property)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/DetailView.html#rhino3dm.DetailView.Viewport">(rhino3dm.DetailView property)</a>
 </li>
+        <li><a href="reference/rhino3dm/SectionBackgroundFillMode.html#rhino3dm.SectionBackgroundFillMode.Viewport">(rhino3dm.SectionBackgroundFillMode attribute)</a>
+</li>
+        <li><a href="reference/rhino3dm/ViewInfo.html#rhino3dm.ViewInfo.Viewport">(rhino3dm.ViewInfo property)</a>
+</li>
+      </ul></li>
       <li><a href="reference/rhino3dm/ObjectAttributes.html#rhino3dm.ObjectAttributes.ViewportId">ViewportId (rhino3dm.ObjectAttributes property)</a>
 </li>
       <li><a href="reference/rhino3dm/ViewportInfo.html#ViewportInfo">ViewportInfo (built-in class)</a>
@@ -8791,6 +9177,8 @@
       <li><a href="reference/rhino3dm/Color4f.html#Color4f.White">White (Color4f attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/File3dmDisplacement.html#rhino3dm.File3dmDisplacement.WhitePoint">WhitePoint (rhino3dm.File3dmDisplacement property)</a>
+</li>
+      <li><a href="reference/rhino3dm/Shapes.html#rhino3dm.Shapes.Wide">Wide (rhino3dm.Shapes attribute)</a>
 </li>
       <li><a href="reference/rhino3dm/Linetype.html#Linetype.Width">Width (Linetype property)</a>
 
@@ -8932,8 +9320,12 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Yards">Yards (rhino3dm.UnitSystem attribute)</a>
+      <li><a href="reference/rhino3dm/LengthUnit.html#rhino3dm.LengthUnit.Yards">Yards (rhino3dm.LengthUnit attribute)</a>
+
+      <ul>
+        <li><a href="reference/rhino3dm/UnitSystem.html#rhino3dm.UnitSystem.Yards">(rhino3dm.UnitSystem attribute)</a>
 </li>
+      </ul></li>
       <li><a href="reference/rhino3dm/Plane.html#Plane.YAxis">YAxis (Plane property)</a>
 </li>
       <li><a href="reference/rhino3dm/OrdinateDimension.MeasuredDirection.html#rhino3dm.OrdinateDimension.MeasuredDirection.Yaxis">Yaxis (rhino3dm.OrdinateDimension.MeasuredDirection attribute)</a>

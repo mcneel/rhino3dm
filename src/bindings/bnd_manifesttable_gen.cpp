@@ -14,8 +14,10 @@
 #include "bnd_instancedefinitiongeometry_gen.h"
 #include "bnd_layer_gen.h"
 #include "bnd_linetype_gen.h"
+#include "bnd_markup_gen.h"
 #include "bnd_material_gen.h"
 #include "bnd_modelcomponent_gen.h"
+#include "bnd_sectionstyle_gen.h"
 #include "bnd_bitmap.h"
 
 int BND_ManifestTable::Gen_ActiveObjectCount(RH3DM_ModelComponentType type) const {
@@ -101,6 +103,14 @@ BND_ModelComponent* BND_ManifestTable::Gen_Instantiate(ONX_Model* parent, RH3DM_
   case (RH3DM_ModelComponentType)10:
     {
       return new BND_HatchPattern(parent, id);
+    }
+  case (RH3DM_ModelComponentType)17:
+    {
+      return new BND_SectionStyle(parent, id);
+    }
+  case (RH3DM_ModelComponentType)18:
+    {
+      return new BND_Markup(parent, id);
     }
   case (RH3DM_ModelComponentType)11:
     {

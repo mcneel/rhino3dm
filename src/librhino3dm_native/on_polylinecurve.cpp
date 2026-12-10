@@ -176,3 +176,41 @@ RH_C_FUNCTION bool ON_Polyline_IsConvexLoop(const ON_Polyline* pPolyline, bool b
     rc = pPolyline->IsConvexLoop(bStrictlyConvex);
   return rc;
 }
+
+// Input polylines are flattened: point_counts[i] points of points[] belong to polyline i.
+RH_C_FUNCTION ON_SimpleArray<ON_Polyline*>* ON_Polyline_JoinPolylines(
+  int polyline_count,
+  /*ARRAY*/const int* point_counts,
+  /*ARRAY*/const ON_3dPoint* points,
+  double join_tolerance,
+  double kink_tolerance,
+  bool bUseTanAngle,
+  bool bPreserveDirection,
+  ON_SimpleArray<int>* pKey,
+  int* out_count
+)
+{
+  if (out_count)
+    *out_count = 0;
+  if (polyline_count < 1 || nullptr == point_counts || nullptr == out_count)
+    return nullptr;
+
+  ON_ClassArray<ON_Polyline> input(polyline_count);
+  for (int i = 0; i < polyline_count; i++)
+  {
+    ON_Polyline& polyline = input.AppendNew();
+    if (point_counts[i] > 0 && nullptr != points)
+    {
+      polyline.Append(point_counts[i], points);
+      points += point_counts[i];
+    }
+  }
+
+  ON_SimpleArray<const ON_Polyline*> in_plines(polyline_count);
+  for (int i = 0; i < polyline_count; i++)
+    in_plines.Append(&input[i]);
+
+  ON_SimpleArray<ON_Polyline*>* out_plines = new ON_SimpleArray<ON_Polyline*>();
+  *out_count = ON_JoinPolylines(in_plines, *out_plines, join_tolerance, kink_tolerance, bUseTanAngle, bPreserveDirection, pKey);
+  return out_plines;
+}

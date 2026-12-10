@@ -11,6 +11,21 @@ rhino3dm.PlaneSurface
    Represents a plane surface.
 
 
+   .. py:method:: CreatePseudoInfinitePlane(plane: Plane, points: collections.abc.Sequence[Point3d], padding: float) -> PlaneSurface
+                  CreatePseudoInfinitePlane(plane: Plane, box: BoundingBox, padding: float) -> PlaneSurface
+      :staticmethod:
+
+
+      Creates a plane surface that covers the projection of a bounding box onto a plane. Unlike ``CreateThroughBox``, the plane does not need to intersect the box.
+
+      :param plane: The plane.
+      :param box: The bounding box to cover.
+      :param padding: Extra size added to each side, as padding \* width + padding in each direction. Must be >= 0. A typical value is 0.0625.
+
+      :returns: A new plane surface on success, or null on error.
+
+
+
    .. py:method:: CreateThroughBox(lineInPlane: Line, vectorInPlane: Vector3d, box: BoundingBox) -> PlaneSurface
                   CreateThroughBox(plane: Plane, box: BoundingBox) -> PlaneSurface
       :staticmethod:

@@ -237,6 +237,28 @@ namespace Rhino.Display
       }
     }
 
+    /// <summary>
+    /// Begins a dynamic view change, see <see cref="InDynamicViewChange"/>.
+    /// Use this when moving the view's camera in response to a 3D input device or other continuous navigation,
+    /// so redraws use the same fast display path as mouse navigation.
+    /// ALWAYS call <see cref="EndDynamicViewChange"/> when done. If the begin and end happen in the same
+    /// block of code, use <see cref="RhinoViewDynamicChange"/> instead.
+    /// </summary>
+    /// <since>8.38</since>
+    public void BeginDynamicViewChange()
+    {
+      UnsafeNativeMethods.CRhinoView_SetInDynamicViewChange(m_runtime_serial_number, true);
+    }
+
+    /// <summary>
+    /// Ends a dynamic view change started with <see cref="BeginDynamicViewChange"/> and redraws the view at full quality.
+    /// </summary>
+    /// <since>8.38</since>
+    public void EndDynamicViewChange()
+    {
+      UnsafeNativeMethods.CRhinoView_SetInDynamicViewChange(m_runtime_serial_number, false);
+    }
+
     /// <since>5.8</since>
     public double SpeedTest(int frameCount, bool freezeDrawList, int direction, double angleDeltaRadians)
     {
@@ -1304,6 +1326,67 @@ namespace Rhino.Display
       }
     }
     #endregion
+  }
+
+  /// <summary>
+  /// This helper class marks a view as being in a dynamic view change, see <see cref="RhinoView.InDynamicViewChange"/>.
+  /// Use this when moving a view's camera in response to a 3D input device or other continuous navigation,
+  /// so redraws use the same fast display path as mouse navigation.
+  /// ALWAYS call Dispose on this class. It is best if the class is placed in a using block
+  /// so Dispose will be called for you.
+  /// </summary>
+  /// <example>
+  /// Use this like so:
+  /// <code>
+  /// using (var change = new RhinoViewDynamicChange(view))
+  /// {
+  ///   view.ActiveViewport.Rotate(angle, Vector3d.ZAxis, view.ActiveViewport.CameraTarget);
+  ///   view.Redraw();
+  /// }
+  /// </code>
+  /// </example>
+  /// <since>8.38</since>
+  public class RhinoViewDynamicChange : IDisposable
+  {
+    private uint m_viewRuntimeSerialNumber = 0;
+
+    /// <summary>
+    /// Begin a dynamic view change. If the view is already in a dynamic view change,
+    /// for example from mouse navigation, this does nothing and Dispose leaves the view as is.
+    /// </summary>
+    /// <param name="view">The view being navigated.</param>
+    /// <since>8.38</since>
+    public RhinoViewDynamicChange(RhinoView view)
+    {
+      if (null != view && !view.InDynamicViewChange)
+      {
+        m_viewRuntimeSerialNumber = view.RuntimeSerialNumber;
+        UnsafeNativeMethods.CRhinoView_SetInDynamicViewChange(m_viewRuntimeSerialNumber, true);
+      }
+    }
+
+    /// <summary>
+    /// Begin a dynamic view change. If the view is already in a dynamic view change,
+    /// for example from mouse navigation, this does nothing and Dispose leaves the view as is.
+    /// </summary>
+    /// <param name="viewRuntimeSerialNumber">The runtime serial number of the view being navigated.</param>
+    /// <since>8.38</since>
+    [CLSCompliant(false)]
+    public RhinoViewDynamicChange(uint viewRuntimeSerialNumber)
+      : this(RhinoView.FromRuntimeSerialNumber(viewRuntimeSerialNumber))
+    {
+    }
+
+    /// <summary>
+    /// Ends the dynamic view change and redraws the view at full quality.
+    /// </summary>
+    /// <since>8.38</since>
+    public void Dispose()
+    {
+      if (m_viewRuntimeSerialNumber > 0)
+        UnsafeNativeMethods.CRhinoView_SetInDynamicViewChange(m_viewRuntimeSerialNumber, false);
+      m_viewRuntimeSerialNumber = 0;
+    }
   }
 
   /// <summary>

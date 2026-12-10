@@ -680,6 +680,11 @@ namespace Rhino.DocObjects
     /// <since>6.4</since>
     public bool SetUserString(string key, string value)
     {
+#if RHINO_SDK
+      // 05-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-68937
+      if (m_doc != null)
+        return UnsafeNativeMethods.CRhinoGroupTable_SetUserString(m_doc.RuntimeSerialNumber, m_id, key, value);
+#endif
       return _SetUserString(key, value);
     }
     /// <summary>
@@ -719,7 +724,18 @@ namespace Rhino.DocObjects
     public bool DeleteUserString(string key) => SetUserString(key, null);
 
     /// <since>8.11</since>
-    public void DeleteAllUserStrings() => _DeleteAllUserStrings();
+    public void DeleteAllUserStrings()
+    {
+#if RHINO_SDK
+      // 05-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-68937
+      if (m_doc != null)
+      {
+        UnsafeNativeMethods.CRhinoGroupTable_DeleteAllUserStrings(m_doc.RuntimeSerialNumber, m_id);
+        return;
+      }
+#endif
+      _DeleteAllUserStrings();
+    }
     #endregion
 
 

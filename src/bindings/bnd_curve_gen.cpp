@@ -474,6 +474,25 @@ BND_Curve* BND_Curve::Gen_CreateControlPointCurve(std::vector<BND_Point3d> point
   return RH3DM_As<BND_NurbsCurve>(RH3DM_Wrap_GeometryBase(RH3DM_IP(ptr)));
 }
 
+BND_Curve* BND_Curve::Gen_CreateInterpolatedCurve(std::vector<BND_Point3d> points, int degree) {
+  int count;
+  std::vector<BND_Point3d> ptArray = RH3DM_ConstArray(points, count);
+  if (count < 2)
+  {
+    throw std::runtime_error("Insufficient points for an interpolated curve");
+  }
+  if (2 == count)
+  {
+    return new BND_LineCurve(ptArray[0], ptArray[1]);
+  }
+  if (1 == degree)
+  {
+    return BND_PolylineCurve::Gen_Internal_FromArray(ptArray, count);
+  }
+  void* ptr = RH3DM_R(ONC_CreateInterpolatedCurve(count, RH3DM_Ptr((ptArray).data()), degree));
+  return RH3DM_As<BND_NurbsCurve>(RH3DM_Wrap_GeometryBase(RH3DM_IP(ptr)));
+}
+
 std::vector<BND_Vector3d> BND_Curve::Gen_DerivativeAt_2(double t, int derivativeCount) const {
   return Gen_DerivativeAt(t, derivativeCount, (RH3DM_CurveEvaluationSide)0);
 }
@@ -572,6 +591,7 @@ void initGenCurve(rh3dmpymodule& m)
       .def("TryGetCircle", &BND_Curve::Gen_TryGetCircle, py::arg("tolerance"))
       .def("TryGetPolyline", &BND_Curve::Gen_TryGetPolyline)
       .def_static("CreateControlPointCurve", &BND_Curve::Gen_CreateControlPointCurve, py::arg("points"), py::arg("degree"))
+      .def_static("CreateInterpolatedCurve", &BND_Curve::Gen_CreateInterpolatedCurve, py::arg("points"), py::arg("degree"))
       .def("DerivativeAt", &BND_Curve::Gen_DerivativeAt_2, py::arg("t"), py::arg("derivativeCount"))
       .def("IsCircle", &BND_Curve::Gen_IsCircle_2)
       .def("TryGetCircle", &BND_Curve::Gen_TryGetCircle_2)
@@ -659,6 +679,7 @@ void initGenCurve(void)
       .function("tryGetCircle", &BND_Curve::Gen_TryGetCircle)
       .function("tryGetPolyline", &BND_Curve::Gen_TryGetPolyline)
       .class_function("createControlPointCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateControlPointCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
+      .class_function("createInterpolatedCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateInterpolatedCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
       .function("derivativeAt", optional_override([](BND_Curve& self, double a0, int a1) -> emscripten::val { return RH3DM_JsArray(self.Gen_DerivativeAt_2(a0, a1)); }), allow_raw_pointers())
       .function("isCircle", &BND_Curve::Gen_IsCircle_2)
       .function("tryGetCircle", &BND_Curve::Gen_TryGetCircle_2)

@@ -44,3 +44,34 @@ test('detailViewSetProjection', () => {
   d.isPerspectiveProjection = true
   expect([d.isParallelProjection, d.isPerspectiveProjection, d.pageToModelRatio]).toEqual([false, true, 0])
 })
+
+test('detailViewSetScale', () => {
+  // setScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it
+  const d = details(helpers.readModel(rhino, 'layouts.3dm'))[0][1]
+  expect(d.setScale(1, rhino.LengthUnit.meters, 10, rhino.LengthUnit.millimeters)).toBe(true)
+  expect(d.pageToModelRatio).toBe(0.01)
+  expect(d.setScale(1, rhino.LengthUnit.inches, 1, rhino.LengthUnit.inches)).toBe(true)
+  expect(d.pageToModelRatio).toBe(1)
+  d.isPerspectiveProjection = true
+  expect(d.setScale(1, rhino.LengthUnit.meters, 10, rhino.LengthUnit.millimeters)).toBe(false)
+})
+
+test('detailViewViewportReadsTheDetail', () => {
+  // viewport (RH-100897) is the detail's camera: parallel like the detail, and it follows the detail's projection
+  const found = details(helpers.readModel(rhino, 'layouts.3dm')).map(([, d]) => d)
+  expect(found.every(d => d.viewport.isParallelProjection)).toBe(true)
+  const d = found[0]
+  d.isPerspectiveProjection = true
+  expect(d.viewport.isPerspectiveProjection).toBe(true)
+})
+
+test('detailViewViewportEditsTheDetail', () => {
+  // edits made through viewport change the detail (RH-100897)
+  const d = details(helpers.readModel(rhino, 'layouts.3dm'))[0][1]
+  const vp = d.viewport
+  expect(vp.changeToPerspectiveProjection(50, true, 35)).toBe(true)
+  expect([d.isParallelProjection, d.isPerspectiveProjection, d.pageToModelRatio]).toEqual([false, true, 0])
+  expect(vp.setCameraLocation(new rhino.Point3d(1, 2, 3))).toBe(true)
+  const c = d.viewport.cameraLocation
+  expect([c.X, c.Y, c.Z]).toEqual([1, 2, 3])
+})

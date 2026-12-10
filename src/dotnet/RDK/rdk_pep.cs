@@ -638,7 +638,7 @@ namespace Rhino.Render.PostEffects
       var client = FromSerialNumber(serial);
       if (client != null)
       {
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Clients might be holding onto this.
         var ui = new PostEffectUI(pIRhRdkPostEffecsUI);
 #pragma warning restore CA2000
         client.AddUISections(ui);
@@ -2150,6 +2150,32 @@ namespace Rhino.Render.PostEffects
       _pep_id = pep_id;
     }
 
+    // ALB 2026.11.09 RH-99970 Changes a document's post effect on a copy of its render settings and commits it.
+    private bool Change(Func<IntPtr, bool> change)
+    {
+#if RHINO_SDK
+      var rs = Collection.GetDocumentRenderSettings();
+      if (rs != null)
+      {
+        var native_peps = UnsafeNativeMethods.ON_3dmRenderSettings_GetPostEffects(rs.NonConstPointer());
+        var native_pep = UnsafeNativeMethods.ON_PostEffects_PostEffectFromId(native_peps, _pep_id);
+        if (native_pep == IntPtr.Zero)
+          throw new Exception("PostEffectData: post effect not found in the document");
+
+        var crc = UnsafeNativeMethods.ON_PostEffect_GetDataCRC(native_pep, 0);
+        var ok = change(native_pep);
+        if (ok && (crc != UnsafeNativeMethods.ON_PostEffect_GetDataCRC(native_pep, 0)))
+          rs.Commit();
+
+        GC.KeepAlive(this);
+        return ok;
+      }
+#endif
+      var ret = change(CppPointer);
+      GC.KeepAlive(this);
+      return ret;
+    }
+
     ~PostEffectData()
     {
       Dispose(false);
@@ -2240,8 +2266,8 @@ namespace Rhino.Render.PostEffects
 
       set
       {
-        UnsafeNativeMethods.ON_PostEffect_SetOn(CppPointer, value);
-        GC.KeepAlive(this);
+        if (On != value)
+          Change(p => { UnsafeNativeMethods.ON_PostEffect_SetOn(p, value); return true; });
       }
     }
 
@@ -2260,8 +2286,8 @@ namespace Rhino.Render.PostEffects
 
       set
       {
-        UnsafeNativeMethods.ON_PostEffect_SetShown(CppPointer, value);
-        GC.KeepAlive(this);
+        if (Shown != value)
+          Change(p => { UnsafeNativeMethods.ON_PostEffect_SetShown(p, value); return true; });
       }
     }
 
@@ -2274,16 +2300,18 @@ namespace Rhino.Render.PostEffects
     [CLSCompliant(false)]
     public IConvertible GetParameter(string param_name)
     {
-#pragma warning disable CA2000
       var v = new Variant();
-#pragma warning restore CA2000
 
       var b = UnsafeNativeMethods.ON_PostEffect_GetParameter(CppPointer, param_name, v.NonConstPointer());
 
       GC.KeepAlive(this);
 
       if (!b)
+      {
+        // ALB 2026.11.16 RH-85882 Disposes the unused variant.
+        v.Dispose();
         return null;
+      }
 
       return v;
     }
@@ -2298,9 +2326,7 @@ namespace Rhino.Render.PostEffects
     {
       using (var v = new Variant(param_value))
       {
-        var ret = UnsafeNativeMethods.ON_PostEffect_SetParameter(CppPointer, param_name, v.ConstPointer());
-        GC.KeepAlive(this);
-        return ret;
+        return Change(p => UnsafeNativeMethods.ON_PostEffect_SetParameter(p, param_name, v.ConstPointer()));
       }
     }
 

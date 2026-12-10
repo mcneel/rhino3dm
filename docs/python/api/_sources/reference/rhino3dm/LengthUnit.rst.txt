@@ -1,0 +1,240 @@
+rhino3dm.LengthUnit
+===================
+
+.. py:class:: rhino3dm.LengthUnit
+
+   Represents a length unit.
+
+
+   .. py:method:: CompareTo(other: LengthUnit) -> int
+
+      Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object.
+
+      Name is ignored on the comparison (Meters and Metres are considered the same)
+
+      :param other: A ``LengthUnit`` to compare with this instance.
+
+      :returns: A value that indicates the relative order of the objects being compared.
+
+
+
+   .. py:method:: Equals(other: LengthUnit) -> bool
+
+      Indicates whether the current object is equal to another object of the same type.
+
+      Name is ignored on the comparison (Meters and Metres are considered the same)
+
+      :returns: true if the current object is equal to the ``other`` object otherwise false.
+
+
+
+   .. py:method:: FromCustomUnitSystem(name: str, customUnitSize: float, knownUnitSystem: UnitSystem) -> LengthUnit
+      :staticmethod:
+
+
+      Creates a custom ``LengthUnit`` based on its size expressed on a known ``UnitSystem``.
+
+      :param name: Name of the custom unit
+      :param customUnitSize: Meters per custom unit in case ``knownUnitSystem`` is omitted
+      :param knownUnitSystem: A known unit system. Meters when omitted
+
+      :raises ArgumentNullException: When ``name`` is null
+      :raises ArgumentException: When ``customUnitSize`` is not a positive finite number
+
+
+
+   .. py:method:: FromKnownUnitSystem(knownUnitSystem: UnitSystem) -> LengthUnit
+      :staticmethod:
+
+
+      Constructs a ``LengthUnit`` from a ``UnitSystem``.
+
+      :param knownUnitSystem: A known unit system.
+
+
+
+   .. py:method:: IsCustom(unit: LengthUnit) -> bool
+      :staticmethod:
+
+
+      Determines whether the specified value is a custom unit.
+
+
+
+   .. py:method:: IsKnownLengthUnit(unitSystem: UnitSystem) -> tuple[bool, LengthUnit]
+      :staticmethod:
+
+
+      Determines whether the provided value is a known unit system.
+
+      Not ``UnitSystem.Unset`` nor ``UnitSystem.CustomUnits``
+
+      :returns: True when provided ``lengthUnit`` value is a valid known ``UnitSystem``, False otherwise.
+
+
+
+   .. py:method:: IsKnownUnitSystem() -> tuple[bool, UnitSystem]
+
+      Determines whether the instance value is a known unit system.
+
+      Not ``UnitSystem.Unset`` nor ``UnitSystem.CustomUnits``
+
+      :returns: True when this instance value is a valid known ``UnitSystem``, False otherwise.
+
+
+
+   .. py:method:: IsNone(unit: LengthUnit) -> bool
+      :staticmethod:
+
+
+      Determines whether the specified value is None.
+
+
+
+   .. py:method:: IsUnset(unit: LengthUnit) -> bool
+      :staticmethod:
+
+
+      Determines whether the specified value is Unset.
+
+
+
+   .. py:method:: Scale(from_: LengthUnit, to: LengthUnit) -> float
+      :staticmethod:
+
+
+      Computes the scale factor for changing a measurement on different units.
+
+      :param from: The units to convert from.
+      :param to: The units to convert measurements into.
+
+      :returns: A unit scale factor.
+
+
+
+   .. py:method:: Size(unit: LengthUnit) -> float
+
+      Returns the size of this unit expressed on a different length unit.
+
+      Size of None is always 1.0 expressed on any other length unit.
+
+      Size of Unset is always NaN expressed on any other length unit.
+
+      :param unit: Size unit.
+
+      :returns: The size of this length unit expressed on the specified length ``unit``.
+
+
+
+   .. py:method:: ToUnitSystem() -> tuple[UnitSystem, float]
+
+      Returns a ``UnitSystem`` equivalent to this instance and its size expressed on meters.
+
+      :returns: A ``UnitSystem`` value.
+
+
+
+   .. py:attribute:: Centimeters
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Feet
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Inches
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Kilometers
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Meters
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Miles
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Millimeters
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:property:: Name
+      :type: str
+
+
+      Non localized lower case plural unit name.
+
+
+   .. py:attribute:: None_
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      RhinoCommon's ``None`` (``LengthUnit.None`` is not Python syntax). No unit
+
+
+   .. py:attribute:: Unset
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+
+
+   .. py:attribute:: Yards
+      :type:  LengthUnit
+      :value: Ellipsis
+
+
+      object, /) -> LengthUnit
+
+      :type: (arg
+

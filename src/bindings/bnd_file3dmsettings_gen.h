@@ -74,7 +74,11 @@ public:
   void Gen_SetUuid(int which, ON_UUID value);
   void Gen_SetMeshParameters(int which, const BND_MeshingParameters& value);
   double Gen_ModelAngleToleranceDegrees() const;
+  BND_LengthUnit Gen_ModelUnits() const;
   double Gen_PageAngleToleranceDegrees() const;
+  BND_LengthUnit Gen_PageUnits() const;
   void Gen_set_ModelAngleToleranceDegrees(double value);
+  void Gen_set_ModelUnits(BND_LengthUnit value);
   void Gen_set_PageAngleToleranceDegrees(double value);
+  void Gen_set_PageUnits(BND_LengthUnit value);
 };

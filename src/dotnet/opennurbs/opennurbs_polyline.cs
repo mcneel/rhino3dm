@@ -57,6 +57,28 @@ namespace Rhino.Geometry
       }
       return list;
     }
+
+    // Copies and deletes a native ON_SimpleArray<ON_Polyline*>, including the array itself.
+    internal static Polyline[] PolylinesFromNativeArray(IntPtr pPolylines, int count)
+    {
+      if (IntPtr.Zero == pPolylines)
+        return Array.Empty<Polyline>();
+
+      Polyline[] rc = new Polyline[count];
+      for (int i = 0; i < count; i++)
+      {
+        int point_count = UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_itemI_count(pPolylines, i);
+        Polyline pl = new Polyline(point_count);
+        if (point_count > 0)
+        {
+          pl.m_size = point_count;
+          UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_memcpy_del(pPolylines, i, point_count, pl.m_items);
+        }
+        rc[i] = pl;
+      }
+      UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_delete(pPolylines);
+      return rc;
+    }
     #endregion
 
     #region Properties
@@ -68,31 +90,39 @@ namespace Rhino.Geometry
     /// <since>5.0</since>
     public bool IsValid
     {
-      get
+      get { return IsValidWithinTolerance(0.0); }
+    }
+
+    /// <summary>
+    /// Determines whether this polyline is valid using a tolerance to check for duplicate points.
+    /// <para>Valid polylines have at least one segment, no Invalid points and no segments with length &lt;= tolerance.</para>
+    /// <para>Polylines with fewer than four points whose start and end points are within tolerance are also not considered valid.</para>
+    /// </summary>
+    /// <param name="tolerance">Tolerance used to check for duplicate points. If tolerance &lt;= 0, points must be exactly equal to be duplicates.</param>
+    /// <returns>true if the polyline is valid; otherwise false.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsValidWithinTolerance(double tolerance)
+    {
+      // 6-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-100086
+      if (m_size < 2 || !m_items[0].IsValid)
+        return false;
+
+      for (int i = 1; i < m_size; i++)
       {
-        if (m_size < 2) 
-          return false; 
-
-        if (!m_items[0].IsValid) 
-          return false; 
-
-        for (int i = 1; i < m_size; i++)
-        {
-          if (!m_items[i].IsValid) 
-            return false; 
-
-          if (m_items[i] == m_items[i - 1]) 
-            return false; 
-        }
-
-        if (m_size < 4) 
-        {
-          if (IsClosed) 
-            return false;
-        }
-
-        return true;
+        if (!m_items[i].IsValid || PointsCoincide(m_items[i - 1], m_items[i], tolerance))
+          return false;
       }
+
+      if (m_size < 4 && PointsCoincide(m_items[0], m_items[m_size - 1], tolerance))
+        return false;
+
+      return true;
+    }
+
+    private static bool PointsCoincide(Point3d a, Point3d b, double tolerance)
+    {
+      return tolerance > 0.0 ? a.DistanceTo(b) <= tolerance : a == b;
     }
 
     /// <summary>
@@ -245,22 +275,59 @@ namespace Rhino.Geometry
     [ConstOperation]
     public Vector3d TangentAt(double t)
     {
-      int count = Count;
-      if (count < 2) { return Vector3d.Zero; }
+      Vector3d tangent = DerivativeAt(t);
+      tangent.Unitize();
+      return tangent;
+    }
+
+    /// <summary>
+    /// Gets the first derivative of the polyline at the given parameter.
+    /// The integer part of the parameter indicates the index of the segment.
+    /// </summary>
+    /// <param name="t">Polyline parameter.</param>
+    /// <returns>
+    /// The vector from the start to the end of the segment that contains t,
+    /// or <see cref="Vector3d.Zero"/> if the polyline has fewer than two points.
+    /// </returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public Vector3d DerivativeAt(double t)
+    {
+      if (m_size < 2) { return Vector3d.Zero; }
 
       int segment_index = (int)Math.Floor(t);
       if (segment_index < 0)
-      {
         segment_index = 0;
-      }
-      else if (segment_index > count - 2)
-      {
-        segment_index = count - 2;
-      }
+      else if (segment_index > m_size - 2)
+        segment_index = m_size - 2;
 
-      Vector3d tangent = m_items[segment_index + 1] - m_items[segment_index];
+      return SegmentDirection(segment_index);
+    }
+
+    /// <summary>
+    /// Gets the vector from the start to the end of a segment.
+    /// </summary>
+    /// <param name="index">Index of the segment.</param>
+    /// <returns>The segment vector, or <see cref="Vector3d.Zero"/> if index is out of range.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public Vector3d SegmentDirection(int index)
+    {
+      if (index < 0 || index >= m_size - 1) { return Vector3d.Zero; }
+      return m_items[index + 1] - m_items[index];
+    }
+
+    /// <summary>
+    /// Gets the unit tangent vector of a segment.
+    /// </summary>
+    /// <param name="index">Index of the segment.</param>
+    /// <returns>The unit tangent of the segment, or <see cref="Vector3d.Zero"/> if index is out of range.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public Vector3d SegmentTangent(int index)
+    {
+      Vector3d tangent = SegmentDirection(index);
       tangent.Unitize();
-
       return tangent;
     }
 
@@ -332,14 +399,34 @@ namespace Rhino.Geometry
     [ConstOperation]
     public double ClosestParameter(Point3d testPoint)
     {
-      int count = Count;
-      if (count < 2) { return 0.0; }
+      if (Count < 2) { return 0.0; }
+      return ClosestParameter(testPoint, 0, SegmentCount);
+    }
 
-      int s_min = 0;
+    /// <summary>
+    /// Gets the parameter along the polyline which is closest to a test-point,
+    /// searching only a range of segments.
+    /// </summary>
+    /// <param name="testPoint">Point to approximate.</param>
+    /// <param name="startSegmentIndex">Index of the first segment to search.</param>
+    /// <param name="endSegmentIndex">Index of the segment where the search stops. This segment is not searched.</param>
+    /// <returns>
+    /// The parameter along the polyline closest to testPoint, or <see cref="RhinoMath.UnsetValue"/>
+    /// if the range contains no segments. If several points are equally close, the smallest parameter is returned.
+    /// </returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public double ClosestParameter(Point3d testPoint, int startSegmentIndex, int endSegmentIndex)
+    {
+      if (startSegmentIndex < 0) { startSegmentIndex = 0; }
+      if (endSegmentIndex > SegmentCount) { endSegmentIndex = SegmentCount; }
+      if (startSegmentIndex >= endSegmentIndex) { return RhinoMath.UnsetValue; }
+
+      int s_min = startSegmentIndex;
       double t_min = 0.0;
       double d_min = double.MaxValue;
 
-      for (int i = 0; i < count - 1; i++)
+      for (int i = startSegmentIndex; i < endSegmentIndex; i++)
       {
         Line seg = new Line(this[i], this[i + 1]);
         double d;
@@ -905,6 +992,62 @@ namespace Rhino.Geometry
       }
     }
 
+    /// <summary>
+    /// Creates polylines by joining polylines whose end points are within tolerance.
+    /// Closed polylines, and polylines that cannot be joined to any other, are copied to the result.
+    /// Polylines with fewer than two points are ignored.
+    /// </summary>
+    /// <param name="polylines">An array, a list or any enumerable of polylines.</param>
+    /// <param name="joinTolerance">The threshold distance for joining end points.</param>
+    /// <param name="angleToleranceRadians">
+    /// If &gt; 0, polylines are only joined if the angle between their tangents at the joint is less than this angle.
+    /// If &lt;= 0, only joinTolerance is used.
+    /// </param>
+    /// <param name="useTangentAngle">
+    /// If true, the best match is the one with the smallest angle between tangents.
+    /// If false, the best match is the closest.
+    /// </param>
+    /// <param name="preserveDirection">
+    /// If true, end points are only joined to start points.
+    /// If false, polylines may be reversed in the result.
+    /// </param>
+    /// <param name="key">
+    /// For each input polyline, the index of the result polyline it was joined into,
+    /// or -1 if it was ignored.
+    /// </param>
+    /// <returns>The joined polylines.</returns>
+    /// <since>9.2</since>
+    public static Polyline[] CreateByJoiningPolylines(IEnumerable<Polyline> polylines, double joinTolerance, double angleToleranceRadians, bool useTangentAngle, bool preserveDirection, out int[] key)
+    {
+      key = Array.Empty<int>();
+      if (null == polylines)
+        return Array.Empty<Polyline>();
+
+      List<int> point_counts = new List<int>();
+      List<Point3d> points = new List<Point3d>();
+      foreach (Polyline polyline in polylines)
+      {
+        int point_count = null == polyline ? 0 : polyline.m_size;
+        point_counts.Add(point_count);
+        for (int i = 0; i < point_count; i++)
+          points.Add(polyline.m_items[i]);
+      }
+
+      if (0 == point_counts.Count)
+        return Array.Empty<Polyline>();
+
+      using (SimpleArrayInt key_array = new SimpleArrayInt())
+      {
+        int created_count = 0;
+        IntPtr pPolys = UnsafeNativeMethods.ON_Polyline_JoinPolylines(
+          point_counts.Count, point_counts.ToArray(), points.ToArray(),
+          joinTolerance, angleToleranceRadians, useTangentAngle, preserveDirection,
+          key_array.NonConstPointer(), ref created_count);
+        key = key_array.ToArray();
+        return PolylinesFromNativeArray(pPolys, created_count);
+      }
+    }
+
 #if RHINO_SDK
     /// <summary>
     /// Attempts to create a list of triangles which represent a
@@ -955,22 +1098,7 @@ namespace Rhino.Geometry
 
       int created_count = default;
       IntPtr pPolys = UnsafeNativeMethods.RHC_Polyline_CreateByJoiningLines(lines_arr, count, tolerance, splitAtIntersections, ref created_count);
-
-      Polyline[] rc = new Polyline[created_count];
-      for (int i = 0; i < created_count; i++)
-      {
-        int point_count = UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_itemI_count(pPolys, i);
-        Polyline pl = new Polyline(point_count);
-        if (point_count > 0)
-        {
-          pl.m_size = point_count;
-          UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_memcpy_del(pPolys, i, point_count, pl.m_items);
-        }
-        rc[i] = pl;
-      }
-      UnsafeNativeMethods.ON_SimpleArray_ON_Polyline_delete(pPolys);
-
-      return rc;
+      return PolylinesFromNativeArray(pPolys, created_count);
     }
 #endif
 

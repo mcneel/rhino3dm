@@ -89,6 +89,8 @@ template <class V, class P> V* RH3DM_Primed(V* view, const P* resolved) { view->
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_pagesettings_gen.h"
+#include "bnd_lengthunit_gen.h"
+#include "bnd_decalcreateparams_gen.h"
 #include "bnd_rhinolist_gen.h"
 #include "bnd_point3dlist_gen.h"
 #include "bnd_polyline_gen.h"
@@ -96,8 +98,12 @@ template <class V, class P> V* RH3DM_Primed(V* view, const P* resolved) { view->
 // translated enums -> their registered public type; identity otherwise
 template <class T> inline T RH3DM_Pub(T v) { return v; }
 inline RH3DM_ComponentIndexType RH3DM_Pub(RH3DM_ComponentIndexType v) { return (RH3DM_ComponentIndexType)(int)v; }
+inline RH3DM_DecalMapping RH3DM_Pub(RH3DM_DecalMapping v) { return (RH3DM_DecalMapping)(int)v; }
+inline RH3DM_DecalProjection RH3DM_Pub(RH3DM_DecalProjection v) { return (RH3DM_DecalProjection)(int)v; }
 inline RH3DM_DracoColorFormat RH3DM_Pub(RH3DM_DracoColorFormat v) { return (RH3DM_DracoColorFormat)(int)v; }
 inline RH3DM_ObjectType RH3DM_Pub(RH3DM_ObjectType v) { return (RH3DM_ObjectType)(int)v; }
+inline RH3DM_Shapes RH3DM_Pub(RH3DM_Shapes v) { return (RH3DM_Shapes)(int)v; }
+inline RH3DM_Sizes RH3DM_Pub(RH3DM_Sizes v) { return (RH3DM_Sizes)(int)v; }
 inline RH3DM_SubDVertexTag RH3DM_Pub(RH3DM_SubDVertexTag v) { return (RH3DM_SubDVertexTag)(int)v; }
 inline RH3DM_TransformRigidType RH3DM_Pub(RH3DM_TransformRigidType v) { return (RH3DM_TransformRigidType)(int)v; }
 inline RH3DM_TransformSimilarityType RH3DM_Pub(RH3DM_TransformSimilarityType v) { return (RH3DM_TransformSimilarityType)(int)v; }
@@ -993,6 +999,10 @@ enum ObjectAttrsInteger : int;
 enum RenderSettingBool : int;
 enum RenderSettingColor : int;
 enum RenderSettingInt : int;
+enum SectionStyleBool : int;
+enum SectionStyleColor : int;
+enum SectionStyleDouble : int;
+enum SectionStyleInt : int;
 enum Settings3dmBool : int;
 enum Settings3dmColor : int;
 enum Settings3dmInt : int;
@@ -1021,6 +1031,7 @@ enum class RH3DM_AntialiasLevel : int { None = 0, Draft = 1, Good = 2, High = 3 
 enum class RH3DM_ArcArcIntersection : int { None = 0, Single = 1, Multiple = 2, Overlap = 3 };
 enum class RH3DM_BackgroundStyle : int { SolidColor = 0, WallpaperImage = 1, Gradient = 2, Environment = 3 };
 enum class RH3DM_BasepointZero : int { GroundLevel = 0, MeanSeaLevel = 1, CenterOfEarth = 2 };
+enum class RH3DM_BlendContinuity : int { Position = 0, Tangency = 1, Curvature = 2, G3 = 3, G4 = 4 };
 enum class RH3DM_BrepFace_ShrinkDisableSide : int { ShrinkAllSides = 0x0000, DoNotShrinkWestSide = 0x0001, DoNotShrinkSouthSide = 0x0002, DoNotShrinkEastSide = 0x0004, DoNotShrinkNorthSide = 0x0008 };
 enum class RH3DM_BrepLoopType : int { Unknown = 0, Outer = 1, Inner = 2, Slit = 3, CurveOnSurface = 4, PointOnSurface = 5 };
 enum class RH3DM_BrepSolidOrientation : int { None = 0, Inward = -1, Outward = 1, Unknown = 2 };
@@ -1032,8 +1043,6 @@ enum class RH3DM_CurveEnd : int { None = 0, Start = 1, End = 2, Both = 3 };
 enum class RH3DM_CurveEvaluationSide : int { Default = 0, Below = -1, Above = +1 };
 enum class RH3DM_CurveOrientation : int { Undefined = 0, Clockwise = -1, CounterClockwise = +1 };
 enum class RH3DM_DateTimeKind : int { Unspecified = 0, Utc = 1, Local = 2 };
-enum class RH3DM_DecalMapping : int { None = -1, Planar = 0, Cylindrical = 1, Spherical = 2, UV = 3 };
-enum class RH3DM_DecalProjection : int { None = -1, Forward = 0, Backward = 1, Both = 2 };
 enum class RH3DM_Dimension_ForceArrow : int { Auto = 0, Inside = 1, Outside = 2 };
 enum class RH3DM_Dimension_ForceText : int { Auto = 0, Inside = 1, Right = 2, Left = 3, HintRight = 4, HintLeft = 5 };
 enum class RH3DM_DimensionStyle_AngleDisplayFormat : int { DecimalDegrees = 0, DegMinSec = 1, Radians = 2, Grads = 3 };
@@ -1084,6 +1093,7 @@ enum class RH3DM_ObjectMode : int { Normal = 0, Hidden = 1, Locked = 2, Instance
 enum class RH3DM_ObjectPlotColorSource : int { PlotColorFromLayer = 0, PlotColorFromObject = 1, PlotColorFromDisplay = 2, PlotColorFromParent = 3 };
 enum class RH3DM_ObjectPlotWeightSource : int { PlotWeightFromLayer = 0, PlotWeightFromObject = 1, PlotWeightFromParent = 3 };
 enum class RH3DM_ObjectSectionAttributesSource : int { FromLayer = 0, FromObject = 1, FromParent = 2, FromSectioner = 3 };
+enum class RH3DM_ObjectSectionFillRule : int { ClosedCurves = 0, SolidObjects = 1 };
 enum class RH3DM_OrdinateDimension_MeasuredDirection : int { Unset = 0, Xaxis = 1, Yaxis = 2 };
 enum class RH3DM_PhysicallyBasedMaterial_BRDFs : int { GGX = 0, Ward = 1 };
 enum class RH3DM_PlaneCircleIntersection : int { None = 0, Tangent = 1, Secant = 2, Parallel = 3, Coincident = 4 };
@@ -1094,6 +1104,7 @@ enum class RH3DM_RenderChannels_Modes : int { Automatic, Custom };
 enum class RH3DM_RenderSettings_EnvironmentPurpose : int { Standard, ForRendering };
 enum class RH3DM_RenderSettings_EnvironmentUsage : int { Background, Reflection, Skylighting };
 enum class RH3DM_RenderSettings_RenderingSources : int { ActiveViewport, SpecificViewport, NamedView, SnapShot };
+enum class RH3DM_SectionBackgroundFillMode : int { None = 0, Viewport = 1, SolidColor = 2 };
 enum class RH3DM_SectionLabelStyle : int { None = 0, TextDotFromName = 1, TextFromName = 2 };
 enum class RH3DM_SphereSphereIntersection : int { None = 0, Point = 1, Circle = 2, Overlap = 3 };
 enum class RH3DM_SubDComponentLocation : int { Unset = 0, ControlNet = 1, Surface = 2 };
@@ -1157,7 +1168,10 @@ extern "C" ON_BezierCurve* ON_NurbsCurve_ConvertSpanToBezier(const ON_NurbsCurve
 extern "C" ON_Brep* ONC_BrepFromMesh(const ON_Mesh* pConstMesh, bool bTrimmedTriangles);
 extern "C" ON_Brep* ONC_ON_BrepCone(const ON_Cone* cone, bool cap);
 extern "C" ON_Brep* ONC_ON_BrepRevSurface(const ON_RevSurface* pConstRevSurface, bool capStart, bool capEnd);
+extern "C" ON_Brep* ON_BrepFace_BrepConeFace(const ON_Brep* pConstBrep, int face_index, ON_3DPOINT_STRUCT apexPoint);
 extern "C" ON_Brep* ON_BrepFace_BrepExtrudeFace(const ON_Brep* pConstBrep, int face_index, const ON_Curve* pConstCurve, bool bCap);
+extern "C" ON_Brep* ON_BrepLoop_BrepExtrudeLoop(const ON_Brep* pConstBrep, int loop_index, const ON_Curve* pConstCurve, bool bCap);
+extern "C" ON_Brep* ON_Brep_BrepExtrude(const ON_Brep* pConstBrep, const ON_Curve* pConstCurve, bool bCap);
 extern "C" ON_Brep* ON_Brep_CreateQuadSphere(ON_Sphere* pSphere);
 extern "C" ON_Brep* ON_Brep_DuplicateFace(const ON_Brep* pConstBrep, int faceIndex, bool duplicateMeshes);
 extern "C" ON_Brep* ON_Brep_ExtractFace(ON_Brep* pBrep, int face_index);
@@ -1256,6 +1270,8 @@ extern "C" ON_Linetype* ON_3dmObjectAttributes_GetCustomLinetype(const ON_3dmObj
 extern "C" ON_Linetype* ON_Linetype_DuplicateLinetype(const ON_Linetype* pConstLinetype);
 extern "C" ON_Linetype* ON_Linetype_New(const ON_Linetype* pConstLinetype);
 extern "C" ON_Linetype* ON_Linetype_NewBuiltIn(int index);
+extern "C" ON_Linetype* ON_SectionStyle_GetCustomLinetype(const ON_SectionStyle* sectionStyle);
+extern "C" ON_Markup* ON_Markup_New(const ON_Markup* pConstMarkup);
 extern "C" ON_Material* ON_Material_New(const ON_Material* pConstOther);
 extern "C" ON_Material* ON_Material_NewSystemMaterial(int index);
 extern "C" ON_Mesh* ON_Mesh_ControlPolygonMesh(const ON_Surface* pConstSurface);
@@ -1271,8 +1287,10 @@ extern "C" ON_MeshParameters* ON_MeshParameters_New();
 extern "C" ON_MeshParameters* ON_MeshParameters_New2(double density, double min_edge_length);
 extern "C" ON_MeshParameters* ON_MeshParameters_QualityRenderMesh();
 extern "C" ON_ModelComponent* ONX_ModelComponentIterator_GetNext(ONX_ModelComponentIterator* modelIterator, int* outIndex, ON_ModelComponent::Type* outType, ON_UUID* outId);
+extern "C" ON_NurbsCurve* ONC_CreateInterpolatedCurve(int count, const ON_3dPoint* points, int degree);
 extern "C" ON_NurbsCurve* ON_BezierCurve_GetNurbForm(const ON_BezierCurve* pConstBezierCurve);
 extern "C" ON_NurbsCurve* ON_Curve_NurbsCurve(const ON_Curve* pCurve, double tolerance, ON_INTERVAL_STRUCT sub_domain, bool ignoreSubDomain);
+extern "C" ON_NurbsCurve* ON_DetailView_GetBoundary(const ON_DetailView* pConstDetail);
 extern "C" ON_NurbsCurve* ON_NurbsCurve_CreateControlPointCurve(int count, const ON_3dPoint* points, int degree);
 extern "C" ON_NurbsCurve* ON_NurbsCurve_New(ON_NurbsCurve* pOther);
 extern "C" ON_NurbsSurface* ON_Cone_GetNurbForm(ON_Cone* cone);
@@ -1286,6 +1304,7 @@ extern "C" ON_NurbsSurface* ON_Torus_GetNurbForm(ON_Torus* torus);
 extern "C" ON_Object* ON_Object_Duplicate(ON_Object* pObject);
 extern "C" ON_PlaneSurface* ON_PlaneSurface_CreatePlaneThroughBox(ON_Line* pLine, ON_3DVECTOR_STRUCT normal, ON_BoundingBox* pBox);
 extern "C" ON_PlaneSurface* ON_PlaneSurface_CreatePlaneThroughBox2(const ON_PLANE_STRUCT* pPlane, ON_BoundingBox* pBox);
+extern "C" ON_PlaneSurface* ON_PlaneSurface_CreatePseudoInfinitePlane(const ON_PLANE_STRUCT* pPlane, int point_count, const ON_3dPoint* points, double padding);
 extern "C" ON_PlaneSurface* ON_PlaneSurface_New(const ON_PLANE_STRUCT* plane, ON_INTERVAL_STRUCT xExtents, ON_INTERVAL_STRUCT yExtents);
 extern "C" ON_PlaneSurface* ON_PlaneSurface_New2(const ON_PLANE_STRUCT* plane);
 extern "C" ON_PlaneSurface* ON_PlaneSurface_New3();
@@ -1305,6 +1324,9 @@ extern "C" ON_RevSurface* ON_RevSurface_Create(const ON_Curve* pConstProfile, co
 extern "C" ON_RevSurface* ON_Sphere_RevSurfaceForm(ON_Sphere* sphere);
 extern "C" ON_RevSurface* ON_Torus_RevSurfaceForm(ON_Torus* torus);
 extern "C" ON_SafeFrame* ON_SafeFrame_New();
+extern "C" ON_SectionStyle* ON_3dmObjectAttributes_GetCustomSectionStyle(const ON_3dmObjectAttributes* attr);
+extern "C" ON_SectionStyle* ON_Layer_GetCustomSectionStyle(const ON_Layer* layer);
+extern "C" ON_SectionStyle* ON_SectionStyle_New(const ON_SectionStyle* pConstSectionStyle);
 extern "C" ON_SimpleArray<ON_Object*>* ON_ObjectArray_New();
 extern "C" ON_SimpleArray<const ON_3dmObjectAttributes*>* ON_SimpleArray_3dmObjectAttributes_New();
 extern "C" ON_Skylight* ON_Skylight_New();
@@ -1333,6 +1355,7 @@ extern "C" ON_TextureMapping* ON_TextureMapping_New();
 extern "C" ON_UUID ONX_Model_ObjectTable_AddAngularDimension(ONX_Model* pModel, const ON_DimAngular* pConstDimension, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddArc(ONX_Model* pModel, ON_Arc* pArc, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddBrep(ONX_Model* pModel, const ON_Brep* pConstBrep, const ON_3dmObjectAttributes* pConstAttributes);
+extern "C" ON_UUID ONX_Model_ObjectTable_AddCentermark(ONX_Model* pModel, const ON_Centermark* pConstCentermark, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddCircle(ONX_Model* pModel, const ON_CIRCLE_STRUCT* pCircle, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddCurve(ONX_Model* pModel, const ON_Curve* pConstCurve, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddEllipse(ONX_Model* pModel, ON_Ellipse* pEllipse, const ON_3dmObjectAttributes* pConstAttributes);
@@ -1341,6 +1364,7 @@ extern "C" ON_UUID ONX_Model_ObjectTable_AddHatch(ONX_Model* pModel, const ON_Ha
 extern "C" ON_UUID ONX_Model_ObjectTable_AddInstanceRef(ONX_Model* pModel, const ON_InstanceRef* pConstInstanceRef, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddInstanceRef2(ONX_Model* pModel, int idefIndex, const ON_Xform* pConstXform, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddLeader(ONX_Model* pModel, const RHMONO_STRING* _text, const ON_PLANE_STRUCT* plane, int count, const ON_2dPoint* points2d, const ON_3dmObjectAttributes* pConstAttributes);
+extern "C" ON_UUID ONX_Model_ObjectTable_AddLeader2(ONX_Model* pModel, const ON_Leader* pConstLeader, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddLine(ONX_Model* pModel, ON_3DPOINT_STRUCT pt0, ON_3DPOINT_STRUCT pt1, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddLinearDimension(ONX_Model* pModel, const ON_DimLinear* pConstDimension, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddMesh(ONX_Model* pModel, const ON_Mesh* pConstMesh, const ON_3dmObjectAttributes* pConstAttributes);
@@ -1354,12 +1378,14 @@ extern "C" ON_UUID ONX_Model_ObjectTable_AddSphere(ONX_Model* pModel, ON_Sphere*
 extern "C" ON_UUID ONX_Model_ObjectTable_AddSubD(ONX_Model* pModel, const ON_SubD* pConstSubD, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddSurface(ONX_Model* pModel, const ON_Surface* pConstSurface, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddText(ONX_Model* pModel, const RHMONO_STRING* _text, const ON_PLANE_STRUCT* plane, double height, const RHMONO_STRING* _fontName, int fontStyle, int V5_justification_bits, const ON_3dmObjectAttributes* pConstAttributes);
+extern "C" ON_UUID ONX_Model_ObjectTable_AddText2(ONX_Model* pModel, const ON_Text* pConstText, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_ObjectTable_AddTextDot(ONX_Model* pModel, const ON_TextDot* pConstDot, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ONX_Model_UserDataTable_Uuid(const ONX_Model* pConstModel, int index);
 extern "C" ON_UUID ONX_Model_ViewTable_Id(const ONX_Model* pConstModel, int index, bool named_view_table);
 extern "C" ON_UUID ON_3dmObjectAttributes_Displacement_GetSubItemTexture(const ON_3dmObjectAttributes* attr, int face_index);
 extern "C" ON_UUID ON_3dmObjectAttributes_Displacement_GetTextureId(const ON_3dmObjectAttributes* attr);
 extern "C" ON_UUID ON_3dmObjectAttributes_GetDisplayModeOverride(const ON_3dmObjectAttributes* pConstObjectAttributes, ON_UUID viewportId);
+extern "C" ON_UUID ON_3dmObjectAttributes_MarkupId(const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" ON_UUID ON_3dmObjectAttributes_ShutLining_AddCurve(ON_3dmObjectAttributes* attr);
 extern "C" ON_UUID ON_3dmObjectAttributes_ShutLining_AddCurve2(ON_3dmObjectAttributes* attr, ON_UUID curve_id);
 extern "C" ON_UUID ON_3dmObjectAttributes_ViewportId(ON_3dmObjectAttributes* pAttributes, bool set, ON_UUID setValue);
@@ -1413,6 +1439,7 @@ extern "C" bool ONC_EvNormalPartials(ON_3DVECTOR_STRUCT ds, ON_3DVECTOR_STRUCT d
 extern "C" bool ONC_EvSectionalCurvature(ON_3DVECTOR_STRUCT ds, ON_3DVECTOR_STRUCT dt, ON_3DVECTOR_STRUCT dss, ON_3DVECTOR_STRUCT dst, ON_3DVECTOR_STRUCT dtt, ON_3DVECTOR_STRUCT planeNormal, ON_3dVector* k);
 extern "C" bool ONX_Model_AddEmbeddedFile(ONX_Model* model, const RHMONO_STRING* filename);
 extern "C" bool ONX_Model_AddModelComponent(ONX_Model* pModel, const ON_ModelComponent* pConstModelComponent);
+extern "C" bool ONX_Model_File3dmInstanceDefinitionTable_ModifySourceArchive(ONX_Model* pModel, int idefIndex, const ON_FileReference* pConstSourceArchive, int updateType, int layerStyle);
 extern "C" bool ONX_Model_NamedCPlaneTable_Delete(ONX_Model* pModel, int index);
 extern "C" bool ONX_Model_ObjectTable_Delete(ONX_Model* pModel, ON_UUID object_id);
 extern "C" bool ONX_Model_RemoveModelComponent(ONX_Model* model, ON_ModelComponent::Type component_type, int index);
@@ -1478,6 +1505,8 @@ extern "C" bool ON_3dmRenderSettings_GetBool(const ON_3dmRenderSettings* pConstR
 extern "C" bool ON_3dmRenderSettings_GetRenderEnvironmentOverride(const ON_3dmRenderSettings* rs, int u);
 extern "C" bool ON_3dmRevisionHistory_GetDate(const ON_3dmRevisionHistory* pConstRevisionHistory, bool created, int* seconds, int* minutes, int* hours, int* days, int* months, int* years);
 extern "C" bool ON_3dmSettings_GetBool(const ON_3dmSettings* pConstSettings, enum Settings3dmBool which);
+extern "C" bool ON_3dmSettings_GetLengthUnits(const ON_3dmSettings* pSettings, bool model, ON::LengthUnitSystem* us, double* meters_per_unit, CRhCmnStringHolder* pString);
+extern "C" bool ON_3dmSettings_SetLengthUnits(ON_3dmSettings* pSettings, bool model, ON::LengthUnitSystem us, double meters_per_unit, const RHMONO_STRING* _name);
 extern "C" bool ON_3dmView_GetBool(const ON_3dmView* pConstView, enum View3dmBool which);
 extern "C" bool ON_3dmView_WallpaperGetGrayScale(const ON_3dmView* pView);
 extern "C" bool ON_3dmView_WallpaperGetHidden(const ON_3dmView* pView);
@@ -1495,6 +1524,7 @@ extern "C" bool ON_Annotation_SetUnderline(ON_Annotation* anno, bool set_on, con
 extern "C" bool ON_Annotation_UseKerning(const ON_Annotation* constPtrAnnotation, const ON_DimStyle* constParentDimstyle);
 extern "C" bool ON_ArcCurve_IsCircle(const ON_ArcCurve* constArcCurve);
 extern "C" bool ON_Arc_ClosestPointTo(ON_Arc* pArc, ON_3DPOINT_STRUCT testPoint, double* t);
+extern "C" bool ON_Arc_IsLinear(const ON_Arc* pConstArc, double tolerance);
 extern "C" bool ON_Arc_IsValid(ON_Arc* pArc);
 extern "C" bool ON_Arc_Transform(ON_Arc* pArc, ON_Xform* xf);
 extern "C" bool ON_BezierCurve_ChangeInt(ON_BezierCurve* pBezierCurve, bool degree, int newInt);
@@ -1557,6 +1587,7 @@ extern "C" bool ON_Decal_TextureMapping(const ON_Decal* decal, ON_TextureMapping
 extern "C" bool ON_Decal_VectorAcross(const ON_Decal* decal, ON_3dVector* vec);
 extern "C" bool ON_Decal_VectorUp(const ON_Decal* decal, ON_3dVector* vec);
 extern "C" bool ON_DetailView_GetBool(const ON_DetailView* pConstDetail, int which);
+extern "C" bool ON_DetailView_SetScale(ON_DetailView* pDetail, double model_length, ON::LengthUnitSystem model_unit_system, double metersPerModelUnit, double paper_length, ON::LengthUnitSystem paper_unit_system, double metersPerPageUnit);
 extern "C" bool ON_DimStyle_GetBool(const ON_DimStyle* constDimStyle, ON_DimStyle::field field);
 extern "C" bool ON_DimStyle_HasFieldOverrides(const ON_DimStyle* dimstyle);
 extern "C" bool ON_DimStyle_IsChildDimStyle(const ON_DimStyle* constDimStyle);
@@ -1611,7 +1642,9 @@ extern "C" bool ON_Layer_PerViewportVisibility(const ON_Layer* pLayer, ON_UUID v
 extern "C" bool ON_Light_GetSpotLightRadii(const ON_Light* pConstLight, double* inner, double* outer);
 extern "C" bool ON_Light_IsEnabled(const ON_Light* pConstLight);
 extern "C" bool ON_Line_ClosestPointTo(ON_3DPOINT_STRUCT testPoint, ON_3DPOINT_STRUCT from, ON_3DPOINT_STRUCT to, double* t);
-extern "C" bool ON_Line_InPlane(const ON_Line* pConstLine, ON_PLANE_STRUCT* plane);
+extern "C" bool ON_Line_InPlane(const ON_Line* pConstLine, ON_PLANE_STRUCT* plane, double tolerance);
+extern "C" bool ON_Line_IsFartherThanLine(const ON_Line* pConstLine, double distance, const ON_Line* pConstOtherLine);
+extern "C" bool ON_Line_IsFartherThanPoint(const ON_Line* pConstLine, double distance, ON_3DPOINT_STRUCT point);
 extern "C" bool ON_Line_Transform(ON_Line* pLine, const ON_Xform* xform);
 extern "C" bool ON_Linetype_AddShape1(ON_Linetype* linetype, const ON_Curve* curve, double offset);
 extern "C" bool ON_Linetype_AddShape2(ON_Linetype* linetype, const ON_Text* text, double offset);
@@ -1620,6 +1653,9 @@ extern "C" bool ON_Linetype_ClearPattern(ON_Linetype* pLinetype);
 extern "C" bool ON_Linetype_RemoveSegment(ON_Linetype* pLinetype, int index);
 extern "C" bool ON_Linetype_SetSegment(ON_Linetype* pLinetype, int index, double length, bool isSolid);
 extern "C" bool ON_Linetype_SetSegments(ON_Linetype* pLinetype, int segment_count, const double* pSegmentLengths);
+extern "C" bool ON_Markup_IsEraser(const ON_3dmObjectAttributes* pConstAttributes);
+extern "C" bool ON_Markup_IsPageView(const ON_Markup* markup);
+extern "C" bool ON_Markup_IsUnset(const ON_Markup* markup);
 extern "C" bool ON_Material_AddTexture(ON_Material* pMaterial, const RHMONO_STRING* filename, int which);
 extern "C" bool ON_Material_GetBool(const ON_Material* pConstMaterial, enum MaterialBool which);
 extern "C" bool ON_Material_IsPhysicallyBased(const ON_Material* p);
@@ -1704,6 +1740,8 @@ extern "C" bool ON_NurbsCurve_SetCV3(ON_NurbsCurve* pCurve, int cvIndex, ON_3dPo
 extern "C" bool ON_NurbsCurve_SetCV4(ON_NurbsCurve* pCurve, int cvIndex, ON_4dPoint* point);
 extern "C" bool ON_NurbsCurve_SetKnot(ON_NurbsCurve* pCurve, int knotIndex, double knotValue);
 extern "C" bool ON_NurbsCurve_SetWeight(ON_NurbsCurve* pCurve, int cvIndex, double weight);
+extern "C" bool ON_NurbsSurface_ChangeSurfaceSeam(ON_NurbsSurface* pSurface, int dir, double t);
+extern "C" bool ON_NurbsSurface_CollapseSide(ON_NurbsSurface* pSurface, int side, ON_3DPOINT_STRUCT point);
 extern "C" bool ON_NurbsSurface_GetBool(ON_NurbsSurface* pSurface, int which);
 extern "C" bool ON_NurbsSurface_GetBoolDir(ON_NurbsSurface* pSurface, int which, int dir);
 extern "C" bool ON_NurbsSurface_GetCV3(const ON_NurbsSurface* pSurface, int u, int v, ON_3dPoint* pPoint);
@@ -1711,6 +1749,8 @@ extern "C" bool ON_NurbsSurface_GetCV4(const ON_NurbsSurface* pSurface, int u, i
 extern "C" bool ON_NurbsSurface_GetGrevillePoint(const ON_NurbsSurface* pConstNurbsSurface, int u, int v, ON_2dPoint* point);
 extern "C" bool ON_NurbsSurface_IncreaseDegree(ON_NurbsSurface* pSurface, int dir, int desiredDegree);
 extern "C" bool ON_NurbsSurface_InsertKnot(ON_NurbsSurface* pSurface, int dir, double knotValue, int knotMultiplicity);
+extern "C" bool ON_NurbsSurface_IsClosable(const ON_NurbsSurface* pConstSurface, int dir, double tolerance, double min_abs_size, double min_rel_size);
+extern "C" bool ON_NurbsSurface_MakeClosed(ON_NurbsSurface* pSurface, int dir, double tolerance);
 extern "C" bool ON_NurbsSurface_MakeUniformKnotVector(ON_NurbsSurface* pSurface, int dir, double delta, bool clamped);
 extern "C" bool ON_NurbsSurface_SetCV3(ON_NurbsSurface* pSurface, int u, int v, ON_3dPoint* pPoint);
 extern "C" bool ON_NurbsSurface_SetCV4(ON_NurbsSurface* pSurface, int u, int v, ON_4dPoint* pPoint);
@@ -1755,7 +1795,12 @@ extern "C" bool ON_PointCloud_SetPoint(ON_PointCloud* pPointCloud, int index, ON
 extern "C" bool ON_PolyCurve_Append(ON_PolyCurve* pPolyCurve, const ON_Curve* pCurve);
 extern "C" bool ON_PolyCurve_AppendAndMatch(ON_PolyCurve* pCurve, ON_Arc* arc);
 extern "C" bool ON_PolyCurve_AppendAndMatch2(ON_PolyCurve* pPolyCurve, const ON_Curve* pCurve);
+extern "C" bool ON_PolyCurve_CloseGap(ON_PolyCurve* pPolyCurve, int gapIndex);
 extern "C" bool ON_PolyCurve_GetBool(ON_PolyCurve* pCurve, int which);
+extern "C" bool ON_PolyCurve_HasGapAt(const ON_PolyCurve* pConstPolyCurve, int segmentIndex);
+extern "C" bool ON_PolyCurve_Insert(ON_PolyCurve* pPolyCurve, int index, const ON_Curve* pCurve);
+extern "C" bool ON_PolyCurve_PrependAndMatch(ON_PolyCurve* pPolyCurve, const ON_Curve* pCurve);
+extern "C" bool ON_PolyCurve_Remove(ON_PolyCurve* pPolyCurve, int index);
 extern "C" bool ON_Polyline_CreateCircumscribedPolygon(const ON_CIRCLE_STRUCT* pCircle, int side_count, ON_3dPointArray* pPoints);
 extern "C" bool ON_Polyline_CreateInscribedPolygon(const ON_CIRCLE_STRUCT* pCircle, int side_count, ON_3dPointArray* pPoints);
 extern "C" bool ON_Polyline_CreateStarPolygon(const ON_CIRCLE_STRUCT* pCircle, double other_radius, int corner_count, ON_3dPointArray* pPoints);
@@ -1788,6 +1833,9 @@ extern "C" bool ON_RenderTexture_To_ON_Texture(const ON_RenderTexture* rt, ON_Te
 extern "C" bool ON_RevSurface_AxisAndCurveCoplanar(const ON_RevSurface* pConstSurface);
 extern "C" bool ON_RevSurface_Interval(const ON_RevSurface* pConstSurface, ON_Interval* pInterval);
 extern "C" bool ON_RevSurface_IsTransposed(const ON_RevSurface* pConstSurface);
+extern "C" bool ON_RevSurface_IsoArc(const ON_RevSurface* pConstSurface, double curveParameter, ON_Arc* pArc);
+extern "C" bool ON_SectionStyle_GetSetBool(ON_SectionStyle* pSectionStyle, enum SectionStyleBool which, bool set, bool setValue);
+extern "C" bool ON_SectionStyle_IsUnset(const ON_SectionStyle* sectionStyle);
 extern "C" bool ON_SubDEdgeSharpness_EqualDelta(ON_SUBD_EDGE_SHARPNESS_STRUCT a, ON_SUBD_EDGE_SHARPNESS_STRUCT b);
 extern "C" bool ON_SubDEdgeSharpness_EqualEndSharpness(ON_SUBD_EDGE_SHARPNESS_STRUCT a, ON_SUBD_EDGE_SHARPNESS_STRUCT b);
 extern "C" bool ON_SubDEdgeSharpness_EqualTrend(ON_SUBD_EDGE_SHARPNESS_STRUCT a, ON_SUBD_EDGE_SHARPNESS_STRUCT b);
@@ -1952,6 +2000,7 @@ extern "C" bool ON_Xform_Invert(ON_Xform* xf);
 extern "C" bool ON_Xform_IsAffine(const ON_Xform* xf);
 extern "C" bool ON_Xform_IsLinear(const ON_Xform* xf);
 extern "C" bool ON_Xform_IsRotation(const ON_Xform* xf);
+extern "C" bool ON_Xform_IsTranslation(const ON_Xform* xf, double tolerance);
 extern "C" bool ON_Xform_IsZeroTransformation(const ON_Xform* xf, double tolerance);
 extern "C" bool ON_Xform_Orthogonalize(ON_Xform* xf, double tolerance);
 extern "C" bool ON_Xform_PlaneToPlane(ON_Xform* xf, const ON_PLANE_STRUCT* plane0, const ON_PLANE_STRUCT* plane1, bool rotation);
@@ -2022,6 +2071,8 @@ extern "C" const ON_Texture* ON_Material_GetTexturePointer(const ON_Material* pC
 extern "C" const ON_TextureCoordinates* ON_Mesh_CachedTextureCoordinates(ON_Mesh* pMesh, ON_UUID id);
 extern "C" const ON_TextureCoordinates* ON_Mesh_GetCachedTextureCoordinates_ONX_Model(ON_Mesh* pMesh, const ONX_Model* pModel, ON_UUID objectId, const ON_Texture* pTexture);
 extern "C" const ON_Viewport* ON_3dmView_ViewportPointer(const ON_3dmView* pView);
+extern "C" const ON_Viewport* ON_DetailView_ViewportPointer(const ON_DetailView* pDetail);
+extern "C" const ON_Viewport* ON_Markup_Viewport(const ON_Markup* markup);
 extern "C" double GetSunAltitude(double latitude, double longitude, double timeZoneHours, int daylightMinutes, int year, int month, int day, double hours, bool fast);
 extern "C" double ONC_MetersPerLengthUnit(ON::LengthUnitSystem us);
 extern "C" double ONC_UnitScale(ON::LengthUnitSystem usFrom, ON::LengthUnitSystem usTo);
@@ -2047,6 +2098,8 @@ extern "C" double ON_3dmView_FocalBlurDistance_Get(const ON_3dmView* pView);
 extern "C" double ON_3dmView_FocalBlurJitter_Get(const ON_3dmView* pView);
 extern "C" double ON_Annotation_LineSpaceScale(const ON_Annotation* constPtrAnnotation, const ON_DimStyle* constParentDimstyle);
 extern "C" double ON_ArcCurve_GetDouble(const ON_ArcCurve* pCurve, int which);
+extern "C" double ON_Arc_SectorArea(const ON_Arc* pConstArc);
+extern "C" double ON_Arc_SegmentArea(const ON_Arc* pConstArc);
 extern "C" double ON_BrepEdge_GetTolerance(const ON_BrepEdge* pConstBrepEdge);
 extern "C" double ON_BrepVertex_Tolerance(const ON_Brep* pConstBrep, int vertex_index);
 extern "C" double ON_Curve_TorsionAt(const ON_Curve* pConstCurve, double t);
@@ -2102,11 +2155,13 @@ extern "C" double ON_Plane_DistanceTo(ON_PLANE_STRUCT* p, ON_3DPOINT_STRUCT pt);
 extern "C" double ON_PolyCurve_PolyCurveParameter(const ON_PolyCurve* pCurve, int segmentIndex, double segmentCurveParameter);
 extern "C" double ON_PolyCurve_SegmentCurveParameter(const ON_PolyCurve* pCurve, double polycurveParameter);
 extern "C" double ON_RenderContent_ChildSlotAmount(const ON_RenderContent* rc, const RHMONO_STRING* csn);
+extern "C" double ON_SectionStyle_GetSetDouble(ON_SectionStyle* pSectionStyle, enum SectionStyleDouble which, bool set, double setValue);
 extern "C" double ON_SubDEdgeSharpness_Delta(ON_SUBD_EDGE_SHARPNESS_STRUCT sharpness);
 extern "C" double ON_SubDEdgeSharpness_Sanitize(double sharpness, double invalid_input_result);
 extern "C" double ON_SubDEdgeSharpness_SharpnessFromNormalizedValue(double normalized_slider_value);
 extern "C" double ON_SubDEdgeSharpness_SharpnessFromSliderValue(ON_INTERVAL_STRUCT slider_domain, double slider_value, double invalid_input_result);
 extern "C" double ON_SubDEdgeSharpness_ToPercentage(double sharpness, double crease_percentage);
+extern "C" double ON_SubDEdgeSharpness_VertexSharpness(ON_SubDVertexTag vertex_tag, double interior_crease_vertex_sharpness, unsigned int sharp_edge_end_count, double maximum_edge_end_sharpness);
 extern "C" double ON_SubDEdge_EndSharpness(const ON_SubDEdge* constEdgePtr, unsigned int evi, bool bUseCreaseSharpness);
 extern "C" double ON_SubDFace_MaximumEdgeSharpness(const ON_SubDFace* constFacePtr);
 extern "C" double ON_SubDVertex_VertexSharpness(const ON_SubDVertex* constVertexPtr);
@@ -2162,6 +2217,7 @@ extern "C" int ONX_Model_File3dmInstanceDefinitionTable_AddLinked(ONX_Model* pMo
 extern "C" int ONX_Model_GetArchiveVersion(const ONX_Model* pConstModel);
 extern "C" int ONX_Model_GetFile3dmRenderContentKind(ONX_Model* model, ON_UUID id);
 extern "C" int ONX_Model_GetRevision(const ONX_Model* pConstModel);
+extern "C" int ONX_Model_LightTable_Add(ONX_Model* pModel, const ON_Light* pConstLight, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" int ONX_Model_LinePatternIndexFromAttributes(const ONX_Model* pConstModel, const ON_3dmObjectAttributes* pConstAttributes);
 extern "C" int ONX_Model_LinePatternIndexFromLayerIndex(const ONX_Model* pConstModel, int layerIndex);
 extern "C" int ONX_Model_MaterialIndexFromAttributes(const ONX_Model* pConstModel, const ON_3dmObjectAttributes* pConstAttributes);
@@ -2305,12 +2361,17 @@ extern "C" int ON_NurbsSurface_KnotStyle(const ON_NurbsSurface* pConstNurbsSurfa
 extern "C" int ON_Object_UserStringCount(const ON_Object* pObject);
 extern "C" int ON_PointCloud_GetClosestPoint(const ON_PointCloud* pConstPointCloud, ON_3DPOINT_STRUCT point);
 extern "C" int ON_PointCloud_GetInt(const ON_PointCloud* pConstPointCloud, int which);
+extern "C" int ON_PolyCurve_CloseGaps(ON_PolyCurve* pPolyCurve);
 extern "C" int ON_PolyCurve_Count(const ON_PolyCurve* pCurve);
+extern "C" int ON_PolyCurve_FindNextGap(const ON_PolyCurve* pConstPolyCurve, int segmentIndex);
 extern "C" int ON_PolyCurve_HasGap(const ON_PolyCurve* pCurve);
 extern "C" int ON_PolyCurve_SegmentIndex(const ON_PolyCurve* pCurve, double polycurveParameter);
 extern "C" int ON_PolyCurve_SegmentIndexes(const ON_PolyCurve* pCurve, ON_INTERVAL_STRUCT subDomain, int* index0, int* index1);
 extern "C" int ON_PolylineCurve_PointCount(const ON_PolylineCurve* pCurve);
 extern "C" int ON_RenderChannels_GetMode(const ON_RenderChannels* rch);
+extern "C" int ON_SectionStyle_GetSetColor(ON_SectionStyle* pSectionStyle, enum SectionStyleColor which, bool set, int setValue);
+extern "C" int ON_SectionStyle_GetSetInt(ON_SectionStyle* pSectionStyle, enum SectionStyleInt which, bool set, int setValue);
+extern "C" int ON_SectionStyle_LinetypeIndex(const ON_SectionStyle* sectionStyle);
 extern "C" int ON_SubDEdgeSharpness_Trend(ON_SUBD_EDGE_SHARPNESS_STRUCT sharpness);
 extern "C" int ON_SubDEdge_FaceCount(const ON_SubDEdge* constEdgePtr);
 extern "C" int ON_SubDFace_EdgeCount(const ON_SubDFace* constFacePtr);
@@ -2549,6 +2610,8 @@ extern "C" void ON_Arc_Create3(ON_Arc* pArc, const ON_PLANE_STRUCT* plane, doubl
 extern "C" void ON_Arc_Create4(ON_Arc* pArc, ON_3DPOINT_STRUCT center, double radius, double angle_radians);
 extern "C" void ON_Arc_Create5(ON_Arc* pArc, const ON_PLANE_STRUCT* plane, ON_3DPOINT_STRUCT center, double radius, double angle_radians);
 extern "C" void ON_Arc_Create6(ON_Arc* pArc, ON_3DPOINT_STRUCT p, ON_3DPOINT_STRUCT q, ON_3DPOINT_STRUCT r);
+extern "C" void ON_Arc_SectorAreaCentroid(const ON_Arc* pConstArc, ON_3dPoint* centroid);
+extern "C" void ON_Arc_SegmentAreaCentroid(const ON_Arc* pConstArc, ON_3dPoint* centroid);
 extern "C" void ON_Arrowhead_GetPoints(ON_Arrowhead::arrow_type arrowType, ON_2dPointArray* points);
 extern "C" void ON_BezierCurve_BoundingBox(const ON_BezierCurve* pConstBezierCurve, bool accurate, ON_BoundingBox* bounding_box);
 extern "C" void ON_BezierCurve_CurvatureAt(const ON_BezierCurve* pConstBezierCurve, double t, ON_3dVector* tangent);
@@ -2595,6 +2658,7 @@ extern "C" void ON_Decal_SetVectorUp(ON_Decal* decal, const ON_3dVector* vec);
 extern "C" void ON_Decal_SetVertSweep(ON_Decal* decal, double sta, double end);
 extern "C" void ON_Decal_UVBounds(const ON_Decal* decal, double* min_u, double* min_v, double* max_u, double* max_v);
 extern "C" void ON_DetailView_SetBool(ON_DetailView* pDetail, int which, bool val);
+extern "C" void ON_DetailView_SetBoundary(ON_DetailView* pDetail, const ON_NurbsCurve* pConstBoundary);
 extern "C" void ON_DimStyle_ClearAllFieldOverrides(ON_DimStyle* dimstyle);
 extern "C" void ON_DimStyle_CopySettingsFrom(const ON_DimStyle* constDimStyleSource, ON_DimStyle* dimStyleDestination, bool copyName);
 extern "C" void ON_DimStyle_GetString(const ON_DimStyle* constDimStyle, ON_DimStyle::field field, ON_wString* pString);
@@ -2684,6 +2748,7 @@ extern "C" void ON_Layer_UnsetModelPersistentVisibility(ON_Layer* pLayer);
 extern "C" void ON_Layer_UnsetPersistentLocking(ON_Layer* pLayer);
 extern "C" void ON_Layer_UnsetPersistentVisibility(ON_Layer* pLayer);
 extern "C" void ON_Leader_SetDimRadialTextAngleStyle(ON_Dimension* dim, const ON_DimStyle* parent_style, ON_DimStyle::ContentAngleStyle angle_style);
+extern "C" void ON_LengthUnitSystem_Name(ON::LengthUnitSystem us, CRhCmnStringHolder* pString);
 extern "C" void ON_Light_GetAttenuationVector(const ON_Light* pConstLight, ON_3dVector* v);
 extern "C" void ON_Light_GetLocation(const ON_Light* pConstLight, ON_3dPoint* pt);
 extern "C" void ON_Light_GetName(const ON_Light* pConstLight, CRhCmnStringHolder* pString);
@@ -2719,6 +2784,7 @@ extern "C" void ON_Linetype_SetShapeSpacing(ON_Linetype* linetype, double spacin
 extern "C" void ON_Linetype_SetTaper(ON_Linetype* linetype, double startwidth, ON_2DPOINT_STRUCT pt, double endWidth);
 extern "C" void ON_Linetype_SetWidth(ON_Linetype* linetype, double width);
 extern "C" void ON_Linetype_SetWidthUnits(ON_Linetype* linetype, ON::LengthUnitSystem units);
+extern "C" void ON_Markup_Comments(const ON_Markup* markup, ON_wString* wstring);
 extern "C" void ON_Material_ConvertToPBR(ON_Material* p);
 extern "C" void ON_Material_CopyFrom(ON_Material* pThis, const ON_Material* pConstOther);
 extern "C" void ON_Material_Default(ON_Material* pMaterial);
@@ -2832,6 +2898,8 @@ extern "C" void ON_SafeFrame_CopyFrom(ON_SafeFrame* target, const ON_SafeFrame* 
 extern "C" void ON_SafeFrame_Delete(ON_SafeFrame* p);
 extern "C" void ON_SafeFrame_GetValue(const ON_SafeFrame* sf, SafeFrameSetting which, ON_XMLVariant* v);
 extern "C" void ON_SafeFrame_SetValue(ON_SafeFrame* sf, SafeFrameSetting which, const ON_XMLVariant* v);
+extern "C" void ON_SectionStyle_SetCustomLinetype(ON_SectionStyle* sectionStyle, const ON_Linetype* linetype);
+extern "C" void ON_SectionStyle_SetLinetypeIndex(ON_SectionStyle* sectionStyle, int index);
 extern "C" void ON_SimpleArray_3dmObjectAttributes_Add(ON_SimpleArray<const ON_3dmObjectAttributes*>* pArray, const ON_3dmObjectAttributes* pAttributes);
 extern "C" void ON_SimpleArray_3dmObjectAttributes_Delete(ON_SimpleArray<const ON_3dmObjectAttributes*>* pArray);
 extern "C" void ON_Skylight_CopyFrom(ON_Skylight* target, const ON_Skylight* source);
@@ -3106,6 +3174,8 @@ class BND_Linetype;
 class BND_DimensionStyle;
 class BND_Group;
 class BND_HatchPattern;
+class BND_SectionStyle;
+class BND_Markup;
 class BND_InstanceDefinitionGeometry;
 class BND_Layer;
 class BND_Material;
@@ -3184,6 +3254,9 @@ class BND_File3dmInstanceDefinitionTable;
 class BND_File3dmViewTable;
 class BND_File3dmNamedConstructionPlanes;
 class BND_File3dmHatchPatternTable;
+class BND_File3dmLightTable;
+class BND_File3dmSectionStyleTable;
+class BND_File3dmMarkupTable;
 class BND_File3dmPlugInDataTable;
 class BND_File3dmPlugInData;
 class BND_File3dmEmbeddedFile;
@@ -3240,6 +3313,8 @@ BND_Linetype* RH3DM_Wrap_Linetype(ON_Linetype* p);
 BND_DimensionStyle* RH3DM_Wrap_DimensionStyle(ON_DimStyle* p);
 BND_Group* RH3DM_Wrap_Group(ON_Group* p);
 BND_HatchPattern* RH3DM_Wrap_HatchPattern(ON_HatchPattern* p);
+BND_SectionStyle* RH3DM_Wrap_SectionStyle(ON_SectionStyle* p);
+BND_Markup* RH3DM_Wrap_Markup(ON_Markup* p);
 BND_InstanceDefinitionGeometry* RH3DM_Wrap_InstanceDefinitionGeometry(ON_InstanceDefinition* p);
 BND_Layer* RH3DM_Wrap_Layer(ON_Layer* p);
 BND_Material* RH3DM_Wrap_Material(ON_Material* p);

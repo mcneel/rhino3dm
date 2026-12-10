@@ -34,11 +34,12 @@ test('linetypeIsFreedCleanly', () => {
   lt.delete()
 })
 
-test('linetypeIsNotModifiedOrPatternLocked', () => {
-  // a new Linetype reports isModified and isPatternLocked as false, as RhinoCommon does outside Rhino
+test('linetypeHasNoDocumentTableMembers', () => {
+  // isModified, isPatternLocked and commitChanges are Rhino-only (document linetype table) and not bound, as in Rhino3dm.dll (RH-100682)
   const lt = new rhino.Linetype()
-  expect(lt.isModified).toBe(false)
-  expect(lt.isPatternLocked).toBe(false)
+  for (const name of ['isModified', 'isPatternLocked', 'commitChanges'])
+    expect(name in lt).toBe(false)
+  lt.delete()
 })
 
 test('linetypeBuiltIns', () => {

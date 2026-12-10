@@ -14,6 +14,7 @@ public:
   BND_NurbsSurface(ONX_Model* model, ON_UUID id) : BND_Surface(model, id) {}
   BND_NurbsSurface(ON_Object* (*comp)(void*, int, bool), void* owner, int key, bool cow = false) : BND_Surface(comp, owner, key, cow) {}
 
+  bool Gen_ChangeClosedSurfaceSeam(int direction, double t) const;
   static class BND_NurbsSurface* Gen_Create(int dimension, bool isRational, int order0, int order1, int controlPointCount0, int controlPointCount1);
   static class BND_NurbsSurface* Gen_CreateFromCone(BND_Cone cone);
   static class BND_NurbsSurface* Gen_CreateFromCylinder(BND_Cylinder cylinder);
@@ -22,7 +23,9 @@ public:
   static class BND_NurbsSurface* Gen_CreateRuledSurface(const BND_Curve& curveA, const BND_Curve& curveB);
   bool Gen_IncreaseDegreeU(int desiredDegree) const;
   bool Gen_IncreaseDegreeV(int desiredDegree) const;
+  bool Gen_IsClosable(int direction, double tolerance, double minimumAbsoluteSize, double minimumRelativeSize) const;
   bool Gen_IsRational() const;
+  bool Gen_MakeClosed(int direction, double tolerance) const;
   bool Gen_MakeNonRational() const;
   bool Gen_MakeRational() const;
   int Gen_OrderU() const;
@@ -30,7 +33,9 @@ public:
   BND_NurbsSurfaceKnotList* Gen_KnotsU() const;
   BND_NurbsSurfaceKnotList* Gen_KnotsV() const;
   BND_NurbsSurfacePointList* Gen_Points() const;
+  bool Gen_IsClosable_2(int direction, double tolerance) const;
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
   int Gen_GetIntDir(int which, int direction) const;
+  bool Gen_CollapseSide(RH3DM_IsoStatus side, BND_Point3d point);
   void Gen_CopyFrom(const BND_NurbsSurface& other);
 };

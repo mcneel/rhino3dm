@@ -48,6 +48,19 @@ rhino3dm.Brep
 
 
 
+   .. py:method:: CreateExtrusion(pathCurve: Curve, cap: bool) -> Brep
+
+      Extrudes this Brep along a path. Each naked edge becomes a side face and, if requested, every face is copied to the end of the path as a cap.
+
+      This is intended for open surfaces and polysurfaces. A closed Brep has no naked edges, so only the caps are added. The new faces are oriented to match this Brep's faces, so a closed result can have normals that point inward. Check ``SolidOrientation`` and call ``Flip`` if needed. The caller is responsible for making sure the result does not self-intersect.
+
+      :param pathCurve: The path to extrude along. The side faces follow the shape of the curve, and the cap faces are moved from the start of the curve to its end.
+      :param cap: If true, the extrusion is capped with a translated copy of this Brep's faces.
+
+      :returns: A new Brep with this Brep's faces and the new faces on success, or null on failure.
+
+
+
    .. py:method:: CreateFromBox(box: BoundingBox) -> Brep
                   CreateFromBox(corners: collections.abc.Sequence[Point3d]) -> Brep
                   CreateFromBox(box: Box) -> Brep

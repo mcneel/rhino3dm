@@ -4759,7 +4759,7 @@ namespace Rhino
       }
     }
 
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // The watchers are disposed when they are detached.
     protected void AttachFileWatcher(string fileName)
     {
       if (PersistentSettings.Service.UseFileWatchers == false)

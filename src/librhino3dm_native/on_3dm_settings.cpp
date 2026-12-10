@@ -568,7 +568,7 @@ RH_C_FUNCTION void ON_EarthAnchorPoint_GetModelToEarthTransform(const ON_EarthAn
 {
   if( pConstEarthAnchor && xform )
   {
-    ON_UnitSystem us = unit_system == ON::LengthUnitSystem::CustomUnits ? ON_UnitSystem(unit_system) : ON_UnitSystem::CreateCustomUnitSystem(L"", meters_per_unit);
+    ON_UnitSystem us = unit_system != ON::LengthUnitSystem::CustomUnits ? ON_UnitSystem(unit_system) : ON_UnitSystem::CreateCustomUnitSystem(L"", meters_per_unit);
     pConstEarthAnchor->GetModelToEarthXform(us, *xform);
   }
 }

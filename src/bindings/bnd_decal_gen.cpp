@@ -3,6 +3,7 @@
 // constants and guards baked from the C# call sites (api/manifest.json).
 #include "bnd_decal_gen.h"
 #include "bnd_texturemapping_gen.h"
+#include "bnd_decals.h"
 
 int BND_Decal::Gen_CRC() const {
   return (int)(ON_Decal_DecalCRC(RH3DM_Const()));
@@ -193,6 +194,7 @@ RH3DM_DecalProjection BND_Decal::Gen_DecalProjection() const {
 void initGenDecal(rh3dmpymodule& m)
 {
   py::class_<BND_Decal>(m, "Decal")
+      .def_static("Create", &BND_Decal_Create, py::arg("createParams"))
       .def_prop_ro("CRC", &BND_Decal::Gen_CRC)
       .def("GetTextureMapping", &BND_Decal::Gen_GetTextureMapping)
       .def("GetUVBounds", &BND_Decal::Gen_GetUVBounds)
@@ -223,7 +225,8 @@ using namespace emscripten;
 void initGenDecal(void)
 {
   class_<BND_Decal>("Decal")
-      .property("cRC", &BND_Decal::Gen_CRC)
+      .class_function("create", &BND_Decal_Create, allow_raw_pointers())
+      .property("CRC", &BND_Decal::Gen_CRC)
       .property("height", &BND_Decal::Gen_Height, &BND_Decal::Gen_set_Height)
       .property("isVisible", &BND_Decal::Gen_IsVisible)
       .property("mapToInside", &BND_Decal::Gen_MapToInside, &BND_Decal::Gen_set_MapToInside)

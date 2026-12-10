@@ -3,46 +3,40 @@ rhino3dm.File3dmBitmapTable
 
 .. py:class:: rhino3dm.File3dmBitmapTable
 
-   The bitmaps embedded in a .3dm file (rhino3dm only).
+   Provides access to bitmaps (embedded image files) in the 3dm file.
 
 
    .. py:method:: Add(bitmap: Bitmap) -> Bitmap
 
-      Adds a copy of a bitmap to the model.
-
-      :param bitmap: The bitmap to add.
-
-      :returns: The model's copy, or None when the model does not take it.
+      Adds an item.
 
 
 
-   .. py:method:: Delete(id: uuid.UUID) -> bool
+   .. py:method:: Delete(id: object) -> bool
 
-      Removes the bitmap with this id.
+      Deletes an item. Items that are deleted are still keeping their space, but the 'IsDeleted' flag is checked.
 
-      :param id: The bitmap's id.
-
-      :returns: True when a bitmap was removed.
+      :returns: True if an items could be deleted (e.g., it was not locked).
 
 
 
    .. py:method:: FindId(id: uuid.UUID) -> Bitmap
 
-      The bitmap with this id.
+      Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the \_Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
 
-      :param id: The bitmap's id.
+      :param id: ID of model component to search for.
 
-      :returns: The bitmap, or None when there is none.
+      :returns: Reference to the rhino object with the objectId or null if no such object could be found.
 
 
 
    .. py:method:: FindIndex(index: int) -> Bitmap
 
-      The bitmap at a position in the table (bitmaps have no model index: the position among the file's bitmaps).
+      Retrieves a BitmapEntry object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
 
-      :param index: 0 to ``Count - 1``.
+      :param index: The index to search for.
 
-      :returns: The bitmap, or None when the index is out of range.
+      :returns: A BitmapEntry object, or null if none was found.
 
 
 
@@ -50,5 +44,5 @@ rhino3dm.File3dmBitmapTable
       :type: int
 
 
-      The number of bitmaps.
+      Returns the count of all items, including deleted ones.
 

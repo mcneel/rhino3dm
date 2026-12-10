@@ -3,7 +3,13 @@
 // constants and guards baked from the C# call sites (api/manifest.json).
 #include "bnd_detailview_gen.h"
 #include "bnd_geometrybase_gen.h"
+#include "bnd_nurbscurve_gen.h"
 #include "bnd_commonobject.h"
+
+class BND_NurbsCurve* BND_DetailView::Gen_Boundary() const {
+  ON_NurbsCurve* rc = ON_DetailView_GetBoundary(RH3DM_Const());
+  return rc ? RH3DM_Wrap_NurbsCurve(rc) : nullptr;
+}
 
 bool BND_DetailView::Gen_IsParallelProjection() const {
   return ON_DetailView_GetBool(RH3DM_Const(), 0);
@@ -22,6 +28,10 @@ double BND_DetailView::Gen_PageToModelRatio() const {
   return ON_DetailView_GetPageToModelRatio(RH3DM_Const());
 }
 
+void BND_DetailView::Gen_set_Boundary(const BND_NurbsCurve& value) {
+  ON_DetailView_SetBoundary(RH3DM_NonConst(), (const ON_NurbsCurve*)(value.RH3DM_Const()));
+}
+
 void BND_DetailView::Gen_set_IsParallelProjection(bool value) {
   if (!(Gen_IsParallelProjection() != value)) return;
   ON_DetailView_SetBool(RH3DM_NonConst(), 0, value);
@@ -37,18 +47,59 @@ void BND_DetailView::Gen_set_IsProjectionLocked(bool value) {
   ON_DetailView_SetBool(RH3DM_NonConst(), 2, value);
 }
 
+class BND_ViewportInfo* BND_DetailView::Gen_Viewport() const {
+  if (!m_cache_m_viewport.p) m_cache_m_viewport.p.reset(new BND_ViewportInfo(this));
+  return m_cache_m_viewport.p.get();
+}
+
 BND_GeometryBase* BND_DetailView::Gen_DuplicateShallowHelper() const {
   return RH3DM_Wrap_DetailView(RH3DM_IP(nullptr));
+}
+
+void* BND_DetailView::Gen_ConstViewportPointer() const {
+  void* ptr_const_this = ((void*)(RH3DM_Const()));
+  return RH3DM_R(ON_DetailView_ViewportPointer(RH3DM_IP(ptr_const_this)));
+}
+
+void* BND_DetailView::Gen_NonConstViewportPointer() {
+  void* ptr_this = ((void*)(RH3DM_NonConst()));
+  return RH3DM_R(ON_DetailView_ViewportPointer(RH3DM_IP(ptr_this)));
+}
+
+bool BND_DetailView::Gen_SetScale(double modelLength, BND_LengthUnit modelUnits, double pageLength, BND_LengthUnit pageUnits) {
+  if (!Gen_IsParallelProjection())
+  {
+    return false;
+  }
+  void* pThis = ((void*)(RH3DM_NonConst()));
+  double modelMetersPerUnit;
+  double pageMetersPerUnit;
+  auto rh3dm_a0 = RH3DM_IP(pThis);
+  auto rh3dm_a1 = modelLength;
+  auto rh3dm_a2 = RH3DM_EnumArg((int)((modelUnits).ToUnitSystem(modelMetersPerUnit)));
+  auto rh3dm_a3 = modelMetersPerUnit;
+  auto rh3dm_a4 = pageLength;
+  auto rh3dm_a5 = RH3DM_EnumArg((int)((pageUnits).ToUnitSystem(pageMetersPerUnit)));
+  bool rc = RH3DM_R(ON_DetailView_SetScale(rh3dm_a0, rh3dm_a1, rh3dm_a2, rh3dm_a3, rh3dm_a4, rh3dm_a5, pageMetersPerUnit));
+  return rc;
+}
+
+bool BND_DetailView::Gen_SetScale_2(double modelLength, RH3DM_UnitSystem modelUnits, double pageLength, RH3DM_UnitSystem pageUnits) {
+  return Gen_SetScale(modelLength, BND_LengthUnit::FromKnownUnitSystem(modelUnits), pageLength, BND_LengthUnit::FromKnownUnitSystem(pageUnits));
 }
 
 #if defined(ON_PYTHON_COMPILE)
 void initGenDetailView(rh3dmpymodule& m)
 {
   py::class_<BND_DetailView, BND_GeometryBase>(m, "DetailView")
+      .def_prop_rw("Boundary", &BND_DetailView::Gen_Boundary, &BND_DetailView::Gen_set_Boundary, py::for_getter(py::rv_policy::take_ownership))
       .def_prop_rw("IsParallelProjection", &BND_DetailView::Gen_IsParallelProjection, &BND_DetailView::Gen_set_IsParallelProjection)
       .def_prop_rw("IsPerspectiveProjection", &BND_DetailView::Gen_IsPerspectiveProjection, &BND_DetailView::Gen_set_IsPerspectiveProjection)
       .def_prop_rw("IsProjectionLocked", &BND_DetailView::Gen_IsProjectionLocked, &BND_DetailView::Gen_set_IsProjectionLocked)
-      .def_prop_ro("PageToModelRatio", &BND_DetailView::Gen_PageToModelRatio);
+      .def_prop_ro("PageToModelRatio", &BND_DetailView::Gen_PageToModelRatio)
+      .def_prop_ro("Viewport", &BND_DetailView::Gen_Viewport, py::rv_policy::reference_internal)
+      .def("SetScale", &BND_DetailView::Gen_SetScale, py::arg("modelLength"), py::arg("modelUnits"), py::arg("pageLength"), py::arg("pageUnits"))
+      .def("SetScale", &BND_DetailView::Gen_SetScale_2, py::arg("modelLength"), py::arg("modelUnits"), py::arg("pageLength"), py::arg("pageUnits"));
 }
 #endif
 
@@ -57,10 +108,16 @@ using namespace emscripten;
 void initGenDetailView(void)
 {
   class_<BND_DetailView, base<BND_GeometryBase>>("DetailView")
+      .property("boundary", &BND_DetailView::Gen_Boundary, &BND_DetailView::Gen_set_Boundary, allow_raw_pointers())
       .property("isParallelProjection", &BND_DetailView::Gen_IsParallelProjection, &BND_DetailView::Gen_set_IsParallelProjection)
       .property("isPerspectiveProjection", &BND_DetailView::Gen_IsPerspectiveProjection, &BND_DetailView::Gen_set_IsPerspectiveProjection)
       .property("isProjectionLocked", &BND_DetailView::Gen_IsProjectionLocked, &BND_DetailView::Gen_set_IsProjectionLocked)
       .property("pageToModelRatio", &BND_DetailView::Gen_PageToModelRatio)
+      .property("viewport", &BND_DetailView::Gen_Viewport, allow_raw_pointers(), return_value_policy::reference())
+      .function("setScale", optional_override([](BND_DetailView& self, emscripten::val v0, emscripten::val v1, emscripten::val v2, emscripten::val v3) -> bool {
+        if (v0.isNumber() && v1.instanceof(emscripten::val::module_property("UnitSystem")) && v2.isNumber() && v3.instanceof(emscripten::val::module_property("UnitSystem"))) return self.Gen_SetScale_2(v0.as<double>(), v1.as<RH3DM_UnitSystem>(), v2.as<double>(), v3.as<RH3DM_UnitSystem>());
+        if (v0.isNumber() && true && v2.isNumber() && true) return self.Gen_SetScale(v0.as<double>(), v1.as<BND_LengthUnit>(), v2.as<double>(), v3.as<BND_LengthUnit>());
+        throw std::invalid_argument("DetailView.setScale: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);
 }

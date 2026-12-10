@@ -8,7 +8,7 @@ using Rhino.Geometry;
 
 public class CentermarkTests
 {
-    // GetDisplayLines gives a centermark's two cross lines; File3dmObjectTable.Add does not take a centermark.
+    // GetDisplayLines gives a centermark's two cross lines; File3dmObjectTable.Add takes a centermark (RH-100969, 9.3).
     [Test]
     public void CentermarkGetDisplayLinesReturnsTheCrossLines()
     {
@@ -16,8 +16,10 @@ public class CentermarkTests
         cm.AdjustFromPoints(Plane.WorldXY, new Point3d(1, 2, 0));
         cm.Radius = 3.0;
         var f = new File3dm();
-        Assert.Throws<NotSupportedException>(() => f.Objects.Add(cm, null));
-        Assert.That(f.Objects.Count, Is.EqualTo(0));
+        var id = f.Objects.Add(cm, null);
+        Assert.That(id, Is.Not.EqualTo(Guid.Empty));
+        Assert.That(f.Objects.Count, Is.EqualTo(1));
+        Assert.That(f.Objects.FindId(id).Geometry, Is.InstanceOf<Centermark>());
         bool ok = cm.GetDisplayLines(new DimensionStyle(), 1.0, out var lines);
         Assert.That(ok, Is.True);
         var keys = lines

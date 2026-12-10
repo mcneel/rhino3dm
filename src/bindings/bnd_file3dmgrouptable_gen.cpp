@@ -77,7 +77,8 @@ std::vector<BND_File3dmObject*> BND_File3dmGroupTable::Gen_GroupMembers(int grou
     while (BND_File3dmObject* obj = rh3dm_it1->Gen_next())
     {
       std::unique_ptr<std::remove_pointer<decltype(obj)>::type> obj_owned(obj);
-      if (RH3DM_Contains(RH3DM_Tmp<true>((obj)->Gen_Attributes())->Gen_GetGroupList_vec(), groupIndex))
+      auto groups = RH3DM_Tmp<true>((obj)->Gen_Attributes())->Gen_GetGroupList_vec();
+      if (!groups.empty() && RH3DM_Contains(groups, groupIndex))
       {
         (list).Add(obj_owned.release());
       }

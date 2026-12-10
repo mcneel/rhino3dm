@@ -14,9 +14,9 @@ namespace Rhino.DocObjects
   public sealed class SectionStyle : ModelComponent
   {
     // Represents a ON_SectionStyle or CRhinoSectionStyle.
+    readonly Guid m_id = Guid.Empty;
 #if RHINO_SDK
     readonly Rhino.RhinoDoc m_doc;
-    readonly Guid m_id=Guid.Empty;
 #endif
 
     #region constructors
@@ -43,6 +43,12 @@ namespace Rhino.DocObjects
        : base()
     {
       ConstructNonConstObject(pSectionStyle);
+    }
+
+    internal SectionStyle(Guid id, Rhino.FileIO.File3dm parent)
+    {
+      m_id = id;
+      m__parent = parent;
     }
 
     // serialization constructor
@@ -79,7 +85,20 @@ namespace Rhino.DocObjects
         return rc;
       }
 #endif
+      if (m__parent is Rhino.FileIO.File3dm parent_file)
+      {
+        IntPtr ptr_model = parent_file.NonConstPointer();
+        return UnsafeNativeMethods.ONX_Model_GetModelComponentPointer(ptr_model, m_id);
+      }
       return IntPtr.Zero;
+    }
+
+    internal override IntPtr NonConstPointer()
+    {
+      if (m__parent is Rhino.FileIO.File3dm)
+        return _InternalGetConstPointer();
+
+      return base.NonConstPointer();
     }
 
     internal override IntPtr _InternalDuplicate(out bool applymempressure)

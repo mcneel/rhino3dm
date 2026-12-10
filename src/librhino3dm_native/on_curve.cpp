@@ -590,25 +590,84 @@ RH_C_FUNCTION bool ON_Curve_IsContinuous(const ON_Curve* curvePtr, int continuit
 
 RH_C_FUNCTION double ON_Curve_TorsionAt(const ON_Curve* pConstCurve, double t)
 {
-  // 27-Jul-2021 Dale Fugier
   double tau = ON_UNSET_VALUE;
   if (pConstCurve)
+    tau = ON_CurveTorsion(*pConstCurve, t);
+  return tau;
+}
+
+#if !defined(RHINO3DM_BUILD)
+// ON_BlendG1Curve/ON_BlendG2Curve return domain [0,1]; RhinoCommon has always returned [0,length].
+// ON_Curve::GetLength is not available in public opennurbs.
+static void RHC_Internal_SetBlendCurveLengthDomain(ON_Curve* curve)
+{
+  double length = 0.0;
+  if (nullptr != curve && curve->GetLength(&length) && length > ON_ZERO_TOLERANCE)
+    curve->SetDomain(0.0, length);
+}
+#endif
+
+RH_C_FUNCTION ON_Curve* ON_Curve_BlendG1Curve(const ON_Curve* pConstCurveA, const ON_Curve* pConstCurveB, double bulgeA, double bulgeB)
+{
+  ON_Curve* rc = nullptr;
+  if (pConstCurveA && pConstCurveB)
+  {
+    rc = ON_BlendG1Curve(*pConstCurveA, *pConstCurveB, bulgeA, bulgeB);
+#if !defined(RHINO3DM_BUILD)
+    RHC_Internal_SetBlendCurveLengthDomain(rc);
+#endif
+  }
+  return rc;
+}
+
+RH_C_FUNCTION ON_Curve* ON_Curve_BlendG2Curve(const ON_Curve* pConstCurveA, const ON_Curve* pConstCurveB, double bulgeA, double bulgeB)
+{
+  ON_Curve* rc = nullptr;
+  if (pConstCurveA && pConstCurveB)
+  {
+    rc = ON_BlendG2Curve(*pConstCurveA, *pConstCurveB, bulgeA, bulgeB);
+#if !defined(RHINO3DM_BUILD)
+    RHC_Internal_SetBlendCurveLengthDomain(rc);
+#endif
+  }
+  return rc;
+}
+
+#if !defined(RHINO3DM_BUILD)
+RH_C_FUNCTION bool ON_Curve_JerkAt(const ON_Curve* pConstCurve, double t, ON_3dVector* jerk)
+{
+  bool rc = false;
+  if (pConstCurve && jerk)
   {
     double v[12] = {};
     if (pConstCurve->Evaluate(t, 3, 3, v))
     {
-      tau = 0.0;
-      ON_3dVector d1(&v[3]);
-      ON_3dVector d2(&v[6]);
-      ON_3dVector d3(&v[9]);
-      ON_3dVector b = ON_CrossProduct(d1, d2);
-      double len2 = b * b;
-      if (len2 > 0.0)
-        tau = b * d3 / len2;
+      ON_3dVector T, K, J;
+      rc = ON_EvJerk(ON_3dVector(&v[3]), ON_3dVector(&v[6]), ON_3dVector(&v[9]), T, K, J);
+      if (rc)
+        *jerk = J;
     }
   }
-  return tau;
+  return rc;
 }
+
+RH_C_FUNCTION bool ON_Curve_YankAt(const ON_Curve* pConstCurve, double t, ON_3dVector* yank)
+{
+  bool rc = false;
+  if (pConstCurve && yank)
+  {
+    double v[15] = {};
+    if (pConstCurve->Evaluate(t, 4, 3, v))
+    {
+      ON_3dVector T, K, J, Y;
+      rc = ON_EvYank(ON_3dVector(&v[3]), ON_3dVector(&v[6]), ON_3dVector(&v[9]), ON_3dVector(&v[12]), T, K, J, Y);
+      if (rc)
+        *yank = Y;
+    }
+  }
+  return rc;
+}
+#endif
 
 RH_C_FUNCTION bool ONC_JoinCurves(const ON_SimpleArray<const ON_Curve*>* pInCurves, ON_SimpleArray<ON_Curve*>* pOutCurves, double joinTolerance, bool bPreserveDirection, ON_SimpleArray<int>* key)
 {

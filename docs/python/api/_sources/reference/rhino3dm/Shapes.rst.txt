@@ -1,0 +1,20 @@
+rhino3dm.Shapes
+===============
+
+.. py:class:: rhino3dm.Shapes
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Enum where members are also (and must be) ints
+
+
+   .. py:attribute:: Square
+      :value: 0
+
+
+
+   .. py:attribute:: Wide
+      :value: 1
+
+

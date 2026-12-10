@@ -40,6 +40,7 @@ Classes
    /reference/rhino3dm/BasepointZero
    /reference/rhino3dm/BezierCurve
    /reference/rhino3dm/Bitmap
+   /reference/rhino3dm/BlendContinuity
    /reference/rhino3dm/BoundingBox
    /reference/rhino3dm/Box
    /reference/rhino3dm/Brep
@@ -79,6 +80,7 @@ Classes
    /reference/rhino3dm/Cylinder
    /reference/rhino3dm/DateTimeKind
    /reference/rhino3dm/Decal
+   /reference/rhino3dm/DecalCreateParams
    /reference/rhino3dm/DecalMapping
    /reference/rhino3dm/DecalProjection
    /reference/rhino3dm/Decals
@@ -115,8 +117,12 @@ Classes
    /reference/rhino3dm/File3dmInstanceDefinitionTableIter
    /reference/rhino3dm/File3dmLayerTable
    /reference/rhino3dm/File3dmLayerTableIter
+   /reference/rhino3dm/File3dmLightTable
+   /reference/rhino3dm/File3dmLightTableIter
    /reference/rhino3dm/File3dmLinetypeTable
    /reference/rhino3dm/File3dmLinetypeTableIter
+   /reference/rhino3dm/File3dmMarkupTable
+   /reference/rhino3dm/File3dmMarkupTableIter
    /reference/rhino3dm/File3dmMaterialTable
    /reference/rhino3dm/File3dmMaterialTableIter
    /reference/rhino3dm/File3dmMeshModifiers
@@ -137,6 +143,8 @@ Classes
    /reference/rhino3dm/File3dmRenderTexture
    /reference/rhino3dm/File3dmRenderTextures
    /reference/rhino3dm/File3dmRenderTexturesIter
+   /reference/rhino3dm/File3dmSectionStyleTable
+   /reference/rhino3dm/File3dmSectionStyleTableIter
    /reference/rhino3dm/File3dmSettings
    /reference/rhino3dm/File3dmShutLining
    /reference/rhino3dm/File3dmStringTable
@@ -163,6 +171,7 @@ Classes
    /reference/rhino3dm/KnotStyle
    /reference/rhino3dm/Layer
    /reference/rhino3dm/Leader
+   /reference/rhino3dm/LengthUnit
    /reference/rhino3dm/Light
    /reference/rhino3dm/LightStyle
    /reference/rhino3dm/Line
@@ -177,6 +186,7 @@ Classes
    /reference/rhino3dm/Linetype
    /reference/rhino3dm/ManifestTable
    /reference/rhino3dm/ManifestTableIter
+   /reference/rhino3dm/Markup
    /reference/rhino3dm/Material
    /reference/rhino3dm/Mesh
    /reference/rhino3dm/MeshFace
@@ -206,6 +216,7 @@ Classes
    /reference/rhino3dm/ObjectPlotColorSource
    /reference/rhino3dm/ObjectPlotWeightSource
    /reference/rhino3dm/ObjectSectionAttributesSource
+   /reference/rhino3dm/ObjectSectionFillRule
    /reference/rhino3dm/ObjectType
    /reference/rhino3dm/OrdinateDimension
    /reference/rhino3dm/PageSettings
@@ -237,7 +248,11 @@ Classes
    /reference/rhino3dm/RevSurface
    /reference/rhino3dm/RhinoMath
    /reference/rhino3dm/SafeFrame
+   /reference/rhino3dm/SectionBackgroundFillMode
    /reference/rhino3dm/SectionLabelStyle
+   /reference/rhino3dm/SectionStyle
+   /reference/rhino3dm/Shapes
+   /reference/rhino3dm/Sizes
    /reference/rhino3dm/Skylight
    /reference/rhino3dm/Sphere
    /reference/rhino3dm/SphereSphereIntersection
@@ -307,6 +322,7 @@ Classes
    rhino3dm.BasepointZero
    rhino3dm.BezierCurve
    rhino3dm.Bitmap
+   rhino3dm.BlendContinuity
    rhino3dm.BoundingBox
    rhino3dm.Box
    rhino3dm.Brep
@@ -346,6 +362,7 @@ Classes
    rhino3dm.Cylinder
    rhino3dm.DateTimeKind
    rhino3dm.Decal
+   rhino3dm.DecalCreateParams
    rhino3dm.DecalMapping
    rhino3dm.DecalProjection
    rhino3dm.Decals
@@ -382,8 +399,12 @@ Classes
    rhino3dm.File3dmInstanceDefinitionTableIter
    rhino3dm.File3dmLayerTable
    rhino3dm.File3dmLayerTableIter
+   rhino3dm.File3dmLightTable
+   rhino3dm.File3dmLightTableIter
    rhino3dm.File3dmLinetypeTable
    rhino3dm.File3dmLinetypeTableIter
+   rhino3dm.File3dmMarkupTable
+   rhino3dm.File3dmMarkupTableIter
    rhino3dm.File3dmMaterialTable
    rhino3dm.File3dmMaterialTableIter
    rhino3dm.File3dmMeshModifiers
@@ -404,6 +425,8 @@ Classes
    rhino3dm.File3dmRenderTexture
    rhino3dm.File3dmRenderTextures
    rhino3dm.File3dmRenderTexturesIter
+   rhino3dm.File3dmSectionStyleTable
+   rhino3dm.File3dmSectionStyleTableIter
    rhino3dm.File3dmSettings
    rhino3dm.File3dmShutLining
    rhino3dm.File3dmStringTable
@@ -430,6 +453,7 @@ Classes
    rhino3dm.KnotStyle
    rhino3dm.Layer
    rhino3dm.Leader
+   rhino3dm.LengthUnit
    rhino3dm.Light
    rhino3dm.LightStyle
    rhino3dm.Line
@@ -444,6 +468,7 @@ Classes
    rhino3dm.Linetype
    rhino3dm.ManifestTable
    rhino3dm.ManifestTableIter
+   rhino3dm.Markup
    rhino3dm.Material
    rhino3dm.Mesh
    rhino3dm.MeshFace
@@ -473,6 +498,7 @@ Classes
    rhino3dm.ObjectPlotColorSource
    rhino3dm.ObjectPlotWeightSource
    rhino3dm.ObjectSectionAttributesSource
+   rhino3dm.ObjectSectionFillRule
    rhino3dm.ObjectType
    rhino3dm.OrdinateDimension
    rhino3dm.PageSettings
@@ -504,7 +530,11 @@ Classes
    rhino3dm.RevSurface
    rhino3dm.RhinoMath
    rhino3dm.SafeFrame
+   rhino3dm.SectionBackgroundFillMode
    rhino3dm.SectionLabelStyle
+   rhino3dm.SectionStyle
+   rhino3dm.Shapes
+   rhino3dm.Sizes
    rhino3dm.Skylight
    rhino3dm.Sphere
    rhino3dm.SphereSphereIntersection
@@ -564,6 +594,6 @@ Package Contents
 
 .. py:data:: Version
    :type:  str
-   :value: '9.2.26342.13000'
+   :value: '9.3.26342.14000'
 
 

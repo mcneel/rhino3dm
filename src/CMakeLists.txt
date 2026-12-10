@@ -196,7 +196,10 @@ endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/bindings/clayer_sources_gen.cmake")
 set(pilot_clayer_SRC ${generated_clayer_SRC}
   "${CMAKE_CURRENT_SOURCE_DIR}/librhino3dm_native/stringholder.cpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/librhino3dm_native/on_progress_reporter.cpp")
+  "${CMAKE_CURRENT_SOURCE_DIR}/librhino3dm_native/on_progress_reporter.cpp"
+  # the hand bindings' Decal.Create / Decals.Add (bindings/bnd_decals.cpp) call these; the generator lists
+  # only the C functions generated code calls
+  "${CMAKE_CURRENT_SOURCE_DIR}/librhino3dm_native/rdk_decals_portable.cpp")
 list(REMOVE_DUPLICATES pilot_clayer_SRC)
 # base64.cpp: the C layer's copy (reached through draco.cpp, G107) and the hand bindings' copy
 # (bindings/base64.cpp) define the same functions -- the module links the hand bindings' one

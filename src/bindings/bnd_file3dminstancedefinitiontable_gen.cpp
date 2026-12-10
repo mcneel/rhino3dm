@@ -2,6 +2,7 @@
 // Shaped by RhinoCommon signatures, calling the flat C layer with
 // constants and guards baked from the C# call sites (api/manifest.json).
 #include "bnd_file3dminstancedefinitiontable_gen.h"
+#include "bnd_filereference_gen.h"
 #include "bnd_geometrybase_gen.h"
 #include "bnd_instancedefinitiongeometry_gen.h"
 #include "bnd_objectattributes_gen.h"
@@ -67,9 +68,11 @@ int BND_File3dmInstanceDefinitionTable::Gen_Add_2(std::wstring name, std::wstrin
   {
     auto g = RH3DM_PtrsOf<ON_Geometry>([](const BND_GeometryBase* o) { return (const void*)(o->RH3DM_GeomPtr()); })(geometry);
     void* ptr_array_attributes = RH3DM_R(ON_SimpleArray_3dmObjectAttributes_New());
+    ;
     {
       for (auto att : attributes)
       {
+        ;
         void* const_ptr_attributes = ([](const BND_ObjectAttributes* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(att);
         ON_SimpleArray_3dmObjectAttributes_Add(RH3DM_IP(ptr_array_attributes), RH3DM_IP(const_ptr_attributes));
       }
@@ -78,12 +81,19 @@ int BND_File3dmInstanceDefinitionTable::Gen_Add_2(std::wstring name, std::wstrin
     void* ptr_this = ((void*)(m_ptr));
     int rc = RH3DM_R(ONX_Model_File3dmInstanceDefinitionTable_Add(RH3DM_IP(ptr_this), RH3DM_S(name).data(), RH3DM_S(description).data(), RH3DM_S(url).data(), RH3DM_S(urlTag).data(), RH3DM_Val(basePoint), RH3DM_IP(const_ptr_geometry), RH3DM_IP(ptr_array_attributes)));
     ON_SimpleArray_3dmObjectAttributes_Delete(RH3DM_IP(ptr_array_attributes));
+    ;
     return rc;
   }
 }
 
 RH3DM_ModelComponentType BND_File3dmInstanceDefinitionTable::Gen_ComponentType() const {
   return (RH3DM_ModelComponentType)11;
+}
+
+bool BND_File3dmInstanceDefinitionTable::Gen_ModifySourceArchive(int idefIndex, const BND_FileReference& sourceArchive, RH3DM_InstanceDefinitionUpdateType updateType, RH3DM_InstanceDefinitionLayerStyle layerStyle) {
+  void* ptr_this = ((void*)(m_ptr));
+  bool rc = RH3DM_R(ONX_Model_File3dmInstanceDefinitionTable_ModifySourceArchive(RH3DM_IP(ptr_this), idefIndex, RH3DM_IP((sourceArchive).Gen_ConstPtr()), ((int)(updateType)), ((int)(layerStyle))));
+  return rc;
 }
 
 int BND_File3dmInstanceDefinitionTable::Gen_Add_3(std::wstring name, std::wstring description, BND_Point3d basePoint, std::vector<const BND_GeometryBase*> geometry, std::vector<const BND_ObjectAttributes*> attributes) {
@@ -132,6 +142,7 @@ void initGenFile3dmInstanceDefinitionTable(rh3dmpymodule& m)
       .def("FindName", &BND_File3dmInstanceDefinitionTable::Gen_FindName, py::keep_alive<0, 1>(), py::arg("name"))
       .def("Add", &BND_File3dmInstanceDefinitionTable::Gen_Add_2, py::arg("name"), py::arg("description"), py::arg("url"), py::arg("urlTag"), py::arg("basePoint"), py::arg("geometry").none(), py::arg("attributes").none())
       .def_prop_ro("ComponentType", &BND_File3dmInstanceDefinitionTable::Gen_ComponentType)
+      .def("ModifySourceArchive", &BND_File3dmInstanceDefinitionTable::Gen_ModifySourceArchive, py::arg("idefIndex"), py::arg("sourceArchive"), py::arg("updateType").noconvert(), py::arg("layerStyle").noconvert())
       .def("Add", &BND_File3dmInstanceDefinitionTable::Gen_Add_3, py::arg("name"), py::arg("description"), py::arg("basePoint"), py::arg("geometry").none(), py::arg("attributes").none())
       .def("__len__", &BND_File3dmInstanceDefinitionTable::Gen_Count)
       .def("__getitem__", &BND_File3dmInstanceDefinitionTable::Gen_getitem, py::keep_alive<0, 1>(), py::arg("index"))
@@ -164,6 +175,7 @@ void initGenFile3dmInstanceDefinitionTable(void)
       .function("findIndex", &BND_File3dmInstanceDefinitionTable::Gen_FindIndex, allow_raw_pointers())
       .function("findName", &BND_File3dmInstanceDefinitionTable::Gen_FindName, allow_raw_pointers())
       .function("add", optional_override([](BND_File3dmInstanceDefinitionTable& self, std::wstring a0, std::wstring a1, std::wstring a2, std::wstring a3, BND_Point3d a4, emscripten::val a5, emscripten::val a6) -> int { return self.Gen_Add_2(a0, a1, a2, a3, a4, RH3DM_JsSeqPtr<BND_GeometryBase>(a5), RH3DM_JsSeqPtr<BND_ObjectAttributes>(a6)); }), allow_raw_pointers())
+      .function("modifySourceArchive", &BND_File3dmInstanceDefinitionTable::Gen_ModifySourceArchive)
       .function("add", optional_override([](BND_File3dmInstanceDefinitionTable& self, std::wstring a0, std::wstring a1, BND_Point3d a2, emscripten::val a3, emscripten::val a4) -> int { return self.Gen_Add_3(a0, a1, a2, RH3DM_JsSeqPtr<BND_GeometryBase>(a3), RH3DM_JsSeqPtr<BND_ObjectAttributes>(a4)); }), allow_raw_pointers())
       .function("get", &BND_File3dmInstanceDefinitionTable::Gen_FindIndex, allow_raw_pointers())
       .function("iterator", &BND_File3dmInstanceDefinitionTable::Gen_iter, allow_raw_pointers());

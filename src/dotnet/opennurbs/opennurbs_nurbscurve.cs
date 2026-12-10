@@ -106,8 +106,10 @@ namespace Rhino.Geometry
     /// <since>8.24</since>
     public bool MakeUniform()
     {
-      IntPtr ptr_const_this = ConstPointer();
-      return UnsafeNativeMethods.RHC_RhMakeNurbsCurveUniform(ptr_const_this);
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.RHC_RhMakeNurbsCurveUniform(ptr_this);
+      GC.KeepAlive(this);
+      return rc;
     }
 
     /// <summary>
@@ -345,7 +347,7 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
-    /// Create a NURBS curve, that is suitable for calculations like lofting SubD objects, through a sequence of curves.
+    /// Create a SubD curve, that is suitable for calculations like lofting SubD objects, through a sequence of curves.
     /// </summary>
     /// <param name="points">
     /// An enumeration of points. Adjacent points must not be equal.
@@ -360,7 +362,7 @@ namespace Rhino.Geometry
     /// <param name="periodicClosedCurve">
     /// True to create a periodic closed curve. Do not duplicate the start/end point in the point input.
     /// </param>
-    /// <returns>A SubD friendly NURBS curve is successful, null otherwise.</returns>
+    /// <returns>A SubD curve (SubD compatible and tagged) if successful, null otherwise.</returns>
     /// <since>7.0</since>
     public static NurbsCurve CreateSubDFriendly(IEnumerable<Point3d> points, bool interpolatePoints, bool periodicClosedCurve)
     {
@@ -373,10 +375,10 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
-    /// Create a NURBS curve, that is suitable for calculations like lofting SubD objects, from an existing curve.
+    /// Create a SubD curve, that is suitable for calculations like lofting SubD objects, from an existing curve.
     /// </summary>
-    /// <param name="curve">Curve to rebuild as a SubD friendly curve.</param>
-    /// <returns>A SubD friendly NURBS curve is successful, null otherwise.</returns>
+    /// <param name="curve">Curve to rebuild as a SubD curve (SubD compatible and tagged).</param>
+    /// <returns>A SubD curve (SubD compatible and tagged) if successful, null otherwise.</returns>
     /// <since>7.0</since>
     public static NurbsCurve CreateSubDFriendly(Curve curve)
     {
@@ -384,14 +386,14 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
-    /// Create a NURBS curve, that is suitable for calculations like lofting SubD objects, from an existing curve.
+    /// Create a SubD curve, that is suitable for calculations like lofting SubD objects, from an existing curve.
     /// </summary>
-    /// <param name="curve">Curve to rebuild as a SubD friendly curve.</param>
+    /// <param name="curve">Curve to rebuild as a SubD curve (SubD compatible and tagged).</param>
     /// <param name="pointCount">
     /// Desired number of control points. If periodicClosedCurve is true, the number must be &gt;= 6, otherwise the number must be &gt;= 4.
     /// </param>
-    /// <param name="periodicClosedCurve">True if the SubD friendly curve should be closed and periodic. False in all other cases.</param>
-    /// <returns>A SubD friendly NURBS curve is successful, null otherwise.</returns>
+    /// <param name="periodicClosedCurve">True if the SubD curve should be closed and periodic. False in all other cases.</param>
+    /// <returns>A SubD curve (SubD compatible and tagged) if successful, null otherwise.</returns>
     /// <since>7.0</since>
     public static NurbsCurve CreateSubDFriendly(Curve curve, int pointCount, bool periodicClosedCurve)
     {

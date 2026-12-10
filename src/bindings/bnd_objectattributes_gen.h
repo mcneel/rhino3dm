@@ -74,6 +74,7 @@ public:
   class BND_ObjectAttributes* Gen_Duplicate() const;
   bool Gen_EnableCustomMeshingParameters() const;
   class BND_Linetype* Gen_GetCustomLinetype() const;
+  class BND_SectionStyle* Gen_GetCustomSectionStyle() const;
   BND_UUID Gen_GetDisplayModeOverride(BND_UUID viewportId) const;
   RH3DM_ARR Gen_GetHideInDetailOverrides() const;
   std::wstring Gen_GetUserString(std::wstring key) const;
@@ -95,6 +96,7 @@ public:
   int Gen_LinetypeIndex() const;
   double Gen_LinetypePatternScale() const;
   RH3DM_ObjectLinetypeSource Gen_LinetypeSource() const;
+  BND_UUID Gen_MarkupId() const;
   int Gen_MaterialIndex() const;
   RH3DM_ObjectMaterialSource Gen_MaterialSource() const;
   RH3DM_ObjectMode Gen_Mode() const;
@@ -178,6 +180,7 @@ public:
   BND_Plane Gen_ObjectFrame() const;
   void Gen_RemoveDisplayModeOverride_2() const;
   void Gen_SetCustomLinetype(const BND_Linetype& linetype);
+  void Gen_SetCustomSectionStyle(const BND_SectionStyle& sectionStyle);
   void Gen_SetObjectFrame_2(BND_Plane plane) const;
   void Gen_set_ViewportId(BND_UUID value);
 };

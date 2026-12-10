@@ -25,6 +25,8 @@
 #include "bnd_dimensionstyle_gen.h"
 #include "bnd_group_gen.h"
 #include "bnd_hatchpattern_gen.h"
+#include "bnd_sectionstyle_gen.h"
+#include "bnd_markup_gen.h"
 #include "bnd_instancedefinitiongeometry_gen.h"
 #include "bnd_layer_gen.h"
 #include "bnd_material_gen.h"
@@ -103,6 +105,9 @@
 #include "bnd_file3dmviewtable_gen.h"
 #include "bnd_file3dmnamedconstructionplanes_gen.h"
 #include "bnd_file3dmhatchpatterntable_gen.h"
+#include "bnd_file3dmlighttable_gen.h"
+#include "bnd_file3dmsectionstyletable_gen.h"
+#include "bnd_file3dmmarkuptable_gen.h"
 #include "bnd_file3dmplugindatatable_gen.h"
 #include "bnd_file3dmplugindata_gen.h"
 #include "bnd_file3dmembeddedfile_gen.h"
@@ -177,10 +182,12 @@ BND_CommonObject* RH3DM_Wrap_CommonObject(ON_Object* p)
   if (ON_Layer* d = ON_Layer::Cast(p)) return new BND_Layer(d);
   if (ON_Light* d = ON_Light::Cast(p)) return new BND_Light(d);
   if (ON_Linetype* d = ON_Linetype::Cast(p)) return new BND_Linetype(d);
+  if (ON_Markup* d = ON_Markup::Cast(p)) return new BND_Markup(d);
   if (ON_Material* d = ON_Material::Cast(p)) return new BND_Material(d);
   if (ON_Mesh* d = ON_Mesh::Cast(p)) return new BND_Mesh(d);
   if (ON_Point* d = ON_Point::Cast(p)) return new BND_Point(d);
   if (ON_PointCloud* d = ON_PointCloud::Cast(p)) return new BND_PointCloud(d);
+  if (ON_SectionStyle* d = ON_SectionStyle::Cast(p)) return new BND_SectionStyle(d);
   if (ON_SubD* d = ON_SubD::Cast(p)) return new BND_SubD(d);
   if (ON_Surface* d = ON_Surface::Cast(p)) return new BND_Surface(d);
   if (ON_TextDot* d = ON_TextDot::Cast(p)) return new BND_TextDot(d);
@@ -248,7 +255,9 @@ BND_ModelComponent* RH3DM_Wrap_ModelComponent(ON_ModelComponent* p)
   if (ON_InstanceDefinition* d = ON_InstanceDefinition::Cast(p)) return new BND_InstanceDefinitionGeometry(d);
   if (ON_Layer* d = ON_Layer::Cast(p)) return new BND_Layer(d);
   if (ON_Linetype* d = ON_Linetype::Cast(p)) return new BND_Linetype(d);
+  if (ON_Markup* d = ON_Markup::Cast(p)) return new BND_Markup(d);
   if (ON_Material* d = ON_Material::Cast(p)) return new BND_Material(d);
+  if (ON_SectionStyle* d = ON_SectionStyle::Cast(p)) return new BND_SectionStyle(d);
   if (ON_TextureMapping* d = ON_TextureMapping::Cast(p)) return new BND_TextureMapping(d);
   delete p;
   return nullptr;   // a geometry type with no generated class
@@ -377,6 +386,18 @@ BND_HatchPattern* RH3DM_Wrap_HatchPattern(ON_HatchPattern* p)
 {
   if (!p) return nullptr;
   return new BND_HatchPattern(p);
+}
+
+BND_SectionStyle* RH3DM_Wrap_SectionStyle(ON_SectionStyle* p)
+{
+  if (!p) return nullptr;
+  return new BND_SectionStyle(p);
+}
+
+BND_Markup* RH3DM_Wrap_Markup(ON_Markup* p)
+{
+  if (!p) return nullptr;
+  return new BND_Markup(p);
 }
 
 BND_InstanceDefinitionGeometry* RH3DM_Wrap_InstanceDefinitionGeometry(ON_InstanceDefinition* p)

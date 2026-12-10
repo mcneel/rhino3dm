@@ -456,6 +456,59 @@ RH_C_FUNCTION void ON_MorphControl_SetBool(ON_MorphControl* pMorphControl, bool 
   }
 }
 
+// ON_NurbsSurface::ChangeSurfaceSeam() returns true without changing an open surface.
+RH_C_FUNCTION bool ON_NurbsSurface_ChangeSurfaceSeam(ON_NurbsSurface* pSurface, int dir, double t)
+{
+  bool rc = false;
+  if (pSurface && (0 == dir || 1 == dir) && pSurface->IsClosed(dir))
+    rc = pSurface->ChangeSurfaceSeam(dir, t);
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_NurbsSurface_CollapseSide(ON_NurbsSurface* pSurface, int side, ON_3DPOINT_STRUCT point)
+{
+  bool rc = false;
+  if (pSurface)
+  {
+    const ON_3dPoint* _point = (const ON_3dPoint*)&point;
+    rc = pSurface->CollapseSide(side, *_point);
+    if (rc)
+      pSurface->DestroySurfaceTree();
+  }
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_NurbsSurface_IsClosable(const ON_NurbsSurface* pConstSurface, int dir, double tolerance, double min_abs_size, double min_rel_size)
+{
+  bool rc = false;
+  if (pConstSurface)
+    rc = pConstSurface->IsClosable(dir, tolerance, min_abs_size, min_rel_size);
+  return rc;
+}
+
+// ON_NurbsSurface::MakeClosed() clamps the knots before it can fail, so it runs on a copy.
+// A closed surface is left as is, which keeps periodic surfaces periodic.
+RH_C_FUNCTION bool ON_NurbsSurface_MakeClosed(ON_NurbsSurface* pSurface, int dir, double tolerance)
+{
+  bool rc = false;
+  if (pSurface)
+  {
+    if (pSurface->IsClosed(dir))
+      rc = true;
+    else
+    {
+      ON_NurbsSurface copy(*pSurface);
+      if (copy.MakeClosed(dir, tolerance))
+      {
+        *pSurface = copy;
+        pSurface->DestroySurfaceTree();
+        rc = true;
+      }
+    }
+  }
+  return rc;
+}
+
 // not currently available in stand alone OpenNURBS build
 #if !defined(RHINO3DM_BUILD)
 

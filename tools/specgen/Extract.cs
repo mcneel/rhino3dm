@@ -1275,6 +1275,7 @@ record ParentViewInfo
     public string ParentType { get; init; }  // simple name (File3dmObject)
     public string Const { get; init; }       // helper name on the parent
     public string NonConst { get; init; }    // helper name on the parent, or null (copy-on-write via Duplicate)
+    public string NonConstGuard { get; init; }    // `&& v.Guard` on the NonConst branch: a bool property of the parent, or null
     public CallInfo ConstNative { get; init; }    // the helper's native call (args in the parent's terms)
     public CallInfo NonConstNative { get; init; }
     public string IndexNative { get; init; } // `return UNM.F(parent.ConstPointer(), m_index);` -- F (no NonConst: copy-on-write)
@@ -1919,6 +1920,14 @@ class Walker : CSharpSyntaxWalker
             if (sts is [ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: IdentifierNameSyntax f, Right: IdentifierNameSyntax r } }]
                 && r.Identifier.Text == n)
                 return "field:" + f.Identifier.Text + suffix;
+            // `IntPtr ptr = UNM.F(p); ConstructNonConstObject(ptr);` (ViewportInfo; G159): owns a COPY
+            // made by F -- "copy:F"
+            if (sts is [LocalDeclarationStatementSyntax { Declaration.Variables: [var cv] }, ExpressionStatementSyntax
+                    { Expression: InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "ConstructNonConstObject" }, ArgumentList.Arguments: [{ Expression: IdentifierNameSyntax ca }] } }]
+                && ca.Identifier.Text == cv.Identifier.Text
+                && cv.Initializer?.Value is InvocationExpressionSyntax { ArgumentList.Arguments: [{ Expression: IdentifierNameSyntax cp }] } ci
+                && cp.Identifier.Text == n && IsUnmCall(ci))
+                return "copy:" + ((MemberAccessExpressionSyntax)ci.Expression).Name.Identifier.Text + suffix;
             return "other";
         }
         return null;
@@ -3087,6 +3096,7 @@ class Walker : CSharpSyntaxWalker
         // return UNM.ON_Material_GetTexturePointer(p, m_index); }` (Texture): the parent's
         // pointer and one of this object's fields, straight into a native (G57)
         var indexed = new Dictionary<string, (string native, string field)>();
+        var guards = new Dictionary<string, string>();   // parent type -> NonConst guard property
         Dictionary<string, string> Branches(string method)
         {
             var map = new Dictionary<string, string>();
@@ -3116,13 +3126,59 @@ class Walker : CSharpSyntaxWalker
                          && pt != "File3dm")                       // the File3dm proxy idiom has its own record (FileProxy)
                     indexed[pt] = (((MemberAccessExpressionSyntax)nat.Expression).Name.Identifier.Text, a1.Identifier.Text);
             }
+            // rhino 9.3 (ViewportInfo; RH-100875, RH-100897): `if (m_parent is T v) return v.Helper();`
+            // and, in NonConstPointer, `if (!IsNonConst && m_parent is T v [&& v.Guard])
+            // { IntPtr p = v.Helper(); if (IntPtr.Zero != p) return p; }` -- a null result falls
+            // through to base.NonConstPointer (copy on write). The guard, a bool property of the
+            // parent, is recorded: the generator decides whether it holds (gen_registry.PORTABLE_TRUE_GUARDS)
+            foreach (var f in md.Body.Statements.OfType<IfStatementSyntax>())
+            {
+                var conj = new List<ExpressionSyntax>();
+                void Flat(ExpressionSyntax e)
+                {
+                    if (e is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalAndExpression } a) { Flat(a.Left); Flat(a.Right); }
+                    else conj.Add(e is ParenthesizedExpressionSyntax pe ? pe.Expression : e);
+                }
+                Flat(f.Condition);
+                string id = null, pt = null, guard = null;
+                bool ok = true;
+                foreach (var e in conj)
+                {
+                    if (e is IsPatternExpressionSyntax { Pattern: DeclarationPatternSyntax { Designation: SingleVariableDesignationSyntax d } dp } ip
+                        && (ip.Expression.ToString() == "m__parent" || ip.Expression.ToString() == "m_parent" && OwnObjectField(node, "m_parent")) && id == null)
+                    { id = d.Identifier.Text; pt = dp.Type.ToString().Split('.').Last(); }
+                    else if (method == "NonConstPointer" && e.ToString().Replace(" ", "") == "!IsNonConst") { }
+                    else if (id != null && guard == null && e is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax gv, Name: IdentifierNameSyntax gn } && gv.Identifier.Text == id)
+                        guard = gn.Identifier.Text;
+                    else ok = false;
+                }
+                if (!ok || id == null || map.ContainsKey(pt)) continue;
+                string Helper(ExpressionSyntax ex) =>
+                    ex is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax rv, Name.Identifier.Text: var h }, ArgumentList.Arguments.Count: 0 }
+                    && rv.Identifier.Text == id ? h : null;
+                var then = f.Statement is BlockSyntax { Statements.Count: 1 } b1 ? b1.Statements[0] : f.Statement;
+                string helper = null;
+                if (method == "_InternalGetConstPointer" && guard == null && then is ReturnStatementSyntax { Expression: var re })
+                    helper = Helper(re);
+                else if (method == "NonConstPointer"
+                         && f.Statement is BlockSyntax { Statements: [LocalDeclarationStatementSyntax { Declaration.Variables: [var lv] }, IfStatementSyntax { Else: null } zf] }
+                         && zf.Condition is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.NotEqualsExpression } zc
+                         && new[] { zc.Left.ToString(), zc.Right.ToString() }.OrderBy(s => s).SequenceEqual(new[] { "IntPtr.Zero", lv.Identifier.Text }.OrderBy(s => s))
+                         && (zf.Statement is BlockSyntax { Statements.Count: 1 } zb ? zb.Statements[0] : zf.Statement) is ReturnStatementSyntax { Expression: IdentifierNameSyntax zr }
+                         && zr.Identifier.Text == lv.Identifier.Text && lv.Initializer != null)
+                    helper = Helper(lv.Initializer.Value);
+                if (helper == null) continue;
+                map[pt] = helper;
+                if (guard != null) guards[pt] = guard;
+            }
             return map;
         }
         var c = Branches("_InternalGetConstPointer");
         var nc = Branches("NonConstPointer");
         var all = c.Keys.Union(nc.Keys).OrderBy(x => x, StringComparer.Ordinal)
             .Where(c.ContainsKey)                       // a const resolver is the minimum
-            .Select(pt => new ParentViewInfo { ParentType = pt, Const = c[pt], NonConst = nc.GetValueOrDefault(pt) })
+            .Select(pt => new ParentViewInfo { ParentType = pt, Const = c[pt], NonConst = nc.GetValueOrDefault(pt),
+                                               NonConstGuard = nc.ContainsKey(pt) ? guards.GetValueOrDefault(pt) : null })
             .Concat(indexed.OrderBy(kv => kv.Key, StringComparer.Ordinal)
                 .Select(kv => new ParentViewInfo { ParentType = kv.Key, IndexNative = kv.Value.native, IndexField = kv.Value.field }))
             .ToArray();

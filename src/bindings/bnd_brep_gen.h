@@ -70,6 +70,7 @@ public:
   int Gen_AddTrimCurve(const BND_Curve& curve) const;
   void Gen_Append(const BND_Brep& other) const;
   void Gen_Compact() const;
+  class BND_Brep* Gen_CreateExtrusion(const BND_Curve& pathCurve, bool cap) const;
   static class BND_Brep* Gen_CreateFromBox(BND_BoundingBox box);
   static class BND_Brep* Gen_CreateFromCone(BND_Cone cone, bool capBottom);
   static class BND_Brep* Gen_CreateFromCylinder(BND_Cylinder cylinder, bool capBottom, bool capTop);

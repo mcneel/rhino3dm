@@ -31,6 +31,7 @@ rhino3dm.EarthAnchorPoint
 
 
    .. py:method:: GetModelToEarthTransform(modelUnitSystem: UnitSystem) -> Transform
+                  GetModelToEarthTransform(modelUnits: LengthUnit) -> Transform
 
       Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
 
@@ -38,11 +39,9 @@ rhino3dm.EarthAnchorPoint
 
       In particular, if every point in the model is within 1000 meters of the m\_model\_basepoint, then the maximum approximation errors are latitude error <= longitude error <= elevation error <= 8 centimeters.
 
-      :param modelUnitSystem: The model unit system.
+      :param modelUnits: The model length unit.
 
       :returns: Transform on success. Invalid Transform on error.
-
-      Deprecated since 9.0.
 
 
 

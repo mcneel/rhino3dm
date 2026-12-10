@@ -27,6 +27,7 @@ public:
   ON_Geometry* RH3DM_GeomPtr() const override { return RH3DM_Const(); }
   ON_Geometry* RH3DM_GeomPtrNC() const override { return RH3DM_NonConst(); }
 
+  class BND_Brep* Gen_CreateExtrusion(const BND_Curve& pathCurve, bool cap) const;
   class BND_BrepFace* Gen_Face() const;
   bool Gen_IsSurfaceBoundary() const;
   RH3DM_BrepLoopType Gen_LoopType() const;

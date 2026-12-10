@@ -4813,11 +4813,13 @@ namespace Rhino.Render
         if (null == bitmap)
           return 0;
 
-        if (!content.m_bitmap_to_icon_dictionary.TryGetValue(bitmap, out IntPtr handle))
-        {
-          handle = bitmap.GetHbitmap();
-          content.m_bitmap_to_icon_dictionary.Add(bitmap, handle);
-        }
+        // RH-100209 Make a new handle every time and let CRhinoDib_SetFromHBitmap() delete it once it has
+        // copied the pixels. The handle used to be kept in a dictionary and deleted again when the content
+        // was disposed, by which time Windows could have given the same handle value to another bitmap,
+        // such as one of the RDK's cached icons. The dictionary also handed the deleted handle back to
+        // the next call that asked for the same bitmap.
+        // On the Mac the handle is the bitmap's own CGImage and deleting it does nothing.
+        var handle = bitmap.GetHbitmap();
         UnsafeNativeMethods.CRhinoDib_SetFromHBitmap(dibOut, handle, true);
 
         return 1;
@@ -4829,7 +4831,6 @@ namespace Rhino.Render
       }
       return 0;
     }
-    private readonly Dictionary<Bitmap, IntPtr> m_bitmap_to_icon_dictionary = new Dictionary<Bitmap, IntPtr>();
 
     /// <summary>
     /// Icon to display in the content browser, this bitmap needs to be valid for
@@ -5690,24 +5691,6 @@ namespace Rhino.Render
           g_custom_content_dictionary.Remove(serialNumber);
         }
       }
-
-      if (HostUtils.RunningOnWindows)
-      {
-        // TODO_RDK_MAC the dictionary handles cannot be deleted on
-        // the Mac. This needs to be thought through carefully. The current
-        // problem is that we cannot yet create a CRhinoDib from a C# Bitmap.
-
-        if (m_bitmap_to_icon_dictionary != null)
-        {
-          foreach (var item in m_bitmap_to_icon_dictionary)
-          {
-            UnsafeNativeMethods.DeleteObject(item.Value);
-          }
-
-          m_bitmap_to_icon_dictionary.Clear();
-        }
-      }
-      
     }
     #endregion
   }

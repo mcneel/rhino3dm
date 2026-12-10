@@ -723,6 +723,7 @@ namespace Rhino.Geometry
       }
       return type;
     }
+#endif // RHINO_SDK
 
     /// <summary>
     /// Interpolates a sequence of points. Used by InterpCurve Command
@@ -733,11 +734,36 @@ namespace Rhino.Geometry
     /// Points to interpolate (Count must be >= 2)
     /// </param>
     /// <returns>interpolated curve on success. null on failure.</returns>
+    /// <remarks>
+    /// In Rhino3dm, the curve is a global interpolation with chord-length
+    /// parameterization, so it can differ slightly from the curve Rhino creates.
+    /// </remarks>
     /// <since>5.0</since>
     public static Curve CreateInterpolatedCurve(IEnumerable<Point3d> points, int degree)
     {
+#if RHINO_SDK
       return CreateInterpolatedCurve(points, degree, CurveKnotStyle.Uniform);
+#else
+      if (null == points)
+        throw new ArgumentNullException("points");
+
+      int count;
+      Point3d[] ptArray = RhinoListHelpers.GetConstArray(points, out count);
+      if (count < 2)
+        throw new InvalidOperationException("Insufficient points for an interpolated curve");
+
+      if (2 == count)
+        return new LineCurve(ptArray[0], ptArray[1]);
+
+      if (1 == degree)
+        return PolylineCurve.Internal_FromArray(ptArray, count);
+
+      IntPtr ptr = UnsafeNativeMethods.ONC_CreateInterpolatedCurve(count, ptArray, degree);
+      return GeometryBase.CreateGeometryHelper(ptr, null) as NurbsCurve;
+#endif
     }
+
+#if RHINO_SDK
     /// <summary>
     /// Interpolates a sequence of points. Used by InterpCurve Command
     /// This routine works best when degree=3.
@@ -757,6 +783,7 @@ namespace Rhino.Geometry
     {
       return CreateInterpolatedCurve(points, degree, knots, Vector3d.Unset, Vector3d.Unset);
     }
+
     /// <summary>
     /// Interpolates a sequence of points. Used by InterpCurve Command
     /// This routine works best when degree=3.
@@ -828,8 +855,8 @@ namespace Rhino.Geometry
     }
 #endif
 
-// Backed by native exports that are unavailable in an opennurbs-only (Rhino3dm)
-// build, so this is excluded there.
+    // Backed by native exports that are unavailable in an opennurbs-only (Rhino3dm)
+    // build, so this is excluded there.
 #if RHINO_SDK
     /// <summary>
     /// Rebuilds this curve so it takes on the degree, knot vector, and control point count
@@ -844,7 +871,7 @@ namespace Rhino.Geometry
     /// If true and the result is open with at least 4 control points, the interior end control
     /// points are adjusted so the result's end tangents match this curve's.
     /// </param>
-    /// <param name="makeSubDFriendly">If true, the result is converted to a SubD friendly curve.</param>
+    /// <param name="makeSubDFriendly">If true, the result is converted to a SubD curve (SubD compatible + tagged).</param>
     /// <param name="maximumDeviation">
     /// A line from this curve to the rebuilt curve at the point of maximum separation (the "from"
     /// point is on this curve, the "to" point is on the rebuilt curve), or Line.Unset if it
@@ -1415,6 +1442,7 @@ namespace Rhino.Geometry
     {
       return CreateMeanCurve(curveA, curveB, RhinoMath.UnsetValue);
     }
+#endif
 
     /// <summary>
     /// Create a Blend curve between two existing curves.
@@ -1446,27 +1474,29 @@ namespace Rhino.Geometry
       if (curveA == null) throw new ArgumentNullException("curveA");
       if (curveB == null) throw new ArgumentNullException("curveB");
 
+      if (continuity == BlendContinuity.Position)
+        return new LineCurve(curveA.PointAtEnd, curveB.PointAtStart);
+
       IntPtr pCurveA = curveA.ConstPointer();
       IntPtr pCurveB = curveB.ConstPointer();
+      IntPtr pBlendCurve = IntPtr.Zero;
 
       switch (continuity)
       {
-        case BlendContinuity.Position:
-          return new LineCurve(curveA.PointAtEnd, curveB.PointAtStart);
-
         case BlendContinuity.Tangency:
-          IntPtr pG1Curve = UnsafeNativeMethods.RHC_RhinoBlendG1Curve(pCurveA, pCurveB, bulgeA, bulgeB);
-          return GeometryBase.CreateGeometryHelper(pG1Curve, null) as Curve;
+          pBlendCurve = UnsafeNativeMethods.ON_Curve_BlendG1Curve(pCurveA, pCurveB, bulgeA, bulgeB);
+          break;
 
         case BlendContinuity.Curvature:
-          IntPtr pG2Curve = UnsafeNativeMethods.RHC_RhinoBlendG2Curve(pCurveA, pCurveB, bulgeA, bulgeB);
-          return GeometryBase.CreateGeometryHelper(pG2Curve, null) as Curve;
+          pBlendCurve = UnsafeNativeMethods.ON_Curve_BlendG2Curve(pCurveA, pCurveB, bulgeA, bulgeB);
+          break;
       }
 
       Runtime.CommonObject.GcProtect(curveA, curveB);
-      return null;
+      return GeometryBase.CreateGeometryHelper(pBlendCurve, null) as Curve;
     }
 
+#if RHINO_SDK
     /// <summary>
     /// Makes a curve blend between two curves at the parameters specified
     /// with the directions and continuities specified.
@@ -4510,6 +4540,51 @@ namespace Rhino.Geometry
       GC.KeepAlive(this);
       return rc;
     }
+
+#if RHINO_SDK
+    /// <summary>
+    /// Evaluate the jerk of a curve at a parameter. Jerk is the derivative of the
+    /// curvature vector with respect to arc length, and is used to measure G3 continuity.
+    /// </summary>
+    /// <param name="t">The evaluation parameter.</param>
+    /// <returns>
+    /// The jerk vector if successful.
+    /// Vector3d.Unset if the curve cannot be evaluated or its first derivative is zero at t.
+    /// </returns>
+    /// <remarks>Jerk is a geometric quantity. It is not the time derivative of acceleration.</remarks>
+    /// <since>9.3</since>
+    [ConstOperation]
+    public Vector3d JerkAt(double t)
+    {
+      Vector3d rc = Vector3d.Unset;
+      IntPtr ptr_const_this = ConstPointer();
+      if (!UnsafeNativeMethods.ON_Curve_JerkAt(ptr_const_this, t, ref rc))
+        rc = Vector3d.Unset;
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Evaluate the yank of a curve at a parameter. Yank is the derivative of jerk
+    /// with respect to arc length, and is used to measure G4 continuity.
+    /// </summary>
+    /// <param name="t">The evaluation parameter.</param>
+    /// <returns>
+    /// The yank vector if successful.
+    /// Vector3d.Unset if the curve cannot be evaluated or its first derivative is zero at t.
+    /// </returns>
+    /// <since>9.3</since>
+    [ConstOperation]
+    public Vector3d YankAt(double t)
+    {
+      Vector3d rc = Vector3d.Unset;
+      IntPtr ptr_const_this = ConstPointer();
+      if (!UnsafeNativeMethods.ON_Curve_YankAt(ptr_const_this, t, ref rc))
+        rc = Vector3d.Unset;
+      GC.KeepAlive(this);
+      return rc;
+    }
+#endif
 
     /// <summary>
     /// Searches for a derivative, tangent, or curvature discontinuity.

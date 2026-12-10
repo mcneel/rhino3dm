@@ -20,6 +20,8 @@ namespace Rhino.DocObjects
       {
         return vi.ConstViewportPointer();
       }
+      if (m_parent is DetailView dv)
+        return dv.ConstViewportPointer();   // RH-100897 a detail's camera
       return IntPtr.Zero;
     }
 
@@ -32,16 +34,23 @@ namespace Rhino.DocObjects
       return rc;
     }
 
-    // rhino3dm-local (sync exception): when this ViewportInfo belongs to a parent
-    // ViewInfo, edits must write straight into the parent view's ON_Viewport
-    // (&ON_3dmView.m_vp) so camera changes persist through File3dm.Views.Add +
-    // write/read. ON_3dmView_ViewportPointer returns a pointer INTO the view
-    // (non-owning), so this proxy allocates nothing and cannot leak.
+    // RH-100875 Edits go into the parent view when it is a File3dm view or one the ViewInfo
+    // owns, so they reach Views.Add and the file. Otherwise this detaches as before (RH-83697).
     internal override IntPtr NonConstPointer()
     {
-      var vi = m_parent as ViewInfo;
-      if (vi != null)
-        return vi.NonConstViewportPointer();
+      if (!IsNonConst && m_parent is ViewInfo vi && vi.ViewportEditsGoToView)
+      {
+        IntPtr ptr = vi.NonConstViewportPointer();
+        if (IntPtr.Zero != ptr)
+          return ptr;
+      }
+      // RH-100897 a detail's camera: edits always go into the detail
+      if (!IsNonConst && m_parent is DetailView dv)
+      {
+        IntPtr ptr = dv.NonConstViewportPointer();
+        if (IntPtr.Zero != ptr)
+          return ptr;
+      }
       return base.NonConstPointer();
     }
 
@@ -147,6 +156,12 @@ namespace Rhino.DocObjects
     }
 
     internal ViewportInfo(ViewInfo parent)
+    {
+      m_parent = parent;
+      ConstructConstObject(parent, -1);
+    }
+
+    internal ViewportInfo(DetailView parent)
     {
       m_parent = parent;
       ConstructConstObject(parent, -1);

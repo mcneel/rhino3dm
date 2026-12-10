@@ -27,6 +27,7 @@ rhino3dm.Dimension
 
 
    .. py:method:: UpdateDimensionText(style: DimensionStyle, units: UnitSystem) -> None
+                  UpdateDimensionText(style: DimensionStyle, units: LengthUnit) -> None
 
       Remakes dimension text geometry object and sets it on the dimension.
 

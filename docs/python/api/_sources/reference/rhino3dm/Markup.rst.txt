@@ -1,0 +1,56 @@
+rhino3dm.Markup
+===============
+
+.. py:class:: rhino3dm.Markup
+              Markup(other: Markup)
+
+   Bases: :py:obj:`ModelComponent`
+
+
+   Markup elements that store image data when users create markups
+
+
+   .. py:method:: IsEraser(attributes: ObjectAttributes) -> bool
+      :staticmethod:
+
+
+      True when the object is a markup eraser. Erasers are never drawn; they hide the markup's objects below them in display order.
+
+      :param attributes: The object's attributes.
+
+
+
+   .. py:property:: Comments
+      :type: str
+
+
+
+   .. py:property:: ComponentType
+      :type: ModelComponentType
+
+
+      Returns ``ModelComponentType.Markup``.
+
+
+   .. py:property:: IsPageView
+      :type: bool
+
+
+      True when the markup was made in a layout (page) view, false for a model view.
+
+
+   .. py:property:: IsUnset
+      :type: bool
+
+
+      Returns true if the markup is unset.
+
+
+   .. py:property:: Viewport
+      :type: ViewportInfo
+
+
+      SetScreenPort(0, width, height, 0, 0, 0) and FrustumAspect = width / height.
+
+      :type: The view the markup was made in. To map it onto the background image, fit a copy to the image size
+

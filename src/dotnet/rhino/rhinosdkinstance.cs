@@ -1062,16 +1062,20 @@ namespace Rhino.DocObjects.Tables
       using (SimpleArrayGeometryPointer g = new SimpleArrayGeometryPointer(geometry))
       {
         IntPtr ptr_array_attributes = UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_New();
+        // ALB 2026.11.13 Keeps the attributes alive until the native call has copied them.
+        var keep_alive_attributes = new List<ObjectAttributes>();
         if (attributes != null)
         {
           foreach (ObjectAttributes att in attributes)
           {
+            keep_alive_attributes.Add(att);
             IntPtr const_ptr_attributes = att.ConstPointer();
             UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Add(ptr_array_attributes, const_ptr_attributes);
           }
         }
         IntPtr const_ptr_geometry = g.ConstPointer();
         int rc = UnsafeNativeMethods.CRhinoInstanceDefinitionTable_Add(m_doc.RuntimeSerialNumber, name, description, url, urlTag, basePoint, const_ptr_geometry, ptr_array_attributes, overrideExisting);
+        GC.KeepAlive(keep_alive_attributes);
 
         UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Delete(ptr_array_attributes);
         return rc;
@@ -1299,16 +1303,20 @@ namespace Rhino.DocObjects.Tables
       using (SimpleArrayGeometryPointer g = new SimpleArrayGeometryPointer(newGeometry))
       {
         IntPtr ptr_array_attributes = UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_New();
+        // ALB 2026.11.13 Keeps the attributes alive until the native call has copied them.
+        var keep_alive_attributes = new List<ObjectAttributes>();
         if (newAttributes != null)
         {
           foreach (ObjectAttributes att in newAttributes)
           {
+            keep_alive_attributes.Add(att);
             IntPtr const_ptr_attributes = att.ConstPointer();
             UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Add(ptr_array_attributes, const_ptr_attributes);
           }
         }
         IntPtr const_ptr_geometry = g.ConstPointer();
         bool rc = UnsafeNativeMethods.CRhinoInstanceDefinitionTable_ModifyGeometry(m_doc.RuntimeSerialNumber, idefIndex, const_ptr_geometry, ptr_array_attributes);
+        GC.KeepAlive(keep_alive_attributes);
 
         UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Delete(ptr_array_attributes);
         return rc;

@@ -35,6 +35,8 @@ def js_name(dotnet_name):
     """The one mechanical rule: lower the first character. Anything the rule
     cannot produce (invented names like addPointXYZ) is a legacy exception and
     belongs in the migration guide, not in the rule."""
+    if dotnet_name in ('CRC',):     # gen_registry.JS_KEEP_CASE
+        return dotnet_name
     return dotnet_name[0].lower() + dotnet_name[1:] if dotnet_name else dotnet_name
 
 

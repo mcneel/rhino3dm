@@ -38,6 +38,11 @@ void BND_Brep::Gen_Compact() const {
   ON_Brep_Compact(RH3DM_NonConst());
 }
 
+class BND_Brep* BND_Brep::Gen_CreateExtrusion(const BND_Curve& pathCurve, bool cap) const {
+  ON_Brep* rc = ON_Brep_BrepExtrude(RH3DM_Const(), (const ON_Curve*)(pathCurve.RH3DM_Const()), cap);
+  return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
+}
+
 class BND_Brep* BND_Brep::Gen_CreateFromBox(BND_BoundingBox box) {
   ON_Brep* rc = ON_Brep_FromBox(RH3DM_Val(box.Min()), RH3DM_Val(box.Max()));
   return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
@@ -317,6 +322,7 @@ void initGenBrep(rh3dmpymodule& m)
       .def("AddTrimCurve", &BND_Brep::Gen_AddTrimCurve, py::arg("curve"))
       .def("Append", &BND_Brep::Gen_Append, py::arg("other"))
       .def("Compact", &BND_Brep::Gen_Compact)
+      .def("CreateExtrusion", &BND_Brep::Gen_CreateExtrusion, py::arg("pathCurve"), py::arg("cap"))
       .def_static("CreateFromBox", &BND_Brep::Gen_CreateFromBox, py::arg("box"))
       .def_static("CreateFromCone", &BND_Brep::Gen_CreateFromCone, py::arg("cone"), py::arg("capBottom"))
       .def_static("CreateFromCylinder", &BND_Brep::Gen_CreateFromCylinder, py::arg("cylinder"), py::arg("capBottom"), py::arg("capTop"))
@@ -388,6 +394,7 @@ void initGenBrep(void)
       .function("addTrimCurve", &BND_Brep::Gen_AddTrimCurve)
       .function("append", &BND_Brep::Gen_Append)
       .function("compact", &BND_Brep::Gen_Compact)
+      .function("createExtrusion", &BND_Brep::Gen_CreateExtrusion, allow_raw_pointers())
       .class_function("createFromBox", optional_override([](emscripten::val v0) -> emscripten::val {
         if (RH3DM_JsHasFields(v0, "Plane,X,Y,Z")) return emscripten::val(BND_Brep::Gen_CreateFromBox_3(RH3DM_JsAs<BND_Box>(v0)), emscripten::allow_raw_pointers());
         if (RH3DM_JsHasFields(v0, "Min,Max")) return emscripten::val(BND_Brep::Gen_CreateFromBox(RH3DM_JsAs<BND_BoundingBox>(v0)), emscripten::allow_raw_pointers());

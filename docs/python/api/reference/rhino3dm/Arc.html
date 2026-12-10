@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rhino3dm.Arc &mdash; rhino3dm.py 9.2.0</title>
+  <title>rhino3dm.Arc &mdash; rhino3dm.py 9.3.0-beta.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e8b940be"></script>
+      <script src="../../_static/documentation_options.js?v=79504c29"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -64,6 +64,7 @@
 <li class="toctree-l4"><a class="reference internal" href="BasepointZero.html">rhino3dm.BasepointZero</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BezierCurve.html">rhino3dm.BezierCurve</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Bitmap.html">rhino3dm.Bitmap</a></li>
+<li class="toctree-l4"><a class="reference internal" href="BlendContinuity.html">rhino3dm.BlendContinuity</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BoundingBox.html">rhino3dm.BoundingBox</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Box.html">rhino3dm.Box</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Brep.html">rhino3dm.Brep</a></li>
@@ -103,6 +104,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Cylinder.html">rhino3dm.Cylinder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DateTimeKind.html">rhino3dm.DateTimeKind</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decal.html">rhino3dm.Decal</a></li>
+<li class="toctree-l4"><a class="reference internal" href="DecalCreateParams.html">rhino3dm.DecalCreateParams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalMapping.html">rhino3dm.DecalMapping</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalProjection.html">rhino3dm.DecalProjection</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decals.html">rhino3dm.Decals</a></li>
@@ -139,8 +141,12 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmInstanceDefinitionTableIter.html">rhino3dm.File3dmInstanceDefinitionTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTable.html">rhino3dm.File3dmLayerTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTableIter.html">rhino3dm.File3dmLayerTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTable.html">rhino3dm.File3dmLightTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTableIter.html">rhino3dm.File3dmLightTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTable.html">rhino3dm.File3dmLinetypeTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTableIter.html">rhino3dm.File3dmLinetypeTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTable.html">rhino3dm.File3dmMarkupTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTableIter.html">rhino3dm.File3dmMarkupTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTable.html">rhino3dm.File3dmMaterialTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTableIter.html">rhino3dm.File3dmMaterialTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMeshModifiers.html">rhino3dm.File3dmMeshModifiers</a></li>
@@ -161,6 +167,8 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexture.html">rhino3dm.File3dmRenderTexture</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTextures.html">rhino3dm.File3dmRenderTextures</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexturesIter.html">rhino3dm.File3dmRenderTexturesIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTable.html">rhino3dm.File3dmSectionStyleTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTableIter.html">rhino3dm.File3dmSectionStyleTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmSettings.html">rhino3dm.File3dmSettings</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmShutLining.html">rhino3dm.File3dmShutLining</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmStringTable.html">rhino3dm.File3dmStringTable</a></li>
@@ -187,6 +195,7 @@
 <li class="toctree-l4"><a class="reference internal" href="KnotStyle.html">rhino3dm.KnotStyle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Layer.html">rhino3dm.Layer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Leader.html">rhino3dm.Leader</a></li>
+<li class="toctree-l4"><a class="reference internal" href="LengthUnit.html">rhino3dm.LengthUnit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Light.html">rhino3dm.Light</a></li>
 <li class="toctree-l4"><a class="reference internal" href="LightStyle.html">rhino3dm.LightStyle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Line.html">rhino3dm.Line</a></li>
@@ -201,6 +210,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Linetype.html">rhino3dm.Linetype</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTable.html">rhino3dm.ManifestTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTableIter.html">rhino3dm.ManifestTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Markup.html">rhino3dm.Markup</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Material.html">rhino3dm.Material</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Mesh.html">rhino3dm.Mesh</a></li>
 <li class="toctree-l4"><a class="reference internal" href="MeshFace.html">rhino3dm.MeshFace</a></li>
@@ -230,6 +240,7 @@
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotColorSource.html">rhino3dm.ObjectPlotColorSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotWeightSource.html">rhino3dm.ObjectPlotWeightSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectSectionAttributesSource.html">rhino3dm.ObjectSectionAttributesSource</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ObjectSectionFillRule.html">rhino3dm.ObjectSectionFillRule</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectType.html">rhino3dm.ObjectType</a></li>
 <li class="toctree-l4"><a class="reference internal" href="OrdinateDimension.html">rhino3dm.OrdinateDimension</a></li>
 <li class="toctree-l4"><a class="reference internal" href="PageSettings.html">rhino3dm.PageSettings</a></li>
@@ -261,7 +272,11 @@
 <li class="toctree-l4"><a class="reference internal" href="RevSurface.html">rhino3dm.RevSurface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="RhinoMath.html">rhino3dm.RhinoMath</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SafeFrame.html">rhino3dm.SafeFrame</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionBackgroundFillMode.html">rhino3dm.SectionBackgroundFillMode</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SectionLabelStyle.html">rhino3dm.SectionLabelStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionStyle.html">rhino3dm.SectionStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Shapes.html">rhino3dm.Shapes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Sizes.html">rhino3dm.Sizes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Skylight.html">rhino3dm.Skylight</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Sphere.html">rhino3dm.Sphere</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SphereSphereIntersection.html">rhino3dm.SphereSphereIntersection</a></li>
@@ -413,6 +428,23 @@
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="Arc.DerivativeAt">
+<span class="sig-name descname"><span class="pre">DerivativeAt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">derivative</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></span><a class="headerlink" href="#Arc.DerivativeAt" title="Link to this definition"></a></dt>
+<dd><p>Determines the value of the Nth derivative at a parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>derivative</strong> – Which order of derivative is wanted.</p></li>
+<li><p><strong>t</strong> – Arc parameter (in radians) at which to evaluate the derivative.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The derivative of the arc at the given parameter.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="Arc.EpsilonEquals">
 <span class="sig-name descname"><span class="pre">EpsilonEquals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#Arc" title="Arc"><span class="pre">Arc</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Arc.EpsilonEquals" title="Link to this definition"></a></dt>
 <dd><p>Check that all values in other are within epsilon of the values in this</p>
@@ -428,6 +460,37 @@
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if obj is equal to this arc; otherwise false.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="Arc.IsInPlane">
+<span class="sig-name descname"><span class="pre">IsInPlane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plane</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Plane.html#Plane" title="Plane"><span class="pre">Plane</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Arc.IsInPlane" title="Link to this definition"></a></dt>
+<dd><p>Evaluates whether or not the circle that is coincident with this arc is co-planar with a given plane.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>plane</strong> – Plane.</p></li>
+<li><p><strong>tolerance</strong> – Tolerance to use.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the arc’s circle is co-planar with the given plane within tolerance.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="Arc.IsLinear">
+<span class="sig-name descname"><span class="pre">IsLinear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Arc.IsLinear" title="Link to this definition"></a></dt>
+<dd><p>Determines whether this arc is close enough to its chord to be treated as a line.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tolerance</strong> – The tolerance to use.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the arc is within tolerance of its chord and the chord is longer than tolerance.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -450,6 +513,30 @@
 <dt class="sig sig-object py" id="Arc.Reverse">
 <span class="sig-name descname"><span class="pre">Reverse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#Arc.Reverse" title="Link to this definition"></a></dt>
 <dd><p>Reverses the orientation of the arc. Changes the domain from [a,b] to [-b,-a].</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="Arc.Rotate">
+<span class="sig-name descname"><span class="pre">Rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sinAngle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cosAngle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Arc.Rotate" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">Rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sinAngle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cosAngle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">Rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">angle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">Rotate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">angle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span></dt>
+<dd><p>Rotates the arc around an axis that starts at the provided point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>angle</strong> – Angle (in radians) of the rotation.</p></li>
+<li><p><strong>axis</strong> – Rotation axis.</p></li>
+<li><p><strong>point</strong> – Rotation anchor point.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true on success, false on failure.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -484,6 +571,20 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>xform</strong> – Transformations to apply. Note that arcs cannot handle non-euclidean transformations.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true on success, false on failure.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="Arc.Translate">
+<span class="sig-name descname"><span class="pre">Translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Arc.Translate" title="Link to this definition"></a></dt>
+<dd><p>Moves the arc.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>delta</strong> – Translation vector.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true on success, false on failure.</p>
@@ -589,6 +690,12 @@
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="Arc.Normal">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Normal</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="Vector3d.html#Vector3d" title="Vector3d"><span class="pre">Vector3d</span></a></em><a class="headerlink" href="#Arc.Normal" title="Link to this definition"></a></dt>
+<dd><p>Gets the normal vector for this arc.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="Arc.Plane">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Plane</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="Plane.html#Plane" title="Plane"><span class="pre">Plane</span></a></em><a class="headerlink" href="#Arc.Plane" title="Link to this definition"></a></dt>
 <dd><p>Gets or sets the plane in which this arc lies.</p>
@@ -598,6 +705,30 @@
 <dt class="sig sig-object py" id="Arc.Radius">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Radius</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#Arc.Radius" title="Link to this definition"></a></dt>
 <dd><p>Gets or sets the radius of this arc.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="Arc.SectorArea">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SectorArea</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#Arc.SectorArea" title="Link to this definition"></a></dt>
+<dd><p>Gets the area of the arc’s sector. The sector is the region bounded by the arc and the line segments from the center to the arc’s start and end points.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="Arc.SectorAreaCentroid">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SectorAreaCentroid</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></em><a class="headerlink" href="#Arc.SectorAreaCentroid" title="Link to this definition"></a></dt>
+<dd><p>Gets the area centroid of the arc’s sector. The sector is the region bounded by the arc and the line segments from the center to the arc’s start and end points.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="Arc.SegmentArea">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SegmentArea</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#Arc.SegmentArea" title="Link to this definition"></a></dt>
+<dd><p>Gets the area of the arc’s segment. The segment is the region bounded by the arc and the line segment from the arc’s end point to its start point.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="Arc.SegmentAreaCentroid">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">SegmentAreaCentroid</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></em><a class="headerlink" href="#Arc.SegmentAreaCentroid" title="Link to this definition"></a></dt>
+<dd><p>Gets the area centroid of the arc’s segment. The segment is the region bounded by the arc and the line segment from the arc’s end point to its start point.</p>
 </dd></dl>
 
 <dl class="py property">

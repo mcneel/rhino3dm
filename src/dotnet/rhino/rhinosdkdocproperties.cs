@@ -2,6 +2,7 @@
 using Rhino.Runtime.InteropWrappers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 #if RHINO_SDK
 namespace Rhino.DocObjects.Tables
@@ -1170,6 +1171,309 @@ namespace Rhino.DocObjects.Tables
     }
   }
 
+  /// <summary>
+  /// All named selections in a Rhino document.
+  /// </summary>
+  /// <remarks>
+  /// A named selection is a saved set of objects, sub-objects (such as Brep faces or SubD components) and grips,
+  /// as listed in the Named Selections panel. Names are not case-sensitive, and more than one named selection
+  /// can have the same name; functions that take a name act on all of them.
+  /// </remarks>
+  public sealed class NamedSelectionTable
+  {
+    private readonly RhinoDoc m_doc;
+
+    internal NamedSelectionTable(RhinoDoc doc)
+    {
+      m_doc = doc;
+    }
+
+    /// <summary>
+    /// Document that owns this table.
+    /// </summary>
+    /// <since>9.3</since>
+    public RhinoDoc Document => m_doc;
+
+    /// <summary>
+    /// Number of named selections in the document.
+    /// </summary>
+    /// <since>9.3</since>
+    public int Count => Names.Length;
+
+    /// <summary>
+    /// Names of the named selections in the document, in the order the Named Selections panel lists them.
+    /// A name appears once for each named selection that has it.
+    /// </summary>
+    /// <since>9.3</since>
+    public string[] Names => Runtime.NamedSelections.Service()?.Names(m_doc) ?? Array.Empty<string>();
+
+    /// <summary>
+    /// Saves the currently selected objects, sub-objects and grips as a named selection.
+    /// Replaces the contents of any named selection with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <returns>true if the named selection was saved; false if nothing is selected.</returns>
+    /// <since>9.3</since>
+    public bool Save(string name)
+    {
+      return Runtime.NamedSelections.Service()?.Save(m_doc, name, true) ?? false;
+    }
+
+    /// <summary>
+    /// Saves objects, sub-objects and grips as a named selection without selecting them.
+    /// Replaces the contents of any named selection with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objRefs">
+    /// Whole objects as ObjRef(doc, objectId), sub-objects as ObjRef(doc, objectId, componentIndex)
+    /// (for example a Brep face or a SubD vertex), and grips as ObjRef(gripObject).
+    /// Sub-objects the object doesn't have are skipped.
+    /// </param>
+    /// <returns>true if the named selection was saved; false if none of the objects or sub-objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Save(string name, IEnumerable<ObjRef> objRefs)
+    {
+      return Record(name, objRefs, true);
+    }
+
+    /// <summary>
+    /// Saves whole objects as a named selection without selecting them.
+    /// Replaces the contents of any named selection with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objects">Objects to save. Grip objects are saved as grips.</param>
+    /// <returns>true if the named selection was saved; false if none of the objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Save(string name, IEnumerable<RhinoObject> objects)
+    {
+      return Record(name, objects, true);
+    }
+
+    /// <summary>
+    /// Saves whole objects, given by id, as a named selection without selecting them.
+    /// Replaces the contents of any named selection with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objectIds">Ids of the objects to save.</param>
+    /// <returns>true if the named selection was saved; false if none of the objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Save(string name, IEnumerable<Guid> objectIds)
+    {
+      return Record(name, objectIds, true);
+    }
+
+    /// <summary>
+    /// Adds the currently selected objects, sub-objects and grips to a named selection.
+    /// Creates the named selection if there is none with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <returns>true if the objects were added; false if nothing is selected.</returns>
+    /// <since>9.3</since>
+    public bool Append(string name)
+    {
+      return Runtime.NamedSelections.Service()?.Save(m_doc, name, false) ?? false;
+    }
+
+    /// <summary>
+    /// Adds objects, sub-objects and grips to a named selection without selecting them.
+    /// Creates the named selection if there is none with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objRefs">
+    /// Whole objects as ObjRef(doc, objectId), sub-objects as ObjRef(doc, objectId, componentIndex)
+    /// (for example a Brep face or a SubD vertex), and grips as ObjRef(gripObject).
+    /// Sub-objects the object doesn't have are skipped.
+    /// </param>
+    /// <returns>true if the objects were added; false if none of the objects or sub-objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Append(string name, IEnumerable<ObjRef> objRefs)
+    {
+      return Record(name, objRefs, false);
+    }
+
+    /// <summary>
+    /// Adds whole objects to a named selection without selecting them.
+    /// Creates the named selection if there is none with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objects">Objects to add. Grip objects are added as grips.</param>
+    /// <returns>true if the objects were added; false if none of the objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Append(string name, IEnumerable<RhinoObject> objects)
+    {
+      return Record(name, objects, false);
+    }
+
+    /// <summary>
+    /// Adds whole objects, given by id, to a named selection without selecting them.
+    /// Creates the named selection if there is none with this name.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <param name="objectIds">Ids of the objects to add.</param>
+    /// <returns>true if the objects were added; false if none of the objects are in the document.</returns>
+    /// <since>9.3</since>
+    public bool Append(string name, IEnumerable<Guid> objectIds)
+    {
+      return Record(name, objectIds, false);
+    }
+
+    private bool Record(string name, IEnumerable<ObjRef> objRefs, bool replace)
+    {
+      if (objRefs == null)
+        return false;
+      return Runtime.NamedSelections.Service()?.Save(m_doc, name, objRefs, replace) ?? false;
+    }
+
+    private bool Record(string name, IEnumerable<RhinoObject> objects, bool replace) =>
+      objects != null && RecordAndDispose(name, objects.Where(o => o != null).Select(o => new ObjRef(o)).ToList(), replace);
+
+    private bool Record(string name, IEnumerable<Guid> objectIds, bool replace) =>
+      objectIds != null && RecordAndDispose(name, objectIds.Select(id => new ObjRef(m_doc, id)).ToList(), replace);
+
+    private bool RecordAndDispose(string name, List<ObjRef> objRefs, bool replace)
+    {
+      try
+      {
+        return Record(name, objRefs, replace);
+      }
+      finally
+      {
+        foreach (var objRef in objRefs)
+          objRef.Dispose();
+      }
+    }
+
+    /// <summary>
+    /// Gets the objects, sub-objects and grips saved in a named selection, without selecting them.
+    /// </summary>
+    /// <param name="name">
+    /// Name of the named selection. Not case-sensitive.
+    /// Use "Name::Group" to get only one group of it, where Group is a row under the name in the
+    /// Named Selections panel, for example "Selection01::curve".
+    /// </param>
+    /// <returns>
+    /// Whole objects (no component index), sub-objects (object and component index) and grips (grip objects).
+    /// Empty if there is no named selection with this name. Objects no longer in the document are left out.
+    /// </returns>
+    /// <remarks>Turns on the grips of objects whose grips are in the named selection, as selecting it does.</remarks>
+    /// <since>9.3</since>
+    public ObjRef[] Objects(string name)
+    {
+      return Runtime.NamedSelections.Service()?.Objects(m_doc, name) ?? Array.Empty<ObjRef>();
+    }
+
+    /// <summary>
+    /// Selects the objects, sub-objects and grips saved in a named selection.
+    /// Unselects everything else first.
+    /// </summary>
+    /// <param name="name">
+    /// Name of the named selection. Not case-sensitive.
+    /// Use "Name::Group" to select only one group of it, where Group is a row under the name in the
+    /// Named Selections panel, for example "Selection01::curve".
+    /// </param>
+    /// <returns>Number of named selections with this name that were selected; 0 if there is none.</returns>
+    /// <since>9.3</since>
+    public int Select(string name)
+    {
+      return Runtime.NamedSelections.Service()?.Select(m_doc, name) ?? 0;
+    }
+
+    /// <summary>
+    /// Deletes the named selections with this name. The objects in them are not deleted.
+    /// </summary>
+    /// <param name="name">Name of the named selection. Not case-sensitive.</param>
+    /// <returns>true if a named selection was deleted; false if there is none with this name.</returns>
+    /// <since>9.3</since>
+    public bool Delete(string name)
+    {
+      return Runtime.NamedSelections.Service()?.Delete(m_doc, name) ?? false;
+    }
+
+    /// <summary>
+    /// Renames the named selections with this name.
+    /// </summary>
+    /// <param name="oldName">Current name of the named selection. Not case-sensitive.</param>
+    /// <param name="newName">New name. Another named selection may already have it.</param>
+    /// <returns>true if a named selection was renamed; false if there is none with the current name.</returns>
+    /// <since>9.3</since>
+    public bool Rename(string oldName, string newName)
+    {
+      return Runtime.NamedSelections.Service()?.Rename(m_doc, oldName, newName) ?? false;
+    }
+  }
+
+}
+
+namespace Rhino.Runtime
+{
+  /// <summary>
+  /// Internal class used by <see cref="DocObjects.Tables.NamedSelectionTable"/> to access the <see cref="INamedSelectionsService"/> instance.
+  /// </summary>
+  internal static class NamedSelections
+  {
+    private static readonly Guid PluginId = new Guid("02BF604D-799C-4CC2-830E-8D72F21B14B7");
+    private static readonly object Lock = new object();
+
+    /// <summary>
+    /// Get the Commands plug-in and pass back the named selections interface
+    /// </summary>
+    public static INamedSelectionsService Service()
+    {
+      lock (Lock)
+      {
+        object obj = RhinoApp.GetPlugInObject(PluginId);
+        return obj as INamedSelectionsService;
+      }
+    }
+  }
+
+  /// <summary>
+  /// Internal interface used by <see cref="DocObjects.Tables.NamedSelectionTable"/>.
+  /// </summary>
+  public interface INamedSelectionsService
+  {
+    /// <summary>
+    /// Names of the named selections in the document.
+    /// </summary>
+    /// <since>9.3</since>
+    string[] Names(RhinoDoc doc);
+
+    /// <summary>
+    /// Saves the selected objects as a named selection.
+    /// </summary>
+    /// <since>9.3</since>
+    bool Save(RhinoDoc doc, string name, bool replace);
+
+    /// <summary>
+    /// Saves objects, sub-objects and grips as a named selection.
+    /// </summary>
+    /// <since>9.3</since>
+    bool Save(RhinoDoc doc, string name, IEnumerable<DocObjects.ObjRef> objRefs, bool replace);
+
+    /// <summary>
+    /// The objects, sub-objects and grips of the named selections with this name.
+    /// </summary>
+    /// <since>9.3</since>
+    DocObjects.ObjRef[] Objects(RhinoDoc doc, string name);
+
+    /// <summary>
+    /// Selects the named selections with this name.
+    /// </summary>
+    /// <since>9.3</since>
+    int Select(RhinoDoc doc, string name);
+
+    /// <summary>
+    /// Deletes the named selections with this name.
+    /// </summary>
+    /// <since>9.3</since>
+    bool Delete(RhinoDoc doc, string name);
+
+    /// <summary>
+    /// Renames the named selections with this name.
+    /// </summary>
+    /// <since>9.3</since>
+    bool Rename(RhinoDoc doc, string oldName, string newName);
+  }
 }
 
 #endif

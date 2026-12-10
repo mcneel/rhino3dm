@@ -85,6 +85,8 @@ sealed class Sources
             if (!_text.TryGetValue(file, out var text))
                 _text[file] = text = File.ReadAllText(file);
             root = CSharpSyntaxTree.ParseText(text, options).GetRoot();
+            if (options == Portable)
+                root = KeepAliveLists.Drop(LambdaHelpers.Inline(root));
             _roots[(file, options)] = root;
         }
         return root;

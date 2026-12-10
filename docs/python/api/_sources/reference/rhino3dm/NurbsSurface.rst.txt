@@ -10,6 +10,28 @@ rhino3dm.NurbsSurface
    Represents a Non Uniform Rational B-Splines (NURBS) surface.
 
 
+   .. py:method:: ChangeClosedSurfaceSeam(direction: int, t: float) -> bool
+
+      If this surface is closed in a direction, modifies it so that the seam is at a given parameter.
+
+      :param direction: 0 for the u direction, 1 for the v direction.
+      :param t: Parameter of the new seam. The surface's domain in this direction will start at t.
+
+      :returns: true on success, false if the surface is not closed in this direction or on failure.
+
+
+
+   .. py:method:: CollapseSide(side: IsoStatus, point: Point3d) -> bool
+
+      Moves all of the control points along one side of the surface to a single point, collapsing that side. For a rational surface, set the weights of those control points first.
+
+      :param side: ``IsoStatus.West``, ``IsoStatus.South``, ``IsoStatus.East`` or ``IsoStatus.North``.
+      :param point: The point to collapse the side to. If ``Point3d.Unset``, a corner is used: south-west for South, south-east for East, north-east for North and north-west for West.
+
+      :returns: true on success, false on failure.
+
+
+
    .. py:method:: CopyFrom(other: NurbsSurface) -> None
 
       Copies this NURBS surface from another NURBS surface.
@@ -118,6 +140,29 @@ rhino3dm.NurbsSurface
       :param desiredDegree: The desired degree. Degrees should be number between and including 1 and 11.
 
       :returns: true on success, false on failure.
+
+
+
+   .. py:method:: IsClosable(direction: int, tolerance: float, minimumAbsoluteSize: float, minimumRelativeSize: float) -> bool
+                  IsClosable(direction: int, tolerance: float) -> bool
+
+      Decides if it makes sense to close off this surface in a direction by moving its end to its start, based on the start-end gap and the sizes of the isocurves.
+
+      :param direction: 0 for the u direction, 1 for the v direction.
+      :param tolerance: Maximum allowable distance between start and end. If start - end gap is greater than tolerance, this function will return false.
+
+      :returns: true if the surface can be closed. Periodic and unclamped surfaces are not closable.
+
+
+
+   .. py:method:: MakeClosed(direction: int, tolerance: float) -> bool
+
+      Closes this surface in a direction by moving the control points at its start and end to their average, if they are all within tolerance of each other. The knots at both ends are clamped. A surface that is already closed in this direction is left as is.
+
+      :param direction: 0 for the u direction, 1 for the v direction.
+      :param tolerance: Maximum allowable distance between corresponding start and end control points.
+
+      :returns: true if the surface is closed in this direction. On failure, the surface is unchanged.
 
 
 

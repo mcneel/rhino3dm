@@ -16,10 +16,17 @@ public:
   bool Gen_Append(BND_Arc arc) const;
   bool Gen_Append_2(const BND_Curve* curve) const;
   bool Gen_AppendSegment(const BND_Curve* curve) const;
+  bool Gen_CloseGap(int gapIndex) const;
+  int Gen_CloseGaps() const;
+  int Gen_FindNextGap(int segmentIndex) const;
   bool Gen_HasGap() const;
+  bool Gen_HasGapAt(int segmentIndex) const;
+  bool Gen_InsertSegment(int index, const BND_Curve* curve) const;
   bool Gen_IsNested() const;
   double Gen_PolyCurveParameter(int segmentIndex, double segmentCurveParameter) const;
+  bool Gen_Prepend(const BND_Curve* curve) const;
   bool Gen_RemoveNesting() const;
+  bool Gen_RemoveSegment(int index) const;
   int Gen_SegmentCount() const;
   class BND_Curve* Gen_SegmentCurve(int index) const;
   ON_Object* RH3DM_SubR_Gen_SegmentCurve(int index, bool nonconst) const;
@@ -31,6 +38,7 @@ public:
   RH3DM_ARR Gen_Explode() const;
   class BND_PolyCurve* Gen_DuplicatePolyCurve() const;
   class BND_PolyCurve* Gen_Duplicate() const override;
+  bool Gen_PrependSegment(const BND_Curve* curve) const;
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
   bool Gen_Append_3(BND_Line line) const;
 };

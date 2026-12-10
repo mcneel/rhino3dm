@@ -17,6 +17,8 @@ struct BND_Polyline : public BND_Point3dList
   BND_Polyline(const std::vector<BND_Point3d>& collection);
   static BND_Polyline* PolyLineFromNativeArray(RH3DM_Points& pts);
   bool IsValid() const;
+  bool IsValidWithinTolerance(double tolerance) const;
+  static bool PointsCoincide(BND_Point3d a, BND_Point3d b, double tolerance);
   int SegmentCount() const;
   bool IsClosed() const;
   bool IsClosedWithinTolerance(double tolerance) const;
@@ -25,9 +27,13 @@ struct BND_Polyline : public BND_Point3dList
   BND_Line SegmentAt(int index) const;
   BND_Point3d PointAt(double t) const;
   BND_Vector3d TangentAt(double t) const;
+  BND_Vector3d DerivativeAt(double t) const;
+  BND_Vector3d SegmentDirection(int index) const;
+  BND_Vector3d SegmentTangent(int index) const;
   BND_Polyline* Trim(BND_Interval domain) const;
   BND_Point3d ClosestPoint(BND_Point3d testPoint) const;
   double ClosestParameter(BND_Point3d testPoint) const;
+  double ClosestParameter(BND_Point3d testPoint, int startSegmentIndex, int endSegmentIndex) const;
   std::vector<BND_Line> GetSegments() const;
   BND_NurbsCurve* ToNurbsCurve() const;
   BND_PolylineCurve* ToPolylineCurve() const;

@@ -39,6 +39,7 @@ struct BND_Line
   BND_Vector3d Direction() const;
   BND_Vector3d UnitTangent() const;
   BND_BoundingBox BoundingBox() const;
+  double MaximumCoordinate() const;
   bool Equals(BND_Line other) const;
   bool EpsilonEquals(BND_Line other, double epsilon) const;
   std::wstring ToString() const;
@@ -51,6 +52,8 @@ struct BND_Line
   double MinimumDistanceTo(BND_Line testLine);
   double MaximumDistanceTo(BND_Point3d testPoint);
   double MaximumDistanceTo(BND_Line testLine);
+  bool IsFartherThan(double distance, BND_Point3d testPoint);
+  bool IsFartherThan(double distance, BND_Line testLine);
   bool Transform(BND_Transform xform);
   BND_Point3d PointAtLength(double distance) const;
   bool Extend(double startLength, double endLength);
@@ -60,6 +63,7 @@ struct BND_Line
   bool ExtendThroughBox(BND_Box box, double additionalLength);
   bool ExtendThroughPointSet(const std::vector<BND_Point3d>& pts, double additionalLength);
   bool TryGetPlane(BND_Plane& plane);
+  bool TryGetPlane(BND_Plane& plane, double tolerance);
 };
 
 bool operator==(BND_Line a, BND_Line b);

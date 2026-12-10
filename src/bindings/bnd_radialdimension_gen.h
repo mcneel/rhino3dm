@@ -46,6 +46,7 @@ public:
   static BND_RadialDimension* Gen_Create(const BND_DimensionStyle& dimStyle, RH3DM_AnnotationType dimtype, BND_Plane plane, BND_Point3d centerpoint, BND_Point3d radiuspoint, BND_Point3d dimlinepoint);
   BND_TUPLE Gen_GetDisplayLines(const BND_DimensionStyle& style, double scale) const;
   bool Gen_GetDisplayLines_out(const BND_DimensionStyle& style, double scale, std::vector<BND_Line>& lines) const;
+  std::wstring Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const;
   BND_TUPLE Gen_GetTextRectangle() const;
   bool Gen_GetTextRectangle_out(std::vector<BND_Point3d>& corners) const;
   bool Gen_IsDiameterDimension() const;

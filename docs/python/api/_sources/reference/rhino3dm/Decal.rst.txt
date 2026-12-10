@@ -6,6 +6,11 @@ rhino3dm.Decal
    Represents a decal, or a picture that can be moved on an object.
 
 
+   .. py:method:: Create(createParams: DecalCreateParams) -> Decal
+      :staticmethod:
+
+
+
    .. py:method:: GetTextureMapping() -> TextureMapping
 
       Gets the Texture Mapping of the decal.

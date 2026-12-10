@@ -5,6 +5,7 @@
 #include "bnd_commonobject_gen.h"
 #include "bnd_file3dmlayertable_gen.h"
 #include "bnd_modelcomponent_gen.h"
+#include "bnd_sectionstyle_gen.h"
 #include "bnd_commonobject.h"
 
 BND_Layer::BND_Layer()
@@ -55,6 +56,11 @@ std::wstring BND_Layer::Gen_Description() const {
   CRhCmnStringHolder holder_out;
   ON_Layer_GetDescription(RH3DM_Const(), &holder_out);
   return RH3DM_W(holder_out);
+}
+
+class BND_SectionStyle* BND_Layer::Gen_GetCustomSectionStyle() const {
+  ON_SectionStyle* rc = ON_Layer_GetCustomSectionStyle(RH3DM_Const());
+  return rc ? RH3DM_Wrap_SectionStyle(rc) : nullptr;
 }
 
 bool BND_Layer::Gen_GetPersistentLocking() const {
@@ -327,14 +333,17 @@ std::wstring BND_Layer::Gen_Name() const {
   return BND_ModelComponent::Gen_Name();
 }
 
+void BND_Layer::Gen_SetCustomSectionStyle(const BND_SectionStyle& sectionStyle) {
+  void* ptr_this = ((void*)(RH3DM_NonConst()));
+  void* const_ptr_sectionstyle = ([](const BND_SectionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&sectionStyle);
+  ON_Layer_SetCustomSectionStyle(RH3DM_IP(ptr_this), RH3DM_IP(const_ptr_sectionstyle));
+  Gen_InternalCommitChanges();
+}
+
 bool BND_Layer::Gen_SetUserString(std::wstring key, std::wstring value) const {
   auto rc = Gen__SetUserString(key, value);
   Gen_InternalCommitChanges();
   return rc;
-}
-
-int BND_Layer::Gen_SortIndex() const {
-  return -1;
 }
 
 void BND_Layer::Gen_set_LayerIndex(int value) {
@@ -414,6 +423,7 @@ void initGenLayer(rh3dmpymodule& m)
       .def("DeletePerViewportVisible", &BND_Layer::Gen_DeletePerViewportVisible, py::arg("viewportId"))
       .def("DeletePlotColor", &BND_Layer::Gen_DeletePlotColor)
       .def_prop_rw("Description", &BND_Layer::Gen_Description, &BND_Layer::Gen_set_Description)
+      .def("GetCustomSectionStyle", &BND_Layer::Gen_GetCustomSectionStyle)
       .def("GetPersistentLocking", &BND_Layer::Gen_GetPersistentLocking)
       .def("GetPersistentVisibility", &BND_Layer::Gen_GetPersistentVisibility)
       .def("GetUserString", &BND_Layer::Gen_GetUserString, py::arg("key"))
@@ -458,8 +468,8 @@ void initGenLayer(rh3dmpymodule& m)
       .def_prop_ro("IsReference", &BND_Layer::Gen_IsReference)
       .def_prop_rw("LayerIndex", &BND_Layer::Gen_LayerIndex, &BND_Layer::Gen_set_LayerIndex)
       .def_prop_rw("Name", &BND_Layer::Gen_Name, &BND_Layer::Gen_set_Name)
+      .def("SetCustomSectionStyle", &BND_Layer::Gen_SetCustomSectionStyle, py::arg("sectionStyle"))
       .def("SetUserString", &BND_Layer::Gen_SetUserString, py::arg("key"), py::arg("value"))
-      .def_prop_ro("SortIndex", &BND_Layer::Gen_SortIndex)
       .def_prop_ro("FullPath", &BND_Layer::Gen_FullPath)
       .def("ToString", &BND_Layer::Gen_ToString)
       .def("__str__", &BND_Layer::Gen_ToString)
@@ -495,7 +505,6 @@ void initGenLayer(void)
       .property("isReference", &BND_Layer::Gen_IsReference)
       .property("layerIndex", &BND_Layer::Gen_LayerIndex, &BND_Layer::Gen_set_LayerIndex)
       .property("name", &BND_Layer::Gen_Name, &BND_Layer::Gen_set_Name)
-      .property("sortIndex", &BND_Layer::Gen_SortIndex)
       .property("fullPath", &BND_Layer::Gen_FullPath)
       .function("copyAttributesFrom", &BND_Layer::Gen_CopyAttributesFrom)
       .function("default", &BND_Layer::Gen_Default)
@@ -506,6 +515,7 @@ void initGenLayer(void)
       .function("deletePerViewportSettings", &BND_Layer::Gen_DeletePerViewportSettings)
       .function("deletePerViewportVisible", &BND_Layer::Gen_DeletePerViewportVisible)
       .function("deletePlotColor", &BND_Layer::Gen_DeletePlotColor)
+      .function("getCustomSectionStyle", &BND_Layer::Gen_GetCustomSectionStyle, allow_raw_pointers())
       .function("getPersistentLocking", &BND_Layer::Gen_GetPersistentLocking)
       .function("getPersistentVisibility", &BND_Layer::Gen_GetPersistentVisibility)
       .function("getUserString", &BND_Layer::Gen_GetUserString)
@@ -530,6 +540,7 @@ void initGenLayer(void)
       .function("commitChanges", &BND_Layer::Gen_CommitChanges)
       .function("deleteAllUserStrings", &BND_Layer::Gen_DeleteAllUserStrings)
       .function("equals", &BND_Layer::Gen_Equals)
+      .function("setCustomSectionStyle", &BND_Layer::Gen_SetCustomSectionStyle)
       .function("setUserString", &BND_Layer::Gen_SetUserString)
       .function("toString", &BND_Layer::Gen_ToString)
       .function("getUserStrings", optional_override([](const BND_Layer& s) { return RH3DM_UserStrings(s.RH3DM_ObjPtr()); }))
