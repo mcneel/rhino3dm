@@ -9,6 +9,19 @@ rhino3dm.BrepLoop
    Represent a single loop in a Brep object. A loop is composed of a list of trim curves.
 
 
+   .. py:method:: CreateExtrusion(pathCurve: Curve, cap: bool) -> Brep
+
+      Extrudes this loop along a path. Each trim of the loop that has an edge becomes a side face.
+
+      The caller is responsible for making sure the result does not self-intersect.
+
+      :param pathCurve: The path to extrude along. The side faces follow the shape of the curve, and the cap face is moved from the start of the curve to its end.
+      :param cap: If true and this is an outer or inner loop, the extrusion is capped with a translated copy of the face's surface, trimmed by a copy of this loop only.
+
+      :returns: A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
+
+
+
    .. py:method:: To2dCurve() -> Curve
 
       Create a 2d curve that traces the entire loop

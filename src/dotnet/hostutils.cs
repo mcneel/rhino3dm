@@ -58,9 +58,31 @@ namespace Rhino.Runtime
     public NotLicensedException(string message, Exception inner) : base(message, inner) { }
 
 #if RHINO_SDK
+    // RH-100486: why licensing failed, when known (recorded on Linux only). Included in the
+    // NotLicensedException message.
+    internal static string LastLicensingFailure;
+
+    // RH-100486: on Linux, nothing listens to HostUtils.ExceptionReport while RhinoCore starts.
+    // Records the reason for the exception message and prints it to stderr.
+    internal static void RecordLicensingFailure(Exception ex)
+    {
+      if (ex == null || !HostUtils.RunningOnLinux)
+        return;
+      // Skip wrapper exceptions only: the first real one names the path, its inner ones don't.
+      var root = ex;
+      while (root.InnerException != null &&
+             (root is TypeInitializationException || root is TargetInvocationException || root is AggregateException))
+        root = root.InnerException;
+      LastLicensingFailure = $"{root.GetType().Name}: {root.Message}";
+      try { Console.Error.WriteLine($"Rhino licensing failed: {LastLicensingFailure}"); }
+      catch { }
+    }
+
     internal static void ThrowNotLicensedException(object sender, NamedParametersEventArgs args)
     {
-      throw new NotLicensedException();
+      if (string.IsNullOrEmpty(LastLicensingFailure))
+        throw new NotLicensedException();
+      throw new NotLicensedException($"Rhino is not licensed. Licensing failed: {LastLicensingFailure}");
     }
 #endif
   }
@@ -1754,6 +1776,14 @@ namespace Rhino.Runtime
     {
       get
       {
+        // GetCurrentProcessInfo always reports "Rhino" on Mac, so ask RhinoCore how it was started.
+        if (RunningOnOSX)
+        {
+          try { return !InProcess.Interop.StartedAsRhinoExe(); }
+          catch (DllNotFoundException) { return true; } // no RhinoCore loaded, so not Rhino.app
+          catch (EntryPointNotFoundException) { return true; }
+        }
+
         string processName;
         Version processVersion;
         GetCurrentProcessInfo(out processName, out processVersion);
@@ -2193,16 +2223,6 @@ namespace Rhino.Runtime
       string rhino_common_location = typeof(HostUtils).Assembly.Location;
       directories.Add(System.IO.Path.GetDirectoryName(rhino_common_location));
       directories.AddRange(PlugIn.GetInstalledPlugInFolders());
-
-      // 6 May 2020 S. Baer
-      // It seems like there are cases where Grasshopper isn't getting picked up as an installed
-      // plug-in on OSX at start. Just tell the resolver "this is a good place to look"
-      if(HostUtils.RunningOnOSX)
-      {
-        string rhinoCommonDir = System.IO.Path.GetDirectoryName(rhino_common_location);
-        string grasshopperDirectory = System.IO.Path.Combine(rhinoCommonDir, "ManagedPlugIns", "GrasshopperPlugin.rhp");
-        directories.Add(grasshopperDirectory);
-      }
 
       // 3 June 2019 S. Baer (RH-48975)
       // Add the grasshopper components directory so we can find galapagos and kangaroosolver
@@ -3053,7 +3073,22 @@ namespace Rhino.Runtime
 
     #region Events
     /// <summary>
-    /// Safetly invokes (catching exceptions) the method represented by the provided <paramref name="handler"/>.
+    /// Safely invokes (catching exceptions) the method represented by the provided <paramref name="handler"/>.
+    /// </summary>
+    /// <param name="handler">Event handler</param>
+    /// <param name="args">Event args</param>
+    /// <remarks>All handlers will be called even one of it throws an exception.</remarks>
+    internal static void SafeInvoke(this Delegate handler, params object[] args)
+    {
+      foreach (var h in handler.GetInvocationList())
+      {
+        try { h.DynamicInvoke(args); }
+        catch (Exception ex) { ExceptionReport(ex.InnerException ?? ex); }
+      }
+    }
+
+    /// <summary>
+    /// Safely invokes (catching exceptions) the method represented by the provided <paramref name="handler"/>.
     /// </summary>
     /// <param name="handler">Event handler</param>
     /// <param name="sender">Event sender</param>
@@ -4668,7 +4703,7 @@ namespace Rhino.Runtime
     /// <since>5.0</since>
     public static PlugIn CreatePlugIn(Type pluginType, bool printDebugMessages)
     {
-      return CreatePlugIn(pluginType, pluginType.Assembly, printDebugMessages, false);
+      return CreatePlugIn(pluginType, pluginType.Assembly, printDebugMessages, false, out _);
     }
 
     /// <summary>
@@ -4678,9 +4713,11 @@ namespace Rhino.Runtime
     /// <param name="pluginAssembly"></param>
     /// <param name="printDebugMessages">true if debug messages should be printed.</param>
     /// <param name="useRhinoDotNet"></param>
+    /// <param name="error">The exception thrown while constructing the plug-in, if any.</param>
     /// <returns>A new plug-in instance.</returns>
-    internal static PlugIn CreatePlugIn(Type pluginType, System.Reflection.Assembly pluginAssembly, bool printDebugMessages, bool useRhinoDotNet)
+    internal static PlugIn CreatePlugIn(Type pluginType, System.Reflection.Assembly pluginAssembly, bool printDebugMessages, bool useRhinoDotNet, out Exception error)
     {
+      error = null;
       if (null == pluginType || !typeof(PlugIn).IsAssignableFrom(pluginType))
         return null;
 
@@ -4703,7 +4740,7 @@ namespace Rhino.Runtime
         plugin_name = pluginAssembly.GetName().Name;
       string plugin_version = pluginAssembly.GetName().Version.ToString();
 
-      PlugIn plugin = PlugIn.Create(pluginType, plugin_name, plugin_version, useRhinoDotNet, pluginAssembly);
+      PlugIn plugin = PlugIn.Create(pluginType, plugin_name, plugin_version, useRhinoDotNet, pluginAssembly, out error);
 
       if (plugin == null)
         return null;

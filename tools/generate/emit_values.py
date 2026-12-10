@@ -143,6 +143,9 @@ def emit_valuetypes(vt, blocks):
         'template <class A> inline int RH3DM_Sign(A a) { return (a > A(0)) - (a < A(0)); }',
         'inline bool RH3DM_IsPosInf(double x) { return std::isinf(x) && x > 0; }',
         'inline bool RH3DM_IsNegInf(double x) { return std::isinf(x) && x < 0; }',
+        '// a.CompareTo(b) of numbers: NaN sorts before everything and equals NaN, as in .NET',
+        'template <class T> inline int RH3DM_CompareTo(T a, T b)',
+        '{ if (a < b) return -1; if (a > b) return 1; if (a == b) return 0; return a != a ? (b != b ? 0 : -1) : 1; }',
         '',
         '// Native calls from translated bodies pass structs the way the .NET',
         '// marshaller does: `this`/refs as pointers, values by their bits. The',
@@ -249,7 +252,9 @@ def emit_valuetypes(vt, blocks):
                 b = by_cs_t.get(b.get('Base'))
         for f in t['Fields']:
             # a data class field carries RhinoCommon's initializer (G64)
-            init = (' = ' + f['Init']) if f.get('Init') else (' = 0' if not f['Type'].startswith(('BND_', 'RH3DM_', 'std::')) else '')
+            init = (' = ' + f['Init']) if f.get('Init') else (' = 0' if not f['Type'].startswith(('BND_', 'RH3DM_', 'std::')) else
+                                                              # an enum field C# leaves at its default: 0 (G159)
+                                                              ' = {}' if f['Type'] in VT_ENUMS else '')
             h.append('  %s %s%s;' % (f['Type'], f['Name'], init))
         pad = t.get('LayoutSize', 0) - natural_size(t, by_cpp)
         if pad > 0:   # RhinoCommon [StructLayout(Size = N)]: e.g. Plane's room for ON_Plane's equation
@@ -854,8 +859,39 @@ def emit_data_bindings(t, vt, skipped):
             pyl.append('      .def_rw("%s", &%s::%s)' % (n, T, n))
             jsl.append('      .property("%s", &%s::%s)' % (camel(n), T, n))
             continue
+        ps = m.get('Params') or []
+        if k == 'method' and any(q.get('Mode') == 'out' for q in ps) and not any(q.get('Mode') == 'ref' for q in ps) \
+                and bindable(dict(m, Params=[dict(q, Mode='') for q in ps])):
+            # out-parameters (`LengthUnit.ToUnitSystem(out double)`): Python a tuple, JS an array --
+            # (return, out1, ...) as value types and generated classes return them (D13)
+            st = bool(m.get('Static'))
+            ins = [q for q in ps if not q.get('Mode')]
+            outs = [q for q in ps if q.get('Mode') == 'out']
+            locs = ' '.join('%s %s{};' % (q['Type'], q['Name']) for q in outs)
+            call = '%s%s(%s)' % ('%s::' % T if st else 's.', n, ', '.join(q['Name'] if q.get('Mode') else priv(q['Type'], q['Name']) for q in ps))
+            has_ret = m['Ret'] != 'void'
+            vals = ([ret(m['Ret'], 'r')] if has_ret else []) + [ret(q['Type'], q['Name']) for q in outs]
+            body = '%s %s' % (locs, ('auto r = %s;' % call) if has_ret else ('%s;' % call))
+            self_p = [] if st else ['%s& s' % T]
+            sig = ', '.join(self_p + ['%s %s' % (pub_t(q['Type']), q['Name']) for q in ins])
+            pyl.append('      .%s("%s", [](%s) { %s return py::make_tuple(%s); }%s)'
+                       % ('def_static' if st else 'def', n, sig, body, ', '.join(vals),
+                          ''.join(', py::arg("%s")' % py_name(q['Name']) for q in ins)))
+            jsl.append('      .%s("%s", optional_override([](%s) { %s emscripten::val arr = emscripten::val::array(); %s return arr; }))'
+                       % ('class_function' if st else 'function', camel(n), sig, body,
+                          ' '.join('arr.call<void>("push", %s);' % v for v in vals)))
+            continue
         if not bindable(m):
             skipped['data-class member shape'] = skipped.get('data-class member shape', 0) + 1
+            continue
+        if k in ('property', 'static-field') and m.get('Static'):
+            # `LengthUnit.Millimeters`: a static property in Python, a getter in JS (G101), as value types bind theirs;
+            # `None` is a Python keyword, so `LengthUnit.None_`, as enums alias theirs
+            pyl.append('      .def_prop_ro_static("%s", [](py::object) { return %s::%s(); })'
+                       % ('None_' if n == 'None' else n, T, m['Getter'] or n))
+            jsl.append('      .class_function("%s", optional_override([]() { return %s::%s(); }))'
+                       % (js_vt_name(n), T, m['Getter'] or n))
+            JS_POST['static_props'].append((reg, js_vt_name(n)))
             continue
         if k == 'property' and not m.get('Static'):
             getter = '[](const %s& s) { return %s; }' % (T, ret(m['Ret'], 's.%s()' % m['Getter']))
@@ -867,7 +903,9 @@ def emit_data_bindings(t, vt, skipped):
                 if m['Ret'] not in VT_ENUMS:
                     jsl.append('      .property("%s", &%s::%s, &%s::%s)' % (camel(n), T, m['Getter'], T, m['Setter']))
                 else:
-                    skipped['js data-class enum property'] = skipped.get('js data-class enum property', 0) + 1
+                    # a translated enum crosses as the registered public enum, as in Python
+                    # (DecalCreateParams.DecalMapping; G159)
+                    jsl.append('      .property("%s", optional_override(%s), optional_override(%s))' % (camel(n), getter, setter))
             else:
                 pyl.append('      .def_prop_ro("%s", %s)' % (n, getter))
                 if m['Ret'].startswith('std::vector<'):
@@ -875,7 +913,7 @@ def emit_data_bindings(t, vt, skipped):
                 elif m['Ret'] not in VT_ENUMS:
                     jsl.append('      .property("%s", &%s::%s)' % (camel(n), T, m['Getter']))
                 else:
-                    skipped['js data-class enum property'] = skipped.get('js data-class enum property', 0) + 1
+                    jsl.append('      .property("%s", optional_override(%s))' % (camel(n), getter))
             if n == 'Count' and has_count:
                 pyl.append('      .def("__len__", [](const %s& s) { return s.%s(); })' % (T, m['Getter']))
         elif k == 'indexer' and len(m.get('Params') or []) == 1:

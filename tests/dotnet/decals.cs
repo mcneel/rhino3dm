@@ -207,4 +207,28 @@ public class DecalsTests
             new Guid("84eda676-69e1-4fa5-b81e-412676e88b31"), new Guid("7339f997-0433-4591-811f-3cf66b6d41fe"),
         }));
     }
+
+    // Decal.Create makes a decal from DecalCreateParams; Decals.Add puts it on the attributes, where it reads back
+    // at once and after a write and read of the model (RH3DM-194).
+    [Test]
+    public void DecalCreateAndAddRoundTrip()
+    {
+        var cp = new Rhino.Render.DecalCreateParams
+        {
+            DecalMapping = Rhino.Render.DecalMapping.Planar, Transparency = 0.3, Origin = new Rhino.Geometry.Point3d(1, 2, 3),
+            VectorUp = new Rhino.Geometry.Vector3d(0, 0, 1), VectorAcross = new Rhino.Geometry.Vector3d(1, 0, 0),
+        };
+        var d = Rhino.Render.Decal.Create(cp);
+        Assert.That((d.Mapping, d.Transparency, d.Origin), Is.EqualTo((Rhino.Render.DecalMapping.Planar, 0.3, new Rhino.Geometry.Point3d(1, 2, 3))));
+        var attr = new Rhino.DocObjects.ObjectAttributes();
+        Assert.That(attr.Decals.Add(d), Is.EqualTo(unchecked((uint)d.CRC)));
+        Assert.That(attr.Decals.Select(x => x.Transparency), Is.EqualTo(new[] { 0.3 }));
+        var f = new Rhino.FileIO.File3dm();
+        f.Objects.AddBrep(new Rhino.Geometry.Sphere(new Rhino.Geometry.Point3d(0, 0, 0), 5).ToBrep(), attr);
+        var back = Rhino.FileIO.File3dm.FromByteArray(f.ToByteArray());
+        var read = new List<(Rhino.Render.DecalMapping, double, Rhino.Geometry.Point3d)>();
+        foreach (var o in back.Objects)     // File3dmObjectTable: foreach, not First() (its LINQ access yields nulls)
+            read.AddRange(o.Attributes.Decals.Select(x => (x.Mapping, x.Transparency, x.Origin)));
+        Assert.That(read, Is.EqualTo(new[] { (Rhino.Render.DecalMapping.Planar, 0.3, new Rhino.Geometry.Point3d(1, 2, 3)) }));
+    }
 }

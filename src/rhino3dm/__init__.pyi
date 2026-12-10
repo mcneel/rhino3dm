@@ -9,7 +9,7 @@ import datetime
 import uuid
 from typing import Any
 import rhino3dm as _rh
-Version: str = '9.2.26342.13000'
+Version: str = '9.3.26342.14000'
 
 class ActiveSpace(enum.IntEnum):
     """Defines the current working space."""
@@ -97,6 +97,19 @@ class BasepointZero(enum.IntEnum):
     """The mean sea level is the convention for 0."""
     CenterOfEarth = 2
     """The center of the planet is the convention for 0."""
+
+class BlendContinuity(enum.IntEnum):
+    """Used in curve and surface blending and matching functions."""
+    Position = 0
+    """Position (G0 continuity) measures location only. If the end points of each curve are in the same location in space, the curves are position continuous (G0) at the ends. In other words, the two curves in question touch each other at their end points."""
+    Tangency = 1
+    """Tangency (G1 continuity) measures position and curve direction at the ends. In other words, the two curves not only touch, but they go the same direction at the point where they touch. The direction is determined by the first and second point on each curve. If these two points fall on a line, the two curves are tangent at the ends. The first derivative of the two curves is equal at the point where they touch."""
+    Curvature = 2
+    """Curvature continuity (G2 continuity) between two curves measures position, direction, and radius of curvature at the ends. If the radius of curvature is the same at the common end point, curves are curvature continuous (G2). In other words, the curves not only go the same direction when they meet, but also have the same radius at that point. This condition is not easy to determine by just looking at where the points are located. Both the first and second derivatives of the equations are equal at that point."""
+    G3 = 3
+    """G3 continuity adds a third requirement: planar acceleration. Curves that are G3 continuous touch, go the same direction, have the same radius, and that radius is accelerating at the same rate at a certain point. G3 continuous curves have equal third derivatives."""
+    G4 = 4
+    """G4 continuity is very seldom used, but can be important in certain isolated cases. G4 continuous curves have all the same requirements as G3 curves, but their curvature acceleration is equal in three dimensions."""
 
 class BrepLoopType(enum.IntEnum):
     """Each brep loop has a defined type, e.g. outer, inner or point on surface."""
@@ -654,6 +667,13 @@ class ObjectSectionAttributesSource(enum.IntEnum):
     FromSectioner = 3
     """Section attributes defined by the cutting object"""
 
+class ObjectSectionFillRule(enum.IntEnum):
+    """For sectioning an object; the decision of when to generate hatches and fills."""
+    ClosedCurves = 0
+    """If a the section results in a closed curve, then generate a fill"""
+    SolidObjects = 1
+    """Only generate a fill for objects that are considered Solid"""
+
 class ObjectType(enum.IntEnum):
     """Defines binary mask values for each object type that can be found in a document."""
     None_ = 0
@@ -753,6 +773,15 @@ class Projection(enum.IntEnum):
     Ray = 2
     """Ray: world xyz + world vector defines a world line. The world line is intersected with the mapping primitive and the intersection point that is closest to the world xyz point is used to calculate the mapping parameters."""
 
+class SectionBackgroundFillMode(enum.IntEnum):
+    """Defines how a background fill is applied to a section"""
+    None_ = 0
+    """RhinoCommon's `None` (`SectionBackgroundFillMode.None` is not Python syntax; `SectionBackgroundFillMode['None']` is the same member). Do not fill in the background of a section"""
+    Viewport = 1
+    """Use the current display mode settings to determine how to apply a fill. Wireframe will not fill while shaded and rendered will fill using colors and materials matching how the object is drawn."""
+    SolidColor = 2
+    """Use a solid color for a background fill. If BackgroundFillColor is set on this section style, then that color will be used. Otherwise, the item's color that this section style is associated will be used"""
+
 class SectionLabelStyle(enum.IntEnum):
     """The source of sectioning attributes on an object."""
     None_ = 0
@@ -761,6 +790,17 @@ class SectionLabelStyle(enum.IntEnum):
     """Label shown as a text dot with content from name"""
     TextFromName = 2
     """Label shown as text with content from name"""
+
+class Shapes(enum.IntEnum):
+    Square = 0
+    Wide = 1
+
+class Sizes(enum.IntEnum):
+    Unset = 0
+    Tiny = 1
+    Small = 2
+    Medium = 3
+    Large = 4
 
 class SphereSphereIntersection(enum.IntEnum):
     """Represents all possible cases of a Sphere|Sphere intersection event."""
@@ -3163,6 +3203,10 @@ class Line:
     def BoundingBox(self) -> _rh.BoundingBox:
         """Gets the line's 3d axis aligned bounding box."""
 
+    @property
+    def MaximumCoordinate(self) -> float:
+        """Gets the largest absolute value of any valid coordinate of the From and To points, or `RhinoMath.UnsetValue` if no coordinate is valid."""
+
     def __eq__(self, arg: object, /) -> bool:
         ...
 
@@ -3281,6 +3325,30 @@ class Line:
             The maximum distance.
         """
 
+    @overload
+    def IsFartherThan(self, distance: float, testPoint: Point3d) -> bool:
+        """Quickly determines if the shortest distance from this line as a finite segment to a test point is greater than a given distance. This is faster than comparing the result of `MinimumDistanceTo`.
+
+        Args:
+            distance: The distance to test against. Must be greater than zero.
+            testPoint: A point to test.
+
+        Returns:
+            true if the shortest distance from this line to testPoint is greater than distance.
+        """
+
+    @overload
+    def IsFartherThan(self, distance: float, testLine: Line) -> bool:
+        """Quickly determines if the shortest distance from this line as a finite segment to another finite segment is greater than a given distance. This is faster than comparing the result of `MinimumDistanceTo`.
+
+        Args:
+            distance: The distance to test against. Must be greater than zero.
+            testLine: A line to test.
+
+        Returns:
+            true if the shortest distance from this line to testLine is greater than distance.
+        """
+
     def Transform(self, xform: _rh.Transform) -> bool:
         """Transform the line using a Transformation matrix.
 
@@ -3360,11 +3428,23 @@ class Line:
             true on success, false on failure.
         """
 
+    @overload
     def TryGetPlane(self) -> tuple[bool, Plane]:
         """Gets a plane that contains the line. The origin of the plane is at the start of the line. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
 
         Returns:
             true on success.
+        """
+
+    @overload
+    def TryGetPlane(self, tolerance: float) -> tuple[bool, Plane]:
+        """Gets a plane that contains the line. The origin of the plane is at the start of the line. The distance from the end of the line to the plane is less than or equal to tolerance. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
+
+        Args:
+            tolerance: Direction vector coordinates with an absolute value less than or equal to tolerance are treated as zero when choosing a world-aligned plane.
+
+        Returns:
+            true if a coordinate of the line's direction vector is larger than tolerance.
         """
 
     def __repr__(self) -> str:
@@ -4578,6 +4658,10 @@ class Arc:
         ...
 
     @property
+    def Normal(self) -> Vector3d:
+        """Gets the normal vector for this arc."""
+
+    @property
     def Circumference(self) -> float:
         """Gets the circumference of the circle that is coincident with this arc."""
 
@@ -4596,6 +4680,22 @@ class Arc:
     @property
     def EndPoint(self) -> Point3d:
         """Gets the end point of the arc."""
+
+    @property
+    def SectorArea(self) -> float:
+        """Gets the area of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points."""
+
+    @property
+    def SectorAreaCentroid(self) -> Point3d:
+        """Gets the area centroid of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points."""
+
+    @property
+    def SegmentArea(self) -> float:
+        """Gets the area of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point."""
+
+    @property
+    def SegmentAreaCentroid(self) -> Point3d:
+        """Gets the area centroid of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point."""
 
     @property
     def AngleDomain(self) -> Interval:
@@ -4706,6 +4806,17 @@ class Arc:
             The tangent at the arc at the given parameter.
         """
 
+    def DerivativeAt(self, derivative: int, t: float) -> Vector3d:
+        """Determines the value of the Nth derivative at a parameter.
+
+        Args:
+            derivative: Which order of derivative is wanted.
+            t: Arc parameter (in radians) at which to evaluate the derivative.
+
+        Returns:
+            The derivative of the arc at the given parameter.
+        """
+
     def ClosestParameter(self, testPoint: Point3d) -> float:
         """Gets parameter on the arc closest to a test point.
 
@@ -4726,6 +4837,27 @@ class Arc:
             The point on the arc that is closest to testPoint. If testPoint is the center of the arc, then the starting point of the arc is returned. UnsetPoint on failure.
         """
 
+    def IsLinear(self, tolerance: float) -> bool:
+        """Determines whether this arc is close enough to its chord to be treated as a line.
+
+        Args:
+            tolerance: The tolerance to use.
+
+        Returns:
+            true if the arc is within tolerance of its chord and the chord is longer than tolerance.
+        """
+
+    def IsInPlane(self, plane: _rh.Plane, tolerance: float) -> bool:
+        """Evaluates whether or not the circle that is coincident with this arc is co-planar with a given plane.
+
+        Args:
+            plane: Plane.
+            tolerance: Tolerance to use.
+
+        Returns:
+            true if the arc's circle is co-planar with the given plane within tolerance.
+        """
+
     def Reverse(self) -> None:
         """Reverses the orientation of the arc. Changes the domain from [a,b] to [-b,-a]."""
 
@@ -4734,6 +4866,68 @@ class Arc:
 
         Args:
             xform: Transformations to apply. Note that arcs cannot handle non-euclidean transformations.
+
+        Returns:
+            true on success, false on failure.
+        """
+
+    @overload
+    def Rotate(self, sinAngle: float, cosAngle: float, axis: Vector3d) -> bool:
+        """Rotates the arc around an axis that starts at the arc's center.
+
+        Args:
+            sinAngle: The value returned by Math.Sin(angle) to compose the rotation.
+            cosAngle: The value returned by Math.Cos(angle) to compose the rotation.
+            axis: A rotation axis.
+
+        Returns:
+            true on success, false on failure.
+        """
+
+    @overload
+    def Rotate(self, sinAngle: float, cosAngle: float, axis: Vector3d, point: Point3d) -> bool:
+        """Rotates the arc around an axis that starts at the provided point.
+
+        Args:
+            sinAngle: The value returned by Math.Sin(angle) to compose the rotation.
+            cosAngle: The value returned by Math.Cos(angle) to compose the rotation.
+            axis: A rotation direction.
+            point: A rotation base point.
+
+        Returns:
+            true on success, false on failure.
+        """
+
+    @overload
+    def Rotate(self, angle: float, axis: Vector3d) -> bool:
+        """Rotates the arc around an axis that starts at the arc's center.
+
+        Args:
+            angle: Angle (in radians) of the rotation.
+            axis: Rotation axis.
+
+        Returns:
+            true on success, false on failure.
+        """
+
+    @overload
+    def Rotate(self, angle: float, axis: Vector3d, point: Point3d) -> bool:
+        """Rotates the arc around an axis that starts at the provided point.
+
+        Args:
+            angle: Angle (in radians) of the rotation.
+            axis: Rotation axis.
+            point: Rotation anchor point.
+
+        Returns:
+            true on success, false on failure.
+        """
+
+    def Translate(self, delta: Vector3d) -> bool:
+        """Moves the arc.
+
+        Args:
+            delta: Translation vector.
 
         Returns:
             true on success, false on failure.
@@ -5584,6 +5778,20 @@ class Transform:
         Returns:
             True if the transformation matrix is ON_Xform::ZeroTransformation, with xform[3][3] equal to 1: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1
             An element x of the matrix is "zero" if fabs(x) ≤ zeroTolerance. IsZeroTransformation is the same as IsZeroTransformationWithTolerance(0.0)
+        """
+
+    @property
+    def IsTranslation(self) -> bool:
+        """True if this transformation is a pure translation: 1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1"""
+
+    def IsTranslationWithTolerance(self, zeroTolerance: float) -> bool:
+        """True if this transformation is a pure translation within tolerance.
+
+        Args:
+            zeroTolerance: An element x is "zero" if fabs(x) <= zeroTolerance, and "one" if fabs(x - 1) <= zeroTolerance.
+
+        Returns:
+            True if the matrix is a translation: 1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1 IsTranslation is the same as IsTranslationWithTolerance(0.0).
         """
 
     def IsUniformlyScaled(self) -> bool:
@@ -8632,6 +8840,285 @@ class PageSettings:
     def PrinterName(self, arg: str, /) -> None:
         ...
 
+class LengthUnit:
+    """Represents a length unit."""
+
+    def __init__(self) -> None:
+        """Every field zero: C#'s `default(LengthUnit)`."""
+
+    def Equals(self, other: LengthUnit) -> bool:
+        """Indicates whether the current object is equal to another object of the same type.
+
+        Name is ignored on the comparison (Meters and Metres are considered the same)
+
+        Returns:
+            true if the current object is equal to the `other` object otherwise false.
+        """
+
+    def CompareTo(self, other: LengthUnit) -> int:
+        """Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object.
+
+        Name is ignored on the comparison (Meters and Metres are considered the same)
+
+        Args:
+            other: A `LengthUnit` to compare with this instance.
+
+        Returns:
+            A value that indicates the relative order of the objects being compared.
+        """
+    None_: LengthUnit = ...
+    """RhinoCommon's `None` (`LengthUnit.None` is not Python syntax). No unit"""
+    Unset: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Millimeters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Centimeters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Meters: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Kilometers: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Inches: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Feet: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Yards: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+    Miles: LengthUnit = ...
+    """(arg: object, /) -> LengthUnit"""
+
+    @property
+    def Name(self) -> str:
+        """Non localized lower case plural unit name."""
+
+    @staticmethod
+    def IsNone(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is None."""
+
+    @staticmethod
+    def IsUnset(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is Unset."""
+
+    @staticmethod
+    def IsCustom(unit: LengthUnit) -> bool:
+        """Determines whether the specified value is a custom unit."""
+
+    def IsKnownUnitSystem(self) -> tuple[bool, UnitSystem]:
+        """Determines whether the instance value is a known unit system.
+
+        Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+
+        Returns:
+            True when this instance value is a valid known `UnitSystem`, False otherwise.
+        """
+
+    @staticmethod
+    def IsKnownLengthUnit(unitSystem: UnitSystem) -> tuple[bool, LengthUnit]:
+        """Determines whether the provided value is a known unit system.
+
+        Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+
+        Returns:
+            True when provided `lengthUnit` value is a valid known `UnitSystem`, False otherwise.
+        """
+
+    @staticmethod
+    def FromCustomUnitSystem(name: str, customUnitSize: float, knownUnitSystem: UnitSystem) -> LengthUnit:
+        """Creates a custom `LengthUnit` based on its size expressed on a known `UnitSystem`.
+
+        Args:
+            name: Name of the custom unit
+            customUnitSize: Meters per custom unit in case `knownUnitSystem` is omitted
+            knownUnitSystem: A known unit system. Meters when omitted
+
+        Raises:
+            ArgumentNullException: When `name` is null
+            ArgumentException: When `customUnitSize` is not a positive finite number
+        """
+
+    @staticmethod
+    def FromKnownUnitSystem(knownUnitSystem: UnitSystem) -> LengthUnit:
+        """Constructs a `LengthUnit` from a `UnitSystem`.
+
+        Args:
+            knownUnitSystem: A known unit system.
+        """
+
+    def ToUnitSystem(self) -> tuple[UnitSystem, float]:
+        """Returns a `UnitSystem` equivalent to this instance and its size expressed on meters.
+
+        Returns:
+            A `UnitSystem` value.
+        """
+
+    def Size(self, unit: LengthUnit) -> float:
+        """Returns the size of this unit expressed on a different length unit.
+
+        Size of None is always 1.0 expressed on any other length unit.
+
+        Size of Unset is always NaN expressed on any other length unit.
+
+        Args:
+            unit: Size unit.
+
+        Returns:
+            The size of this length unit expressed on the specified length `unit`.
+        """
+
+    @staticmethod
+    def Scale(from_: LengthUnit, to: LengthUnit) -> float:
+        """Computes the scale factor for changing a measurement on different units.
+
+        Args:
+            from: The units to convert from.
+            to: The units to convert measurements into.
+
+        Returns:
+            A unit scale factor.
+        """
+
+class DecalCreateParams:
+    """Used by Rhino.Render.Decal.Create() to create a new decal."""
+
+    def __init__(self) -> None:
+        """Every field zero: C#'s `default(DecalCreateParams)`."""
+
+    @property
+    def DecalMapping(self) -> _rh.DecalMapping:
+        ...
+
+    @DecalMapping.setter
+    def DecalMapping(self, arg: _rh.DecalMapping, /) -> None:
+        ...
+
+    @property
+    def DecalProjection(self) -> _rh.DecalProjection:
+        ...
+
+    @DecalProjection.setter
+    def DecalProjection(self, arg: _rh.DecalProjection, /) -> None:
+        ...
+
+    @property
+    def MapToInside(self) -> bool:
+        ...
+
+    @MapToInside.setter
+    def MapToInside(self, arg: bool, /) -> None:
+        ...
+
+    @property
+    def Transparency(self) -> float:
+        ...
+
+    @Transparency.setter
+    def Transparency(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def Origin(self) -> Point3d:
+        ...
+
+    @Origin.setter
+    def Origin(self, arg: Point3d, /) -> None:
+        ...
+
+    @property
+    def VectorUp(self) -> Vector3d:
+        ...
+
+    @VectorUp.setter
+    def VectorUp(self, arg: Vector3d, /) -> None:
+        ...
+
+    @property
+    def VectorAcross(self) -> Vector3d:
+        ...
+
+    @VectorAcross.setter
+    def VectorAcross(self, arg: Vector3d, /) -> None:
+        ...
+
+    @property
+    def Height(self) -> float:
+        ...
+
+    @Height.setter
+    def Height(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def Radius(self) -> float:
+        ...
+
+    @Radius.setter
+    def Radius(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def StartLatitude(self) -> float:
+        ...
+
+    @StartLatitude.setter
+    def StartLatitude(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def EndLatitude(self) -> float:
+        ...
+
+    @EndLatitude.setter
+    def EndLatitude(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def StartLongitude(self) -> float:
+        ...
+
+    @StartLongitude.setter
+    def StartLongitude(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def EndLongitude(self) -> float:
+        ...
+
+    @EndLongitude.setter
+    def EndLongitude(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def MinU(self) -> float:
+        ...
+
+    @MinU.setter
+    def MinU(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def MinV(self) -> float:
+        ...
+
+    @MinV.setter
+    def MinV(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def MaxU(self) -> float:
+        ...
+
+    @MaxU.setter
+    def MaxU(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def MaxV(self) -> float:
+        ...
+
+    @MaxV.setter
+    def MaxV(self, arg: float, /) -> None:
+        ...
+
 class Point3dList:
     """Represents a list of `Point3d`."""
 
@@ -8991,6 +9478,20 @@ class Polyline(Point3dList):
         Closed polylines with only two segments are also not considered valid.
         """
 
+    def IsValidWithinTolerance(self, tolerance: float) -> bool:
+        """Determines whether this polyline is valid using a tolerance to check for duplicate points.
+
+        Valid polylines have at least one segment, no Invalid points and no segments with length <= tolerance.
+
+        Polylines with fewer than four points whose start and end points are within tolerance are also not considered valid.
+
+        Args:
+            tolerance: Tolerance used to check for duplicate points. If tolerance <= 0, points must be exactly equal to be duplicates.
+
+        Returns:
+            true if the polyline is valid; otherwise false.
+        """
+
     @property
     def SegmentCount(self) -> int:
         """Gets the number of segments for this polyline."""
@@ -9053,6 +9554,36 @@ class Polyline(Point3dList):
             The tangent along the polyline at t.
         """
 
+    def DerivativeAt(self, t: float) -> Vector3d:
+        """Gets the first derivative of the polyline at the given parameter. The integer part of the parameter indicates the index of the segment.
+
+        Args:
+            t: Polyline parameter.
+
+        Returns:
+            The vector from the start to the end of the segment that contains t, or `Vector3d.Zero` if the polyline has fewer than two points.
+        """
+
+    def SegmentDirection(self, index: int) -> Vector3d:
+        """Gets the vector from the start to the end of a segment.
+
+        Args:
+            index: Index of the segment.
+
+        Returns:
+            The segment vector, or `Vector3d.Zero` if index is out of range.
+        """
+
+    def SegmentTangent(self, index: int) -> Vector3d:
+        """Gets the unit tangent vector of a segment.
+
+        Args:
+            index: Index of the segment.
+
+        Returns:
+            The unit tangent of the segment, or `Vector3d.Zero` if index is out of range.
+        """
+
     def Trim(self, domain: Interval) -> Polyline:
         """Constructs a polyline out of a parameter sub-domain in this curve.
 
@@ -9073,6 +9604,7 @@ class Polyline(Point3dList):
             The point on the polyline closest to testPoint.
         """
 
+    @overload
     def ClosestParameter(self, testPoint: Point3d) -> float:
         """Gets the parameter along the polyline which is closest to a test-point.
 
@@ -9081,6 +9613,19 @@ class Polyline(Point3dList):
 
         Returns:
             The parameter along the polyline closest to testPoint.
+        """
+
+    @overload
+    def ClosestParameter(self, testPoint: Point3d, startSegmentIndex: int, endSegmentIndex: int) -> float:
+        """Gets the parameter along the polyline which is closest to a test-point, searching only a range of segments.
+
+        Args:
+            testPoint: Point to approximate.
+            startSegmentIndex: Index of the first segment to search.
+            endSegmentIndex: Index of the segment where the search stops. This segment is not searched.
+
+        Returns:
+            The parameter along the polyline closest to testPoint, or `RhinoMath.UnsetValue` if the range contains no segments. If several points are equally close, the smallest parameter is returned.
         """
 
     def GetSegments(self) -> list[Line] | None:
@@ -9268,7 +9813,10 @@ class GeometryBase(CommonObject):
         """
 
     def DeleteAllUserStrings(self) -> None:
-        ...
+        """Removes all user strings from this geometry.
+
+        User strings are not subject to copy-on-write. If this geometry is owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's geometry is changed immediately; no call to `RhinoObject.CommitChanges()` is required.
+        """
 
     def Duplicate(self) -> GeometryBase:
         """Constructs a deep (full) copy of this object.
@@ -9370,6 +9918,8 @@ class GeometryBase(CommonObject):
 
     def SetUserString(self, key: str, value: str) -> bool:
         """Attach a user string (key,value combination) to this geometry.
+
+        User strings are not subject to copy-on-write. If this geometry is owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's geometry is changed immediately; no call to `RhinoObject.CommitChanges()` is required.
 
         Args:
             key: id used to retrieve this string.
@@ -10331,6 +10881,20 @@ class Curve(GeometryBase):
             points: Control points of curve.
         """
 
+    @staticmethod
+    def CreateInterpolatedCurve(points: Sequence[Point3d], degree: int) -> Curve:
+        """Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+
+        In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+
+        Args:
+            points: Points to interpolate (Count must be >= 2)
+            degree: The degree of the curve >=1. Degree must be odd.
+
+        Returns:
+            interpolated curve on success. null on failure.
+        """
+
 class Surface(GeometryBase):
     """Represents a base class that is common to most RhinoCommon surface types.
 
@@ -10945,6 +11509,19 @@ class Brep(GeometryBase):
 
     def Compact(self) -> None:
         """Deletes any unreferenced objects from arrays, re-indexes as needed, and shrinks arrays to minimum required size. Uses CUllUnused* members to delete any unreferenced objects from arrays."""
+
+    def CreateExtrusion(self, pathCurve: Curve, cap: bool) -> Brep:
+        """Extrudes this Brep along a path. Each naked edge becomes a side face and, if requested, every face is copied to the end of the path as a cap.
+
+        This is intended for open surfaces and polysurfaces. A closed Brep has no naked edges, so only the caps are added. The new faces are oriented to match this Brep's faces, so a closed result can have normals that point inward. Check `SolidOrientation` and call `Flip` if needed. The caller is responsible for making sure the result does not self-intersect.
+
+        Args:
+            pathCurve: The path to extrude along. The side faces follow the shape of the curve, and the cap faces are moved from the start of the curve to its end.
+            cap: If true, the extrusion is capped with a translated copy of this Brep's faces.
+
+        Returns:
+            A new Brep with this Brep's faces and the new faces on success, or null on failure.
+        """
 
     @overload
     @staticmethod
@@ -12635,7 +13212,7 @@ class Extrusion(Surface):
         """Constructs a brep form of the extrusion. The outer profile is always the first face of the brep. If there are inner profiles, additional brep faces are created for each profile. If the outer profile is closed, then end caps are added as the last two faces of the brep.
 
         Args:
-            splitKinkyFaces: If true and the profiles have kinks, then the faces corresponding to those profiles are split so they will be G1.
+            splitKinkyFaces: If true, the faces are split wherever a profile has a kink or a curvature discontinuity, such as where a line joins an arc tangentially. This matches ExtrudeCrv with SplitAtTangents=Yes. To split only at kinks, call ToBrep(false) and then `BrepFaceList.SplitKinkyFaces`.
 
         Returns:
             A brep with a similar shape like this extrusion, or null on error.
@@ -13418,9 +13995,57 @@ class PolyCurve(Curve):
             true on success, false on failure.
         """
 
+    def CloseGap(self, gapIndex: int) -> bool:
+        """Modifies the end of the segment before a gap, the start of the segment after it, or both, so they meet. Arc segments that need modifying are replaced with NURBS curves.
+
+        Args:
+            gapIndex: Index of the segment that starts at the gap, where 1 <= gapIndex < SegmentCount. `FindNextGap` returns a suitable value.
+
+        Returns:
+            true if a modification was made and the gap is closed.
+        """
+
+    def CloseGaps(self) -> int:
+        """Finds and closes all gaps between segments. Arc segments that need modifying are replaced with NURBS curves.
+
+        Returns:
+            The number of gaps that were closed.
+        """
+
+    def FindNextGap(self, segmentIndex: int) -> int:
+        """Searches for a gap between segments, starting after a given segment.
+
+        Args:
+            segmentIndex: The search starts by comparing the end of this segment with the start of the next segment.
+
+        Returns:
+            The index of the segment that starts at the first gap found, or 0 if no gap was found.
+        """
+
     @property
     def HasGap(self) -> bool:
         """This is a quick way to see if the curve has gaps between the sub curve segments."""
+
+    def HasGapAt(self, segmentIndex: int) -> bool:
+        """Determines if there is a gap between the end of a segment and the start of the next segment.
+
+        Args:
+            segmentIndex: Index of the segment.
+
+        Returns:
+            true if segmentIndex is valid and there is a gap after the segment.
+        """
+
+    def InsertSegment(self, index: int, curve: Curve | None) -> bool:
+        """Inserts a copy of the curve into the polycurve without changing the new segment's geometry. The polycurve's domain grows by the length of the new segment's domain.
+
+        Args:
+            index: Index the new segment will have, where 0 <= index <= SegmentCount.
+            curve: Segment to insert.
+
+        Returns:
+            true on success, false on failure.
+        """
 
     @property
     def IsNested(self) -> bool:
@@ -13437,11 +14062,31 @@ class PolyCurve(Curve):
             Polycurve evaluation parameter or UnsetValue if the polycurve curve parameter could not be computed.
         """
 
+    def Prepend(self, curve: Curve | None) -> bool:
+        """Prepends a copy of the curve and matches its end to the start of the polycurve. If the end of the new segment cannot be moved, the start of the polycurve is moved instead.
+
+        Args:
+            curve: Segment to prepend.
+
+        Returns:
+            true on success, false on failure.
+        """
+
     def RemoveNesting(self) -> bool:
         """Explodes nested polycurve segments and reconstructs this curve from the shattered remains. The result will have not have any PolyCurves as segments but it will have identical locus and parameterization.
 
         Returns:
             true if any nested PolyCurve was found and absorbed, false if no PolyCurve segments could be found.
+        """
+
+    def RemoveSegment(self, index: int) -> bool:
+        """Removes a segment from the polycurve. The polycurve's domain shrinks by the length of the removed segment's domain.
+
+        Args:
+            index: Index of the segment to remove.
+
+        Returns:
+            true on success, false if index is out of range.
         """
 
     @property
@@ -13512,6 +14157,16 @@ class PolyCurve(Curve):
 
         Returns:
             An exact duplicate of this curve.
+        """
+
+    def PrependSegment(self, curve: Curve | None) -> bool:
+        """Prepends a copy of the curve to the polycurve without changing the new segment's geometry.
+
+        Args:
+            curve: Segment to prepend.
+
+        Returns:
+            true on success, false on failure.
         """
 
 class LineCurve(Curve):
@@ -13933,6 +14588,17 @@ class NurbsSurface(Surface):
                 >= order1.
         """
 
+    def ChangeClosedSurfaceSeam(self, direction: int, t: float) -> bool:
+        """If this surface is closed in a direction, modifies it so that the seam is at a given parameter.
+
+        Args:
+            direction: 0 for the u direction, 1 for the v direction.
+            t: Parameter of the new seam. The surface's domain in this direction will start at t.
+
+        Returns:
+            true on success, false if the surface is not closed in this direction or on failure.
+        """
+
     @staticmethod
     def Create(dimension: int, isRational: bool, order0: int, order1: int, controlPointCount0: int, controlPointCount1: int) -> NurbsSurface:
         """Constructs a new NURBS surface with internal uninitialized arrays.
@@ -14030,9 +14696,46 @@ class NurbsSurface(Surface):
             true on success, false on failure.
         """
 
+    @overload
+    def IsClosable(self, direction: int, tolerance: float, minimumAbsoluteSize: float, minimumRelativeSize: float) -> bool:
+        """Decides if it makes sense to close off this surface in a direction by moving its end to its start, based on the start-end gap and the sizes of the isocurves.
+
+        Args:
+            direction: 0 for the u direction, 1 for the v direction.
+            tolerance: Maximum allowable distance between start and end. If start - end gap is greater than tolerance, this function will return false.
+            minimumAbsoluteSize: If greater than 0.0 and none of the interior sampled points of an isocurve are at least minimumAbsoluteSize from its start, this function will return false.
+            minimumRelativeSize: If greater than 1.0 and an isocurve's chord length is less than minimumRelativeSize*gap, this function will return false.
+
+        Returns:
+            true if the surface can be closed. Periodic and unclamped surfaces are not closable.
+        """
+
+    @overload
+    def IsClosable(self, direction: int, tolerance: float) -> bool:
+        """Decides if it makes sense to close off this surface in a direction by moving its end to its start, based on the start-end gap and the sizes of the isocurves.
+
+        Args:
+            direction: 0 for the u direction, 1 for the v direction.
+            tolerance: Maximum allowable distance between start and end. If start - end gap is greater than tolerance, this function will return false.
+
+        Returns:
+            true if the surface can be closed. Periodic and unclamped surfaces are not closable.
+        """
+
     @property
     def IsRational(self) -> bool:
         """Gets a value indicating whether or not the NURBS surface is rational."""
+
+    def MakeClosed(self, direction: int, tolerance: float) -> bool:
+        """Closes this surface in a direction by moving the control points at its start and end to their average, if they are all within tolerance of each other. The knots at both ends are clamped. A surface that is already closed in this direction is left as is.
+
+        Args:
+            direction: 0 for the u direction, 1 for the v direction.
+            tolerance: Maximum allowable distance between corresponding start and end control points.
+
+        Returns:
+            true if the surface is closed in this direction. On failure, the surface is unchanged.
+        """
 
     def MakeNonRational(self) -> bool:
         """Makes this surface non-rational.
@@ -14068,6 +14771,17 @@ class NurbsSurface(Surface):
     def Points(self) -> NurbsSurfacePointList:
         """Gets a collection of surface control points that form this surface."""
 
+    def CollapseSide(self, side: IsoStatus, point: Point3d) -> bool:
+        """Moves all of the control points along one side of the surface to a single point, collapsing that side. For a rational surface, set the weights of those control points first.
+
+        Args:
+            side: `IsoStatus.West`, `IsoStatus.South`, `IsoStatus.East` or `IsoStatus.North`.
+            point: The point to collapse the side to. If `Point3d.Unset`, a corner is used: south-west for South, south-east for East, north-east for North and north-west for West.
+
+        Returns:
+            true on success, false on failure.
+        """
+
     def CopyFrom(self, other: NurbsSurface) -> None:
         """Copies this NURBS surface from another NURBS surface.
 
@@ -14098,6 +14812,34 @@ class PlaneSurface(Surface):
             plane: The plane.
             xExtents: The increasing x interval of the plane that defines the rectangle. The corresponding evaluation interval domain is set so that it matches the extents interval.
             yExtents: The increasing y interval of the plane that defines the rectangle. The corresponding evaluation interval domain is set so that it matches the extents interval.
+        """
+
+    @overload
+    @staticmethod
+    def CreatePseudoInfinitePlane(plane: _rh.Plane, points: Sequence[Point3d], padding: float) -> PlaneSurface:
+        """Creates a plane surface that covers the projection of a set of points onto a plane.
+
+        Args:
+            plane: The plane.
+            points: The points to cover.
+            padding: Extra size added to each side, as padding * width + padding in each direction. Must be >= 0. A typical value is 0.0625.
+
+        Returns:
+            A new plane surface on success, or null on error.
+        """
+
+    @overload
+    @staticmethod
+    def CreatePseudoInfinitePlane(plane: _rh.Plane, box: BoundingBox, padding: float) -> PlaneSurface:
+        """Creates a plane surface that covers the projection of a bounding box onto a plane. Unlike `CreateThroughBox`, the plane does not need to intersect the box.
+
+        Args:
+            plane: The plane.
+            box: The bounding box to cover.
+            padding: Extra size added to each side, as padding * width + padding in each direction. Must be >= 0. A typical value is 0.0625.
+
+        Returns:
+            A new plane surface on success, or null on error.
         """
 
     @overload
@@ -14297,6 +15039,16 @@ class RevSurface(Surface):
     @property
     def IsTransposed(self) -> bool:
         """If false, the "u" parameter is the angle parameter and the "v" parameter is the curve parameter. If true, the "u" parameter is the curve parameter and the "v" parameter is the angle parameter."""
+
+    def IsoArc(self, curveParameter: float) -> Arc:
+        """Gets the arc swept by the point on the revolute curve at a given curve parameter.
+
+        Args:
+            curveParameter: A parameter on the revolute curve.
+
+        Returns:
+            The arc, which has zero radius if the point is on the axis of revolution, or `Arc.Unset` on failure.
+        """
 
 class Linetype(ModelComponent):
 
@@ -14516,21 +15268,6 @@ class Linetype(ModelComponent):
     @WidthUnits.setter
     def WidthUnits(self, value: UnitSystem) -> None:
         ...
-
-    @property
-    def IsModified(self) -> bool:
-        """True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm."""
-
-    @property
-    def IsPatternLocked(self) -> bool:
-        """True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm."""
-
-    def CommitChanges(self) -> bool:
-        """Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm.
-
-        Returns:
-            Always true in rhino3dm.
-        """
 
     @property
     def ComponentType(self) -> ModelComponentType:
@@ -15903,6 +16640,204 @@ class HatchPattern(ModelComponent):
             A new collection.
         """
 
+class SectionStyle(ModelComponent):
+    """SectionStyle helps define the attributes to use when drawing a section"""
+
+    @overload
+    def __init__(self) -> None:
+        """Create a new instance of a SectionStyle"""
+
+    @overload
+    def __init__(self, other: SectionStyle) -> None:
+        """Create a new SetionStyle that is a copy of another SectionStyle"""
+
+    @property
+    def BackgroundFillColor(self) -> tuple[int, int, int, int]:
+        """Fill color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @BackgroundFillColor.setter
+    def BackgroundFillColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def BackgroundFillMode(self) -> SectionBackgroundFillMode:
+        """How the background should be filled"""
+
+    @BackgroundFillMode.setter
+    def BackgroundFillMode(self, value: SectionBackgroundFillMode) -> None:
+        ...
+
+    @property
+    def BackgroundFillPrintColor(self) -> tuple[int, int, int, int]:
+        """Fill print color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @BackgroundFillPrintColor.setter
+    def BackgroundFillPrintColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def BoundaryColor(self) -> tuple[int, int, int, int]:
+        """Color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @BoundaryColor.setter
+    def BoundaryColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def BoundaryLinetypeIndex(self) -> int:
+        ...
+
+    @BoundaryLinetypeIndex.setter
+    def BoundaryLinetypeIndex(self, arg: int, /) -> None:
+        ...
+
+    @property
+    def BoundaryPlotWeightMillimeters(self) -> float:
+        """Plot width of the boundary curves. values less than -1 (-10 is default): plot weight is determined by the object's attributes -1: do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to
+
+        NOTE: if a linetype is assigned to this section style that has a physical width (not pixels), then this value is ignored and the linetype value is used
+        """
+
+    @BoundaryPlotWeightMillimeters.setter
+    def BoundaryPlotWeightMillimeters(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def BoundaryPrintColor(self) -> tuple[int, int, int, int]:
+        """Print color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @BoundaryPrintColor.setter
+    def BoundaryPrintColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def BoundaryVisible(self) -> bool:
+        """Should the boundary for this section be displayed"""
+
+    @BoundaryVisible.setter
+    def BoundaryVisible(self, arg: bool, /) -> None:
+        ...
+
+    @property
+    def BoundaryWidthScale(self) -> float:
+        """Scale applied to the boundary wire thickness"""
+
+    @BoundaryWidthScale.setter
+    def BoundaryWidthScale(self, arg: float, /) -> None:
+        ...
+
+    def GetBoundaryLinetype(self) -> Linetype:
+        """Get an optional custom linetype associated with this section style. If null, then the linetype will come from the parent attributes or layer"""
+
+    @property
+    def HatchIndex(self) -> int:
+        """Hatch pattern to use when drawing a fill pattern"""
+
+    @HatchIndex.setter
+    def HatchIndex(self, arg: int, /) -> None:
+        ...
+
+    @property
+    def HatchPatternColor(self) -> tuple[int, int, int, int]:
+        """Color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @HatchPatternColor.setter
+    def HatchPatternColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def HatchPatternPlotWeightMillimeters(self) -> float:
+        """Plot width of the hatch pattern curves. values less than -1 (-10 is default): plot weight is determined by the object's attributes -1: do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to"""
+
+    @HatchPatternPlotWeightMillimeters.setter
+    def HatchPatternPlotWeightMillimeters(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def HatchPatternPrintColor(self) -> tuple[int, int, int, int]:
+        """Print color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)"""
+
+    @HatchPatternPrintColor.setter
+    def HatchPatternPrintColor(self, arg: tuple[Any, ...], /) -> None:
+        ...
+
+    @property
+    def HatchRotationRadians(self) -> float:
+        """Rotation to apply to the hatch patterh"""
+
+    @HatchRotationRadians.setter
+    def HatchRotationRadians(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def HatchScale(self) -> float:
+        """Scale to apply to the hatch pattern"""
+
+    @HatchScale.setter
+    def HatchScale(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def IsUnset(self) -> bool:
+        """Returns true if the section style is unset."""
+
+    def RemoveBoundaryLinetype(self) -> None:
+        ...
+
+    @property
+    def SectionFillRule(self) -> ObjectSectionFillRule:
+        """Rule to determine when to generate a hatch pattern and fill"""
+
+    @SectionFillRule.setter
+    def SectionFillRule(self, value: ObjectSectionFillRule) -> None:
+        ...
+
+    @property
+    def ComponentType(self) -> ModelComponentType:
+        """Returns `ModelComponentType.SectionStyle`."""
+
+    def SetBoundaryLinetype(self, linetype: Linetype) -> None:
+        ...
+
+class Markup(ModelComponent):
+    """Markup elements that store image data when users create markups"""
+
+    @overload
+    def __init__(self) -> None:
+        """Create a new instance of a Markup"""
+
+    @overload
+    def __init__(self, other: Markup) -> None:
+        """Create a new Markup that is a copy of another Markup"""
+
+    @property
+    def Comments(self) -> str:
+        ...
+
+    @staticmethod
+    def IsEraser(attributes: ObjectAttributes) -> bool:
+        """True when the object is a markup eraser. Erasers are never drawn; they hide the markup's objects below them in display order.
+
+        Args:
+            attributes: The object's attributes.
+        """
+
+    @property
+    def IsPageView(self) -> bool:
+        """True when the markup was made in a layout (page) view, false for a model view."""
+
+    @property
+    def IsUnset(self) -> bool:
+        """Returns true if the markup is unset."""
+
+    @property
+    def ComponentType(self) -> ModelComponentType:
+        """Returns `ModelComponentType.Markup`."""
+
+    @property
+    def Viewport(self) -> ViewportInfo:
+        """The view the markup was made in. To map it onto the background image, fit a copy to the image size: SetScreenPort(0, width, height, 0, 0, 0) and FrustumAspect = width / height."""
+
 class InstanceDefinitionGeometry(ModelComponent):
     """Represents a block definition in a File3dm. This is the same as Rhino.DocObjects.InstanceDefinition, but not associated with a RhinoDoc."""
 
@@ -16084,6 +17019,9 @@ class Layer(ModelComponent):
     @Description.setter
     def Description(self, arg: str, /) -> None:
         ...
+
+    def GetCustomSectionStyle(self) -> SectionStyle:
+        """Get an optional custom section style associated with these attributes."""
 
     def GetPersistentLocking(self) -> bool:
         """The persistent locking setting is used for layers that can be locked by a "parent" object. A common case is when a layer is a child layer (Layer.ParentI is not nil). In this case, when a parent layer is locked, then child layers are also locked. The persistent locking setting determines what happens when the parent is unlocked again."""
@@ -16381,6 +17319,9 @@ class Layer(ModelComponent):
     def Name(self, arg: str, /) -> None:
         ...
 
+    def SetCustomSectionStyle(self, sectionStyle: SectionStyle) -> None:
+        ...
+
     def SetUserString(self, key: str, value: str) -> bool:
         """Attach a user string (key,value combination) to this geometry.
 
@@ -16391,10 +17332,6 @@ class Layer(ModelComponent):
         Returns:
             true on success.
         """
-
-    @property
-    def SortIndex(self) -> int:
-        """Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm."""
 
     @property
     def FullPath(self) -> str:
@@ -16693,13 +17630,6 @@ class Material(ModelComponent):
         ...
     MaxShine: float = ...
     """(arg: object, /) -> float"""
-
-    def CommitChanges(self) -> bool:
-        """Commits changes to a material in a Rhino document. Does nothing in rhino3dm.
-
-        Returns:
-            Always true in rhino3dm.
-        """
 
     @property
     def ComponentType(self) -> ModelComponentType:
@@ -17038,7 +17968,10 @@ class ObjectAttributes(CommonObject):
         ...
 
     def DeleteAllUserStrings(self) -> None:
-        ...
+        """Removes all user strings.
+
+        User strings are not subject to copy-on-write. If these attributes are owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's attributes are changed immediately; no call to `RhinoObject.CommitChanges()` is required.
+        """
 
     @property
     def DetailBackgroundVisible(self) -> bool:
@@ -17103,6 +18036,9 @@ class ObjectAttributes(CommonObject):
 
     def GetCustomLinetype(self) -> Linetype:
         """Get an optional custom linetype associated with these attributes. If null, then the attributes use the linetype index to determine it's linetype"""
+
+    def GetCustomSectionStyle(self) -> SectionStyle:
+        """Get an optional custom section style associated with these attributes."""
 
     def GetDisplayModeOverride(self, viewportId: uuid.UUID) -> uuid.UUID:
         """Returns the id of the display mode of an objects. Object display modes are view based. Thus, it is possible to have an object display different in different views.
@@ -17262,6 +18198,10 @@ class ObjectAttributes(CommonObject):
     @LinetypeSource.setter
     def LinetypeSource(self, value: ObjectLinetypeSource) -> None:
         ...
+
+    @property
+    def MarkupId(self) -> uuid.UUID:
+        """The id of the markup the object belongs to, or `Guid.Empty` for an object that is not part of a markup."""
 
     @property
     def MaterialIndex(self) -> int:
@@ -17425,6 +18365,8 @@ class ObjectAttributes(CommonObject):
     def SetUserString(self, key: str, value: str) -> bool:
         """Attach a user string (key,value combination) to this geometry.
 
+        User strings are not subject to copy-on-write. If these attributes are owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's attributes are changed immediately; no call to `RhinoObject.CommitChanges()` is required.
+
         Args:
             key: id used to retrieve this string.
             value: string associated with key. If null, the key will be removed
@@ -17508,6 +18450,9 @@ class ObjectAttributes(CommonObject):
         ...
 
     def SetCustomLinetype(self, linetype: Linetype) -> None:
+        ...
+
+    def SetCustomSectionStyle(self, sectionStyle: SectionStyle) -> None:
         ...
 
     def GetUserStrings(self) -> list[Any]:
@@ -18272,6 +19217,7 @@ class EarthAnchorPoint:
             A plane value. This might be invalid on error.
         """
 
+    @overload
     def GetModelToEarthTransform(self, modelUnitSystem: UnitSystem) -> Transform:
         """Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
 
@@ -18286,6 +19232,21 @@ class EarthAnchorPoint:
             Transform on success. Invalid Transform on error.
 
         Deprecated since 9.0.
+        """
+
+    @overload
+    def GetModelToEarthTransform(self, modelUnits: LengthUnit) -> Transform:
+        """Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
+
+        If M is a point in model coordinates and E = model_to_earth*M, then E.x = latitude in decimal degrees E.y = longitude in decimal degrees E.z = elevation in meters above mean sea level Because the earth is not flat, there is a small amount of error when using a linear transformation to calculate oblate spherical coordinates. This error is small. If the distance from P to M is d meters, then the approximation error is latitude error <= longitude error <= elevation error <= 6379000*((1 + (d/6356000)^2)-1) meters
+
+        In particular, if every point in the model is within 1000 meters of the m_model_basepoint, then the maximum approximation errors are latitude error <= longitude error <= elevation error <= 8 centimeters.
+
+        Args:
+            modelUnits: The model length unit.
+
+        Returns:
+            Transform on success. Invalid Transform on error.
         """
 
     @property
@@ -18612,6 +19573,18 @@ class DetailView(GeometryBase):
     """Represents a view of the model placed on a page layout."""
 
     @property
+    def Boundary(self) -> NurbsCurve:
+        """Gets or sets the detail's boundary: a closed curve in page layout coordinates, in millimeters, with (0,0) at the lower left corner of the page and z = 0. Getting returns a copy, or null when the detail has no boundary; setting copies the curve in.
+
+        Raises:
+            ArgumentNullException: If the value is null.
+        """
+
+    @Boundary.setter
+    def Boundary(self, arg: NurbsCurve, /) -> None:
+        ...
+
+    @property
     def IsParallelProjection(self) -> bool:
         """Gets or sets whether the view is parallel."""
 
@@ -18640,6 +19613,38 @@ class DetailView(GeometryBase):
         """Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
 
         This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+        """
+
+    @property
+    def Viewport(self) -> ViewportInfo:
+        """Gets the detail's camera: the viewport the detail shows the model through. The same object is returned every time, and edits made through it change this detail. For a detail in a Rhino document, commit the changes on its object to apply them; DetailViewObject.Viewport is the live viewport there."""
+
+    @overload
+    def SetScale(self, modelLength: float, modelUnits: LengthUnit, pageLength: float, pageUnits: LengthUnit) -> bool:
+        """Sets the detail viewport's projection so geometry is displayed at a certain scale.
+
+        Args:
+            modelLength: Reference model length.
+            modelUnits: Units for model length.
+            pageLength: Length on page that the modelLength should equal.
+            pageUnits: Units for page length.
+
+        Returns:
+            true on success. false if the DetailView projection is perspective or input values are incongruous.
+        """
+
+    @overload
+    def SetScale(self, modelLength: float, modelUnits: UnitSystem, pageLength: float, pageUnits: UnitSystem) -> bool:
+        """Sets the detail viewport's projection so geometry is displayed at a certain scale.
+
+        Args:
+            modelLength: Reference model length.
+            modelUnits: Units for model length.
+            pageLength: Length on page that the modelLength should equal.
+            pageUnits: Units for page length.
+
+        Returns:
+            true on success. false if the DetailView projection is perspective or input values are incongruous.
         """
 
 class Hatch(GeometryBase):
@@ -18958,6 +19963,10 @@ class DracoCompression:
 class Decal:
     """Represents a decal, or a picture that can be moved on an object."""
 
+    @staticmethod
+    def Create(createParams: DecalCreateParams) -> Decal:
+        ...
+
     @property
     def CRC(self) -> int:
         """The decal CRC identifies a decal by its state. Multiple decals which would be exactly the same would have the same CRC and are culled from the system. If you store this value with the intention of using it to find the decal again later, you must update your stored value whenever the decal state changes. You can detect when a decal changes by watching for the legacy OnUserDataTransformed event or the newer custom event uuidEventDecalUserDataTransformed."""
@@ -19095,6 +20104,9 @@ class Decals:
 
     def __len__(self) -> int:
         ...
+
+    def Add(self, decal: Decal) -> int:
+        """Add a new Decal to the collection. Use Decal.Create() to create a new decal instance to add."""
 
     def Remove(self, decal: Decal | None) -> bool:
         """Remove a single decal from the collection."""
@@ -19620,6 +20632,10 @@ class CachedTextureCoordinates(CommonObject):
             The index of item if found in the list; otherwise, -1.
         """
 
+    @property
+    def IsValid(self) -> bool:
+        """Returns true if the coordinate dimension is 1, 2 (UV) or 3 (UVW)."""
+
     def __getitem__(self, arg: int, /) -> Point3d:
         ...
 
@@ -19709,6 +20725,18 @@ class BrepFace(SurfaceProxy):
 
         Returns:
             A Brep on success or null on failure.
+        """
+
+    def CreateExtrusionToPoint(self, apexPoint: Point3d) -> Brep:
+        """Extrudes this face to a point. Each trim of the face that has an edge becomes a side face that tapers to the apex point.
+
+        The new faces are oriented to match this face, so a closed result can have normals that point inward. Check `Brep.SolidOrientation` and call `Brep.Flip` if needed. The caller is responsible for making sure the result does not self-intersect.
+
+        Args:
+            apexPoint: The point the side faces taper to.
+
+        Returns:
+            A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
         """
 
     def DuplicateFace(self, duplicateMeshes: bool) -> Brep:
@@ -19989,6 +21017,19 @@ class BrepVertex(Point):
 
 class BrepLoop(GeometryBase):
     """Represent a single loop in a Brep object. A loop is composed of a list of trim curves."""
+
+    def CreateExtrusion(self, pathCurve: Curve, cap: bool) -> Brep:
+        """Extrudes this loop along a path. Each trim of the loop that has an edge becomes a side face.
+
+        The caller is responsible for making sure the result does not self-intersect.
+
+        Args:
+            pathCurve: The path to extrude along. The side faces follow the shape of the curve, and the cap face is moved from the start of the curve to its end.
+            cap: If true and this is an outer or inner loop, the extrusion is capped with a translated copy of the face's surface, trimmed by a copy of this loop only.
+
+        Returns:
+            A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
+        """
 
     @property
     def Face(self) -> BrepFace:
@@ -21043,7 +22084,17 @@ class Dimension(AnnotationBase):
     def ToleranceUpperValue(self, arg: float, /) -> None:
         ...
 
+    @overload
     def UpdateDimensionText(self, style: DimensionStyle, units: UnitSystem) -> None:
+        """Remakes dimension text geometry object and sets it on the dimension.
+
+        Args:
+            style: The dimension style.
+            units: The length units.
+        """
+
+    @overload
+    def UpdateDimensionText(self, style: DimensionStyle, units: LengthUnit) -> None:
         """Remakes dimension text geometry object and sets it on the dimension.
 
         Args:
@@ -21199,8 +22250,13 @@ class LinearDimension(Dimension):
             true = success
         """
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def Aligned(self) -> bool:
@@ -21477,8 +22533,13 @@ class RadialDimension(Dimension):
     def Get3dPoints(self) -> tuple[bool, Point3d, Point3d, Point3d, Point3d]:
         """Get locations of dimension's 3d points"""
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def KneePoint(self) -> Point2d:
@@ -21617,8 +22678,13 @@ class OrdinateDimension(Dimension):
     def Get3dPoints(self) -> tuple[bool, Point3d, Point3d, Point3d, Point3d, Point3d]:
         """Get locations of dimension's 3d points"""
 
+    @overload
     def GetDistanceDisplayText(self, unitsystem: UnitSystem, style: DimensionStyle) -> str:
         """Deprecated since 9.0."""
+
+    @overload
+    def GetDistanceDisplayText(self, units: LengthUnit, style: DimensionStyle) -> str:
+        ...
 
     @property
     def KinkOffset1(self) -> float:
@@ -23579,8 +24645,16 @@ class File3dm:
         """Layers in this file."""
 
     @property
+    def AllLights(self) -> File3dmLightTable:
+        """Lights in this file."""
+
+    @property
     def AllLinetypes(self) -> File3dmLinetypeTable:
         """Linetypes in this file."""
+
+    @property
+    def AllMarkups(self) -> File3dmMarkupTable:
+        """Markups in this file. A markup's objects are in `Objects`, with `ObjectAttributes.MarkupId` set to the markup's id."""
 
     @property
     def AllMaterials(self) -> File3dmMaterialTable:
@@ -23593,6 +24667,10 @@ class File3dm:
     @property
     def AllNamedViews(self) -> File3dmViewTable:
         """Named views in this file."""
+
+    @property
+    def AllSectionStyles(self) -> File3dmSectionStyleTable:
+        """Section styles in this file."""
 
     @property
     def AllViews(self) -> File3dmViewTable:
@@ -23846,6 +24924,29 @@ class File3dmObjectTable:
         """
 
     @overload
+    def AddCentermark(self, centermark: Centermark, attributes: ObjectAttributes | None) -> uuid.UUID:
+        """Adds a centermark object to the 3dm file object table.
+
+        Args:
+            centermark: Centermark object to add.
+            attributes: Attributes to apply to centermark.
+
+        Returns:
+            A unique identifier for the object.
+        """
+
+    @overload
+    def AddCentermark(self, centermark: Centermark) -> uuid.UUID:
+        """Adds a centermark object to the 3dm file object table.
+
+        Args:
+            centermark: Centermark object to add.
+
+        Returns:
+            A unique identifier for the object.
+        """
+
+    @overload
     def AddCircle(self, circle: Circle, attributes: ObjectAttributes | None) -> uuid.UUID:
         """Adds a curve object to the table representing a circle.
 
@@ -24006,6 +25107,56 @@ class File3dmObjectTable:
 
         Returns:
             A unique identifier for the object.
+        """
+
+    @overload
+    def AddLeader(self, leader: Leader, attributes: ObjectAttributes | None) -> uuid.UUID:
+        """Adds an annotation leader to the table.
+
+        Args:
+            leader: The leader object to add.
+            attributes: Attributes to apply to leader.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
+        """
+
+    @overload
+    def AddLeader(self, leader: Leader) -> uuid.UUID:
+        """Adds an annotation leader to the table.
+
+        Args:
+            leader: The leader object to add.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
+        """
+
+    @overload
+    def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d], attributes: ObjectAttributes | None) -> uuid.UUID:
+        """Adds an annotation leader to the table.
+
+        Args:
+            text: The text.
+            plane: A plane.
+            points: A list, an array or any enumerable set of 2d points.
+            attributes: Attributes to apply to brep.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
+        """
+
+    @overload
+    def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d]) -> uuid.UUID:
+        """Adds an annotation leader to the table.
+
+        Args:
+            text: The text.
+            plane: A plane.
+            points: A list, an array or any enumerable set of 2d points.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
         """
 
     @overload
@@ -24343,6 +25494,64 @@ class File3dmObjectTable:
         """
 
     @overload
+    def AddText(self, text: TextEntity, attributes: ObjectAttributes | None) -> uuid.UUID:
+        """Adds an annotation text object to the table.
+
+        Args:
+            text: The text object to add.
+            attributes: Attributes to apply to text.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
+        """
+
+    @overload
+    def AddText(self, text: TextEntity) -> uuid.UUID:
+        """Adds an annotation text object to the table.
+
+        Args:
+            text: The text object to add.
+
+        Returns:
+            A unique identifier for the object; or `Guid.Empty` on failure.
+        """
+
+    @overload
+    def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification, attributes: ObjectAttributes | None) -> uuid.UUID:
+        """Adds an annotation text object to the table.
+
+        Args:
+            text: Text string.
+            plane: Plane of text.
+            height: Height of text.
+            fontName: Name of FontFace.
+            bold: Bold flag.
+            italic: Italic flag.
+            justification: The justification of the text.
+            attributes: Attributes to link to the object.
+
+        Returns:
+            The Guid of the newly added object or Guid.Empty on failure.
+        """
+
+    @overload
+    def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification) -> uuid.UUID:
+        """Adds an annotation text object to the table.
+
+        Args:
+            text: Text string.
+            plane: Plane of text.
+            height: Height of text.
+            fontName: Name of FontFace.
+            bold: Bold flag.
+            italic: Italic flag.
+            justification: The justification of the text.
+
+        Returns:
+            The Guid of the newly added object or Guid.Empty on failure.
+        """
+
+    @overload
     def AddTextDot(self, dot: TextDot, attributes: ObjectAttributes | None) -> uuid.UUID:
         """Adds a text dot object to the table.
 
@@ -24395,17 +25604,6 @@ class File3dmObjectTable:
         """Returns the total amount of items in the object table, including lights."""
 
     @overload
-    def Delete(self, item: File3dmObject | None) -> bool:
-        """Flags a component as deleted.
-
-        Args:
-            item: The item to flag.
-
-        Returns:
-            True on success.
-        """
-
-    @overload
     def Delete(self, objectId: uuid.UUID) -> bool:
         """Deletes object from the table.
 
@@ -24427,6 +25625,17 @@ class File3dmObjectTable:
             True on success.
         """
 
+    @overload
+    def Delete(self, item: File3dmObject) -> bool:
+        """Deletes an object, including a light, from the table.
+
+        Args:
+            item: The object to delete.
+
+        Returns:
+            true on success, false on failure.
+        """
+
     def Dump(self) -> str:
         """Prepares a text dump of object table.
 
@@ -24434,83 +25643,11 @@ class File3dmObjectTable:
             A string containing the dump.
         """
 
-    def FindId(self, id: uuid.UUID) -> File3dmObject:
-        """Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
-
-        Args:
-            id: ID of model component to search for.
-
-        Returns:
-            Reference to the rhino object with the objectId or null if no such object could be found.
-        """
-
     def GetBoundingBox(self) -> BoundingBox:
         """Gets the bounding box containing every object in this table.
 
         Returns:
             The computed bounding box.
-        """
-
-    @overload
-    def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d], attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds an annotation leader to the table.
-
-        Args:
-            text: The text.
-            plane: A plane.
-            points: A list, an array or any enumerable set of 2d points.
-            attributes: Attributes to apply to brep.
-
-        Returns:
-            A unique identifier for the object; or `Guid.Empty` on failure.
-        """
-
-    @overload
-    def AddLeader(self, text: str, plane: Plane, points: Sequence[Point2d]) -> uuid.UUID:
-        """Adds an annotation leader to the table.
-
-        Args:
-            text: The text.
-            plane: A plane.
-            points: A list, an array or any enumerable set of 2d points.
-
-        Returns:
-            A unique identifier for the object; or `Guid.Empty` on failure.
-        """
-
-    @overload
-    def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification, attributes: ObjectAttributes | None) -> uuid.UUID:
-        """Adds an annotation text object to the table.
-
-        Args:
-            text: Text string.
-            plane: Plane of text.
-            height: Height of text.
-            fontName: Name of FontFace.
-            bold: Bold flag.
-            italic: Italic flag.
-            justification: The justification of the text.
-            attributes: Attributes to link to the object.
-
-        Returns:
-            The Guid of the newly added object or Guid.Empty on failure.
-        """
-
-    @overload
-    def AddText(self, text: str, plane: Plane, height: float, fontName: str, bold: bool, italic: bool, justification: TextJustification) -> uuid.UUID:
-        """Adds an annotation text object to the table.
-
-        Args:
-            text: Text string.
-            plane: Plane of text.
-            height: Height of text.
-            fontName: Name of FontFace.
-            bold: Bold flag.
-            italic: Italic flag.
-            justification: The justification of the text.
-
-        Returns:
-            The Guid of the newly added object or Guid.Empty on failure.
         """
 
     @property
@@ -24528,6 +25665,16 @@ class File3dmObjectTable:
 
         Raises:
             ArgumentNullException: If group is null.
+        """
+
+    def FindId(self, id: uuid.UUID) -> File3dmObject:
+        """Finds an object, including a light, given its id. Deleted objects cannot be found by id.
+
+        Args:
+            id: The id of the object to search for.
+
+        Returns:
+            The object, or null if no such object could be found.
         """
 
     def __len__(self) -> int:
@@ -24779,11 +25926,27 @@ class File3dmSettings:
         ...
 
     @property
+    def ModelUnits(self) -> LengthUnit:
+        """Gets or sets the model length units, using `Rhino.LengthUnit` value."""
+
+    @ModelUnits.setter
+    def ModelUnits(self, arg: LengthUnit, /) -> None:
+        ...
+
+    @property
     def PageAngleToleranceDegrees(self) -> float:
         """Gets or sets the page space angle tolerance."""
 
     @PageAngleToleranceDegrees.setter
     def PageAngleToleranceDegrees(self, arg: float, /) -> None:
+        ...
+
+    @property
+    def PageUnits(self) -> LengthUnit:
+        """Gets or sets the page length units, using `Rhino.LengthUnit` value."""
+
+    @PageUnits.setter
+    def PageUnits(self, arg: LengthUnit, /) -> None:
         ...
 
 class File3dmStringTable:
@@ -25677,6 +26840,21 @@ class File3dmInstanceDefinitionTable:
     def ComponentType(self) -> ModelComponentType:
         """Returns `ModelComponentType.InstanceDefinition`."""
 
+    def ModifySourceArchive(self, idefIndex: int, sourceArchive: FileReference, updateType: InstanceDefinitionUpdateType, layerStyle: InstanceDefinitionLayerStyle) -> bool:
+        """Modifies the source archive and update type of a linked instance definition. The definition is modified in place, so its id, and the instance references and nested definitions that refer to it, are preserved.
+
+        When a definition is changed to `InstanceDefinitionUpdateType.Linked`, its embedded geometry is removed from the file, because Rhino does not save the geometry of linked definitions. Nested linked definitions are separate entries in the table, so modify them as well.
+
+        Args:
+            idefIndex: The index of the instance definition to be modified.
+            sourceArchive: The new source archive file.
+            updateType: Either `InstanceDefinitionUpdateType.Linked` or `InstanceDefinitionUpdateType.LinkedAndEmbedded`. A `InstanceDefinitionUpdateType.Linked` definition cannot be changed to `InstanceDefinitionUpdateType.LinkedAndEmbedded`, because the file contains no geometry to embed.
+            layerStyle: The layer style to apply when `updateType` is `InstanceDefinitionUpdateType.Linked`. Pass `InstanceDefinitionLayerStyle.None` to use the default layer style, which is `InstanceDefinitionLayerStyle.Reference`. This parameter is ignored for all other update types.
+
+        Returns:
+            true if the definition was modified, false otherwise.
+        """
+
     def __len__(self) -> int:
         ...
 
@@ -25848,6 +27026,302 @@ class File3dmHatchPatternTableIter:
         ...
 
     def __next__(self) -> HatchPattern:
+        ...
+
+class File3dmLightTable:
+    """Provides access to lights in the 3dm file."""
+
+    @overload
+    def Add(self, light: Light, attributes: ObjectAttributes | None) -> int:
+        """Adds a light to the light table.
+
+        Args:
+            light: The light to add.
+            attributes: The attributes to link with the light, or null for default attributes.
+
+        Returns:
+            The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+        """
+
+    @overload
+    def Add(self, item: File3dmObject) -> None:
+        """Adds a light to the light table.
+
+        Returns:
+            The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+        """
+
+    @overload
+    def Add(self, light: Light) -> int:
+        """Adds a light to the light table.
+
+        Args:
+            light: The light to add.
+
+        Returns:
+            The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+        """
+
+    @property
+    def Count(self) -> int:
+        """Returns the count of all items, including deleted ones."""
+
+    @overload
+    def Delete(self, item: File3dmObject | None) -> bool:
+        """Flags a component as deleted.
+
+        Args:
+            item: The item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    @overload
+    def Delete(self, index: int) -> None:
+        """Flags a component as deleted.
+
+        Args:
+            index: The index of the item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    def Dump(self) -> str:
+        """Prepares a text dump of object table.
+
+        Returns:
+            A string containing the dump.
+        """
+
+    def FindId(self, id: uuid.UUID) -> File3dmObject:
+        """Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+
+        Args:
+            id: ID of model component to search for.
+
+        Returns:
+            Reference to the rhino object with the objectId or null if no such object could be found.
+        """
+
+    def FindIndex(self, index: int) -> File3dmObject:
+        """Retrieves a light based on an index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+
+        Args:
+            index: The index to search for.
+
+        Returns:
+            A File3dmObject whose geometry is a `Light`, or null if none was found.
+        """
+
+    @property
+    def ComponentType(self) -> ModelComponentType:
+        """Returns `ModelComponentType.RenderLight`."""
+
+    def __len__(self) -> int:
+        ...
+
+    def __getitem__(self, index: int) -> File3dmObject:
+        ...
+
+    def __iter__(self) -> File3dmLightTableIter:
+        ...
+
+class File3dmLightTableIter:
+
+    def __iter__(self) -> File3dmLightTableIter:
+        ...
+
+    def __next__(self) -> File3dmObject:
+        ...
+
+class File3dmSectionStyleTable:
+    """Provides access to section style definitions in the 3dm file."""
+
+    def Add(self, item: SectionStyle) -> None:
+        """Adds an item.
+
+        Args:
+            item: The item to add.
+        """
+
+    @property
+    def Count(self) -> int:
+        """Returns the count of all items, including deleted ones."""
+
+    @overload
+    def Delete(self, item: SectionStyle | None) -> bool:
+        """Flags a component as deleted.
+
+        Args:
+            item: The item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    @overload
+    def Delete(self, index: int) -> None:
+        """Flags a component as deleted.
+
+        Args:
+            index: The index of the item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    def Dump(self) -> str:
+        """Prepares a text dump of object table.
+
+        Returns:
+            A string containing the dump.
+        """
+
+    def FindId(self, id: uuid.UUID) -> SectionStyle:
+        """Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+
+        Args:
+            id: ID of model component to search for.
+
+        Returns:
+            Reference to the rhino object with the objectId or null if no such object could be found.
+        """
+
+    def FindIndex(self, index: int) -> SectionStyle:
+        """Retrieves a SectionStyle object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+
+        Args:
+            index: The index to search for.
+
+        Returns:
+            A SectionStyle object, or null if none was found.
+        """
+
+    def FindName(self, name: str) -> SectionStyle:
+        """Finds a SectionStyle given its name.
+
+        Args:
+            name: The name of the SectionStyle to be searched.
+
+        Returns:
+            A SectionStyle, or null on error.
+        """
+
+    @property
+    def ComponentType(self) -> ModelComponentType:
+        """Returns `ModelComponentType.SectionStyle`."""
+
+    def __len__(self) -> int:
+        ...
+
+    def __getitem__(self, index: int) -> SectionStyle:
+        ...
+
+    def __iter__(self) -> File3dmSectionStyleTableIter:
+        ...
+
+class File3dmSectionStyleTableIter:
+
+    def __iter__(self) -> File3dmSectionStyleTableIter:
+        ...
+
+    def __next__(self) -> SectionStyle:
+        ...
+
+class File3dmMarkupTable:
+    """Provides access to markups in the 3dm file."""
+
+    def Add(self, item: Markup) -> None:
+        """Adds an item.
+
+        Args:
+            item: The item to add.
+        """
+
+    @property
+    def Count(self) -> int:
+        """Returns the count of all items, including deleted ones."""
+
+    @overload
+    def Delete(self, item: Markup | None) -> bool:
+        """Flags a component as deleted.
+
+        Args:
+            item: The item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    @overload
+    def Delete(self, index: int) -> None:
+        """Flags a component as deleted.
+
+        Args:
+            index: The index of the item to flag.
+
+        Returns:
+            True on success.
+        """
+
+    def Dump(self) -> str:
+        """Prepares a text dump of object table.
+
+        Returns:
+            A string containing the dump.
+        """
+
+    def FindId(self, id: uuid.UUID) -> Markup:
+        """Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+
+        Args:
+            id: ID of model component to search for.
+
+        Returns:
+            Reference to the rhino object with the objectId or null if no such object could be found.
+        """
+
+    def FindIndex(self, index: int) -> Markup:
+        """Retrieves a Markup object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+
+        Args:
+            index: The index to search for.
+
+        Returns:
+            A Markup object, or null if none was found.
+        """
+
+    def FindName(self, name: str) -> Markup:
+        """Finds a Markup given its name.
+
+        Args:
+            name: The name of the Markup to be searched.
+
+        Returns:
+            A Markup, or null on error.
+        """
+
+    @property
+    def ComponentType(self) -> ModelComponentType:
+        """Returns `ModelComponentType.Markup`."""
+
+    def __len__(self) -> int:
+        ...
+
+    def __getitem__(self, index: int) -> Markup:
+        ...
+
+    def __iter__(self) -> File3dmMarkupTableIter:
+        ...
+
+class File3dmMarkupTableIter:
+
+    def __iter__(self) -> File3dmMarkupTableIter:
+        ...
+
+    def __next__(self) -> Markup:
         ...
 
 class File3dmPlugInDataTable:
@@ -28665,14 +30139,14 @@ class Bitmap(ModelComponent):
         ...
 
 class File3dmBitmapTable:
-    """The bitmaps embedded in a .3dm file (rhino3dm only)."""
+    """Provides access to bitmaps (embedded image files) in the 3dm file."""
 
     def __len__(self) -> int:
         ...
 
     @property
     def Count(self) -> int:
-        """The number of bitmaps."""
+        """Returns the count of all items, including deleted ones."""
 
     def __getitem__(self, index: int) -> Bitmap:
         ...
@@ -28681,43 +30155,33 @@ class File3dmBitmapTable:
         ...
 
     def Add(self, bitmap: Bitmap) -> Bitmap:
-        """Adds a copy of a bitmap to the model.
+        """Adds an item."""
 
-        Args:
-            bitmap: The bitmap to add.
-
-        Returns:
-            The model's copy, or None when the model does not take it.
-        """
-
-    def Delete(self, id: uuid.UUID) -> bool:
-        """Removes the bitmap with this id.
-
-        Args:
-            id: The bitmap's id.
+    def Delete(self, id: object) -> bool:
+        """Deletes an item. Items that are deleted are still keeping their space, but the 'IsDeleted' flag is checked.
 
         Returns:
-            True when a bitmap was removed.
+            True if an items could be deleted (e.g., it was not locked).
         """
 
     def FindIndex(self, index: int) -> Bitmap:
-        """The bitmap at a position in the table (bitmaps have no model index: the position among the file's bitmaps).
+        """Retrieves a BitmapEntry object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
 
         Args:
-            index: 0 to `Count - 1`.
+            index: The index to search for.
 
         Returns:
-            The bitmap, or None when the index is out of range.
+            A BitmapEntry object, or null if none was found.
         """
 
     def FindId(self, id: uuid.UUID) -> Bitmap:
-        """The bitmap with this id.
+        """Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
 
         Args:
-            id: The bitmap's id.
+            id: ID of model component to search for.
 
         Returns:
-            The bitmap, or None when there is none.
+            Reference to the rhino object with the objectId or null if no such object could be found.
         """
 
 class File3dmBitmapTableIter:

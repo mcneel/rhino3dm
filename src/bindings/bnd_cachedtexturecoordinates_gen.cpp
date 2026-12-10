@@ -82,6 +82,11 @@ int BND_CachedTextureCoordinates::Gen_IndexOf(BND_Point3d item) const {
   return -1;
 }
 
+bool BND_CachedTextureCoordinates::Gen_IsValid() const {
+  int dim = Gen_Dim();
+  return dim >= 1 && dim <= 3;
+}
+
 BND_Point3d BND_CachedTextureCoordinates::Gen_this(int index) const {
   if (index < 0 || index >= Gen_Count())
   {
@@ -110,6 +115,7 @@ void initGenCachedTextureCoordinates(rh3dmpymodule& m)
       .def_prop_ro("IsReadOnly", &BND_CachedTextureCoordinates::Gen_IsReadOnly)
       .def("CopyTo", &BND_CachedTextureCoordinates::Gen_CopyTo, py::arg("array"), py::arg("arrayIndex"))
       .def("IndexOf", &BND_CachedTextureCoordinates::Gen_IndexOf, py::arg("item"))
+      .def_prop_ro("IsValid", &BND_CachedTextureCoordinates::Gen_IsValid)
       .def("__getitem__", &BND_CachedTextureCoordinates::Gen_this)
       .def("__len__", &BND_CachedTextureCoordinates::Gen_Count)
       .def("Contains", &BND_CachedTextureCoordinates::Gen_Contains, py::arg("item"));
@@ -125,6 +131,7 @@ void initGenCachedTextureCoordinates(void)
       .property("dim", &BND_CachedTextureCoordinates::Gen_Dim)
       .property("mappingId", &BND_CachedTextureCoordinates::Gen_MappingId)
       .property("isReadOnly", &BND_CachedTextureCoordinates::Gen_IsReadOnly)
+      .property("isValid", &BND_CachedTextureCoordinates::Gen_IsValid)
       .function("get", &BND_CachedTextureCoordinates::Gen_this)
       .function("tryGetAt", &BND_CachedTextureCoordinates::Gen_TryGetAt)
       .function("copyTo", optional_override([](BND_CachedTextureCoordinates& self, emscripten::val a0, int a1) -> void { self.Gen_CopyTo(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())

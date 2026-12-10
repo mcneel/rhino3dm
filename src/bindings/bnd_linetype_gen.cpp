@@ -226,14 +226,6 @@ void BND_Linetype::Gen_SetTaper_2(double startWidth, double endWidth) const {
   return Gen_SetTaper(startWidth, BND_Point2d::Unset(), endWidth);
 }
 
-bool BND_Linetype::Gen_IsModified() const {
-  return false;
-}
-
-bool BND_Linetype::Gen_IsPatternLocked() const {
-  return false;
-}
-
 BND_Linetype* BND_Linetype::Gen_NewBuiltIn(int index) {
   void* ptr_linetype = RH3DM_R(ON_Linetype_NewBuiltIn(index));
   return (nullptr == ptr_linetype ? nullptr : RH3DM_Wrap_Linetype(RH3DM_IP(ptr_linetype)));
@@ -248,10 +240,6 @@ int BND_Linetype::Gen_GetInt(int which) const {
 void BND_Linetype::Gen_SetInt(int which, int val) {
   void* ptr = ((void*)(RH3DM_NonConst()));
   ON_Linetype_SetInt(RH3DM_IP(ptr), RH3DM_EnumArg((int)(which)), val);
-}
-
-bool BND_Linetype::Gen_CommitChanges() const {
-  return true;
 }
 
 RH3DM_ModelComponentType BND_Linetype::Gen_ComponentType() const {
@@ -346,9 +334,6 @@ void initGenLinetype(rh3dmpymodule& m)
       .def_prop_rw("Width", &BND_Linetype::Gen_Width, &BND_Linetype::Gen_set_Width)
       .def_prop_rw("WidthUnits", &BND_Linetype::Gen_WidthUnits, &BND_Linetype::Gen_set_WidthUnits, py::for_setter(py::arg("value").noconvert()))
       .def("SetTaper", &BND_Linetype::Gen_SetTaper_2, py::arg("startWidth"), py::arg("endWidth"))
-      .def_prop_ro("IsModified", &BND_Linetype::Gen_IsModified)
-      .def_prop_ro("IsPatternLocked", &BND_Linetype::Gen_IsPatternLocked)
-      .def("CommitChanges", &BND_Linetype::Gen_CommitChanges)
       .def_prop_ro("ComponentType", &BND_Linetype::Gen_ComponentType)
       .def("DuplicateLinetype", &BND_Linetype::Gen_DuplicateLinetype, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def("GetTaperPoints", &BND_Linetype::Gen_GetTaperPoints)
@@ -381,8 +366,6 @@ void initGenLinetype(void)
       .property("userStringCount", &BND_Linetype::Gen_UserStringCount)
       .property("width", &BND_Linetype::Gen_Width, &BND_Linetype::Gen_set_Width)
       .property("widthUnits", &BND_Linetype::Gen_WidthUnits, &BND_Linetype::Gen_set_WidthUnits)
-      .property("isModified", &BND_Linetype::Gen_IsModified)
-      .property("isPatternLocked", &BND_Linetype::Gen_IsPatternLocked)
       .property("componentType", &BND_Linetype::Gen_ComponentType)
       .property("isDeleted", &BND_Linetype::Gen_IsDeleted)
       .property("isReference", &BND_Linetype::Gen_IsReference)
@@ -413,7 +396,6 @@ void initGenLinetype(void)
       .function("setTaper", &BND_Linetype::Gen_SetTaper)
       .function("setUserString", &BND_Linetype::Gen_SetUserString)
       .function("setTaper", &BND_Linetype::Gen_SetTaper_2)
-      .function("commitChanges", &BND_Linetype::Gen_CommitChanges)
       .function("duplicateLinetype", &BND_Linetype::Gen_DuplicateLinetype, allow_raw_pointers())
       .function("getTaperPoints", optional_override([](BND_Linetype& self) -> emscripten::val { return RH3DM_JsArray(self.Gen_GetTaperPoints()); }), allow_raw_pointers())
       .function("setSegments", optional_override([](BND_Linetype& self, emscripten::val a0) -> bool { return self.Gen_SetSegments(RH3DM_JsSeq<double>(a0)); }), allow_raw_pointers())

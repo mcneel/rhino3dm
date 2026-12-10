@@ -28,6 +28,63 @@ namespace Rhino.Geometry
       return new DetailView(IntPtr.Zero, null);
     }
 
+    Rhino.DocObjects.ViewportInfo m_viewport;
+
+    /// <summary>
+    /// Gets the detail's camera: the viewport the detail shows the model through.
+    /// The same object is returned every time, and edits made through it change this detail.
+    /// For a detail in a Rhino document, commit the changes on its object to apply them;
+    /// DetailViewObject.Viewport is the live viewport there.
+    /// </summary>
+    /// <since>9.3</since>
+    public Rhino.DocObjects.ViewportInfo Viewport
+    {
+      get
+      {
+        return m_viewport ?? (m_viewport = new Rhino.DocObjects.ViewportInfo(this));
+      }
+    }
+
+    internal IntPtr ConstViewportPointer()
+    {
+      IntPtr ptr_const_this = ConstPointer();
+      return UnsafeNativeMethods.ON_DetailView_ViewportPointer(ptr_const_this);
+    }
+
+    internal IntPtr NonConstViewportPointer()
+    {
+      IntPtr ptr_this = NonConstPointer();
+      return UnsafeNativeMethods.ON_DetailView_ViewportPointer(ptr_this);
+    }
+
+    /// <summary>
+    /// Gets or sets the detail's boundary: a closed curve in page layout coordinates, in millimeters,
+    /// with (0,0) at the lower left corner of the page and z = 0.
+    /// Getting returns a copy, or null when the detail has no boundary; setting copies the curve in.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">If the value is null.</exception>
+    /// <since>9.3</since>
+    public NurbsCurve Boundary
+    {
+      get
+      {
+        IntPtr ptr_const_this = ConstPointer();
+        IntPtr ptr_curve = UnsafeNativeMethods.ON_DetailView_GetBoundary(ptr_const_this);
+        GC.KeepAlive(this);
+        return CreateGeometryHelper(ptr_curve, null) as NurbsCurve;
+      }
+      set
+      {
+        if (value == null)
+          throw new ArgumentNullException(nameof(value));
+        IntPtr ptr_this = NonConstPointer();
+        IntPtr ptr_const_curve = value.ConstPointer();
+        UnsafeNativeMethods.ON_DetailView_SetBoundary(ptr_this, ptr_const_curve);
+        GC.KeepAlive(this);
+        GC.KeepAlive(value);
+      }
+    }
+
     const int idxIsParallelProjection = 0;
     const int idxIsPerspectiveProjection = 1;
     const int idxIsProjectionLocked = 2;

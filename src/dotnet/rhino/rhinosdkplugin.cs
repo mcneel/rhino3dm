@@ -157,8 +157,9 @@ namespace Rhino.PlugIns
     internal static Collections.RhinoList<PlugIn> m_plugins = new Collections.RhinoList<PlugIn>();
     static bool m_bOkToConstruct; // = false; runtime initializes this to false
 
-    internal static PlugIn Create(Type pluginType, string pluginName, string pluginVersion, bool useRhinoDotNet, System.Reflection.Assembly pluginAssembly)
+    internal static PlugIn Create(Type pluginType, string pluginName, string pluginVersion, bool useRhinoDotNet, System.Reflection.Assembly pluginAssembly, out Exception error)
     {
+      error = null;
       if (pluginAssembly == null)
         pluginAssembly = pluginType.Assembly;
       // HostUtils.DebugString("[PlugIn::Create] Start");
@@ -194,6 +195,8 @@ namespace Rhino.PlugIns
       {
         HostUtils.DebugString("  Exception thrown while creating Managed plug-in");
         HostUtils.DebugString(ex.ToString());
+        // RH-99929: hand the exception back so the load error can say what went wrong
+        error = ex;
         rc = null;
       }
 
@@ -1011,7 +1014,16 @@ namespace Rhino.PlugIns
       if (p != null && pWriteOptions!=IntPtr.Zero)
       {
         var wo = new FileIO.FileWriteOptions(pWriteOptions);
-        rc = p.ShouldCallWriteDocument(wo) ? 1 : 0;
+        // ALB 2026.11.30 Catches exceptions from the plug-in, as InternalWriteDocument does.
+        try
+        {
+          rc = p.ShouldCallWriteDocument(wo) ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+          HostUtils.ExceptionReport(ex);
+          rc = 0; //FALSE
+        }
         wo.Dispose();
       }
       return rc;
@@ -2048,6 +2060,13 @@ namespace Rhino.PlugIns
               HostUtils.ExceptionReport (ex);
             }
           }
+          // 30 Oct 2026 Curtis (RH-99884)
+          // Mac .rhp bundles (e.g. Grasshopper2Plugin.rhp) are folders holding their assemblies,
+          // so search the bundle itself; otherwise GH2 plug-ins can't resolve Grasshopper2.dll at startup.
+          else if (HostUtils.RunningOnOSX && System.IO.Directory.Exists(path) && !dirs.Contains(path))
+          {
+            dirs.Add(path);
+          }
         }
       }
       if (HostUtils.RunningInNetFramework)
@@ -2585,8 +2604,12 @@ namespace Rhino.PlugIns
         //   RhinoApp.Write("- creating plug-in and command classes\n");
 
         bool no_plugin_class_found;
-        if (!CreateFromAssembly(plugin_assembly, displayDebugInfo, index_rhinocommon == -1, out no_plugin_class_found))
+        Exception create_error;
+        if (!CreateFromAssembly(plugin_assembly, displayDebugInfo, index_rhinocommon == -1, out no_plugin_class_found, out create_error))
         {
+          if (create_error != null)
+            UnsafeNativeMethods.ON_wString_Set(errorMessage, GetCreateFailedMessage(path, create_error));
+
           if (no_plugin_class_found)
           {
             // 7 Aug 2026 S. Baer (RH-97047)
@@ -3013,7 +3036,7 @@ namespace Rhino.PlugIns
 
       // run tasks with progress meter and keep rhino alive
       if (showProgress)
-        Rhino.UI.StatusBar.ShowProgressMeter(completedCount, tasks.Count, msg, false, true);
+        showProgress = Rhino.UI.StatusBar.ShowProgressMeter(completedCount, tasks.Count, msg, false, true) > 0;
       var lastCompleted = 0;
       while (completedCount < tasks.Count)
       {
@@ -3063,10 +3086,10 @@ namespace Rhino.PlugIns
         }
         else
         {
-          RhinoApp.WriteLine(LOC.STR("Compatibility test for {0} could not run, loading it anyway"), Path.GetFileNameWithoutExtension(path));
+          RhinoApp.WriteLine(Localization.LocalizeString("Compatibility test for {0} could not run, loading it anyway", 89), Path.GetFileNameWithoutExtension(path));
           var file = WriteCompatibilityReport(path, output.ToString());
           if (file != null)
-            RhinoApp.WriteLine(LOC.STR("  Details written to {0}"), file);
+            RhinoApp.WriteLine(Localization.LocalizeString("  Details written to {0}", 90), file);
         }
       }
 
@@ -3479,11 +3502,13 @@ namespace Rhino.PlugIns
     // does not contain a class derived from PlugIn. This is not always an error;
     // an rhp may exist only to define Grasshopper components. Let the caller
     // decide if this is worth reporting.
-    static bool CreateFromAssembly(System.Reflection.Assembly pluginAssembly, bool displayDebugInfo, bool useRhinoDotNet, out bool noPlugInClassFound)
+    static bool CreateFromAssembly(System.Reflection.Assembly pluginAssembly, bool displayDebugInfo, bool useRhinoDotNet, out bool noPlugInClassFound, out Exception error)
     {
       noPlugInClassFound = false;
+      error = null;
       bool plugin_class_found = false;
       PlugIn rhcmn_plugin = null;
+      Exception create_error = null;
       try
       {
         if (useRhinoDotNet && HostUtils.RunningOnWindows)
@@ -3493,7 +3518,7 @@ namespace Rhino.PlugIns
           var method = mgr_type.GetMethod("LoadPlugInType");
           Type t = method.Invoke(null, new object[] { pluginAssembly }) as System.Type;
           plugin_class_found = (t != null);
-          rhcmn_plugin = HostUtils.CreatePlugIn(t, pluginAssembly, displayDebugInfo, useRhinoDotNet);
+          rhcmn_plugin = HostUtils.CreatePlugIn(t, pluginAssembly, displayDebugInfo, useRhinoDotNet, out create_error);
         }
         else
         {
@@ -3508,7 +3533,7 @@ namespace Rhino.PlugIns
               if (rhcmn_plugin != null)
                 throw new Exception("Multiple plug-ins not supported in single assembly");
               plugin_class_found = true;
-              rhcmn_plugin = HostUtils.CreatePlugIn(t, displayDebugInfo);
+              rhcmn_plugin = HostUtils.CreatePlugIn(t, t.Assembly, displayDebugInfo, false, out create_error);
             }
           }
         }
@@ -3529,10 +3554,72 @@ namespace Rhino.PlugIns
       }
       catch(Exception e)
       {
-        RhinoApp.WriteLine(e.ToString());
+        // RH-99929: when the plug-in's constructor throws, PlugIn.Create catches it
+        // and we only get "Unable to create plug-in class." here. Report the
+        // exception that actually stopped the plug-in from loading.
+        error = UnwrapLoadException(create_error ?? e);
+        RhinoApp.WriteLine(error.ToString());
         rhcmn_plugin = null;
       }
       return (rhcmn_plugin!=null);
+    }
+
+    /// <summary>
+    /// Strip the reflection wrappers that hide the exception a plug-in really threw.
+    /// </summary>
+    static Exception UnwrapLoadException(Exception e)
+    {
+      while (e != null && e.InnerException != null &&
+             (e is TargetInvocationException || e is TypeInitializationException))
+        e = e.InnerException;
+      return e;
+    }
+
+    /// <summary>
+    /// RH-99929: message for the plug-in load error dialog when a plug-in fails while
+    /// it is being created. Names the exception, the file that was missing or could not
+    /// be loaded when there is one, and the plug-in code that threw.
+    /// </summary>
+    static string GetCreateFailedMessage(string path, Exception error)
+    {
+      var sb = new StringBuilder();
+      sb.AppendLine(string.Format("Unable to load {0} plug-in: initialization failed.", Path.GetFileName(path)));
+      sb.AppendLine();
+      sb.AppendLine(string.Format("{0}: {1}", error.GetType().FullName, error.Message));
+
+      string missing_file = null;
+      if (error is FileNotFoundException fnf)
+        missing_file = fnf.FileName;
+      else if (error is FileLoadException fle)
+        missing_file = fle.FileName;
+      if (!string.IsNullOrEmpty(missing_file))
+        sb.AppendLine(string.Format("File: {0}", missing_file));
+
+      // the innermost plug-in frame tells the developer where it failed
+      try
+      {
+        var trace = new System.Diagnostics.StackTrace(error, true);
+        foreach (var frame in trace.GetFrames() ?? Array.Empty<System.Diagnostics.StackFrame>())
+        {
+          var method = frame.GetMethod();
+          if (method?.DeclaringType == null || method.DeclaringType.Assembly == typeof(PlugIn).Assembly)
+            continue;
+          string location = method.DeclaringType.FullName + "." + method.Name;
+          var file = frame.GetFileName();
+          if (!string.IsNullOrEmpty(file))
+            location += string.Format(" ({0}:{1})", Path.GetFileName(file), frame.GetFileLineNumber());
+          sb.AppendLine(string.Format("Location: {0}", location));
+          break;
+        }
+      }
+      catch (Exception)
+      {
+        // a stack trace is a nicety, never a reason to lose the message
+      }
+
+      sb.AppendLine();
+      sb.AppendLine("The full error is in the command history.");
+      return sb.ToString().TrimEnd();
     }
 
     /// <summary>
@@ -3662,15 +3749,23 @@ namespace Rhino.PlugIns
       System.Drawing.Bitmap rc = null;
       if (IsDotNet)
       {
-        if (IsLoaded)
+        // ALB 2026.11.27 RH-100734 Returns null when the plug-in's icon is damaged.
+        try
         {
-          string resource_name = GetString(UnsafeNativeMethods.RhinoPlugInRecordString.IconResourceName);
-          if (!string.IsNullOrEmpty(resource_name))
-            rc = PlugIn.GetLoadedPlugInIcon(Id, resource_name, size.Width);
+          if (IsLoaded)
+          {
+            string resource_name = GetString(UnsafeNativeMethods.RhinoPlugInRecordString.IconResourceName);
+            if (!string.IsNullOrEmpty(resource_name))
+              rc = PlugIn.GetLoadedPlugInIcon(Id, resource_name, size.Width);
+          }
+          else
+          {
+            rc = PlugIn.GetUnloadedPlugInIcon(FileName, size.Width);
+          }
         }
-        else
+        catch (Exception ex)
         {
-          rc = PlugIn.GetUnloadedPlugInIcon(FileName, size.Width);
+          HostUtils.ExceptionReport(ex);
         }
       }
       else
@@ -5876,6 +5971,69 @@ namespace Rhino.PlugIns
   /// from Rhino Common.
   /// </summary>
   class VerifyFromZooCommon { }
+
+  /// <summary>
+  /// RH-45617: What a RhinoCommon plug-in last passed to GetLicense, kept by plug-in ID so
+  /// RhinoApp.ChangeLicenseKey can ask the user for a new license key later. C++ plug-ins
+  /// register a native CRhinoLicenseValidator that the native change-key path finds;
+  /// RhinoCommon plug-ins call ZooClient directly and register nothing, so without this
+  /// nobody can ask for their license again. The constructor inputs are kept rather than a
+  /// ZooClientParameters because its parent window is fixed when it is constructed.
+  /// </summary>
+  sealed class PlugInLicenseRequest
+  {
+    static readonly ConcurrentDictionary<Guid, PlugInLicenseRequest> g_requests = new ConcurrentDictionary<Guid, PlugInLicenseRequest>();
+
+    readonly string m_product_path;
+    readonly Guid m_plugin_id;
+    readonly Guid m_license_id;
+    readonly int m_product_build_type;
+    readonly string m_product_title;
+    readonly LicenseCapabilities m_capabilities;
+    readonly string m_text_mask;
+    readonly ValidateProductKeyDelegate m_validate_product_key;
+    readonly OnLeaseChangedDelegate m_lease_changed;
+
+    PlugInLicenseRequest(string productPath, Guid pluginId, Guid licenseId, int productBuildType, string productTitle,
+      LicenseCapabilities capabilities, string textMask, ValidateProductKeyDelegate validateProductKey, OnLeaseChangedDelegate leaseChanged)
+    {
+      m_product_path = productPath;
+      m_plugin_id = pluginId;
+      m_license_id = licenseId;
+      m_product_build_type = productBuildType;
+      m_product_title = productTitle;
+      m_capabilities = capabilities;
+      m_text_mask = textMask;
+      m_validate_product_key = validateProductKey;
+      m_lease_changed = leaseChanged;
+    }
+
+    /// <summary> Records a plug-in's GetLicense inputs, replacing any earlier ones. </summary>
+    internal static void Record(string productPath, Guid pluginId, Guid licenseId, int productBuildType, string productTitle,
+      LicenseCapabilities capabilities, string textMask, ValidateProductKeyDelegate validateProductKey, OnLeaseChangedDelegate leaseChanged)
+    {
+      g_requests[pluginId] = new PlugInLicenseRequest(productPath, pluginId, licenseId, productBuildType, productTitle,
+        capabilities, textMask, validateProductKey, leaseChanged);
+    }
+
+    /// <summary> The plug-in's last GetLicense inputs, or null if it has not called GetLicense. </summary>
+    internal static PlugInLicenseRequest Find(Guid pluginId)
+    {
+      g_requests.TryGetValue(pluginId, out PlugInLicenseRequest request);
+      return request;
+    }
+
+    /// <summary>
+    /// Parameters for asking the user for a new license. Stand-alone is selected, as the
+    /// native path does for C++ plug-ins (CRhPlugInLicenseManager::AskUserForLicense).
+    /// </summary>
+    internal ZooClientParameters CreateParameters(object parentWindow)
+    {
+      return new ZooClientParameters(m_plugin_id, m_license_id, m_product_title, m_product_build_type, m_capabilities,
+        m_text_mask, m_product_path, parentWindow, LicenseTypes.Standalone, m_validate_product_key, m_lease_changed, null, null);
+    }
+  }
+
   /// <summary>
   /// License Manager Utilities.
   /// </summary>
@@ -5965,6 +6123,10 @@ namespace Rhino.PlugIns
         )
         return false;
 
+      // RH-45617: remember these so RhinoApp.ChangeLicenseKey can ask for a new key later
+      PlugInLicenseRequest.Record(productPath, pluginId, licenseId, productBuildType, productTitle,
+        licenseCapabilities, textMask, validateProductKeyDelegate, leaseChangedDelegate);
+
       try
       {
         var parameters = new ZooClientParameters(pluginId, licenseId, productTitle, productBuildType, licenseCapabilities,
@@ -5975,6 +6137,7 @@ namespace Rhino.PlugIns
       catch (Exception ex)
       {
         HostUtils.ExceptionReport(ex);
+        NotLicensedException.RecordLicensingFailure(ex);
       }
 
       return false;
@@ -6012,6 +6175,7 @@ namespace Rhino.PlugIns
       catch (Exception ex)
       {
         HostUtils.ExceptionReport(ex);
+        NotLicensedException.RecordLicensingFailure(ex);
       }
 
       return false;
@@ -6061,6 +6225,43 @@ namespace Rhino.PlugIns
       }
 
       return false;
+    }
+
+    /// <summary>
+    /// RH-45617: Asks the user for a new license key for a RhinoCommon plug-in, using what
+    /// the plug-in last passed to GetLicense. Used by RhinoApp.ChangeLicenseKey.
+    /// </summary>
+    /// <returns>
+    /// false if the plug-in has not called GetLicense, so the caller can use the native path
+    /// that serves C++ plug-ins; otherwise true, with the outcome in result.
+    /// </returns>
+    internal static bool ChangePlugInLicenseKey(Guid pluginId, out bool result)
+    {
+      result = false;
+      var request = PlugInLicenseRequest.Find(pluginId);
+      if (null == request)
+        return false;
+
+      // Handled, but no UI when there is nobody to answer it
+      if (RhinoApp.IsRunningHeadless)
+        return true;
+
+      try
+      {
+        // Parent to the Rhino main window, as AskUserForLicenseHelper does for C++ plug-ins
+        object parent_window = null;
+        var svc = HostUtils.GetPlatformService<Rhino.UI.IDialogService>();
+        if (svc != null)
+          parent_window = svc.WrapAsIWin32Window(RhinoApp.MainWindowHandle());
+
+        result = ZooClient.AskUserForLicense(new VerifyFromZooCommon(), request.CreateParameters(parent_window));
+      }
+      catch (Exception ex)
+      {
+        HostUtils.ExceptionReport(ex);
+      }
+
+      return true;
     }
 
     /// <since>6.0</since>

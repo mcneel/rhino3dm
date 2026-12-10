@@ -8,6 +8,8 @@ namespace Rhino
   class ThreadTerminator : IDisposable
   {
     IntPtr m_ptr_terminator; // ON_Terminator*
+    System.Threading.CancellationTokenRegistration m_cancel_registration;
+
     public ThreadTerminator()
     {
       m_ptr_terminator = UnsafeNativeMethods.ON_Terminator_New();
@@ -23,11 +25,21 @@ namespace Rhino
 
     protected virtual void Dispose(bool disposing)
     {
+      // Waits for a RequestCancel running on another thread, so the native terminator outlives it.
+      if (disposing)
+        m_cancel_registration.Dispose();
+
       if (IntPtr.Zero != m_ptr_terminator)
       {
         UnsafeNativeMethods.ON_Terminator_Delete(m_ptr_terminator);
       }
       m_ptr_terminator = IntPtr.Zero;
+    }
+
+    // Cancelling the token requests termination until this terminator is disposed.
+    public void RequestCancelWhen(System.Threading.CancellationToken cancel)
+    {
+      m_cancel_registration = cancel.Register(RequestCancel);
     }
 
     public void RequestCancel()

@@ -4,6 +4,7 @@
 #pragma once
 #include "bnd_common_gen.h"
 #include "bnd_geometrybase_gen.h"
+#include "bnd_viewportinfo_gen.h"
 
 class BND_DetailView : public BND_GeometryBase
 {
@@ -64,12 +65,20 @@ public:
   ON_Geometry* RH3DM_GeomPtr() const override { return RH3DM_Const(); }
   ON_Geometry* RH3DM_GeomPtrNC() const override { return RH3DM_NonConst(); }
 
+  class BND_NurbsCurve* Gen_Boundary() const;
   bool Gen_IsParallelProjection() const;
   bool Gen_IsPerspectiveProjection() const;
   bool Gen_IsProjectionLocked() const;
   double Gen_PageToModelRatio() const;
+  void Gen_set_Boundary(const BND_NurbsCurve& value);
   void Gen_set_IsParallelProjection(bool value);
   void Gen_set_IsPerspectiveProjection(bool value);
   void Gen_set_IsProjectionLocked(bool value);
+  class BND_ViewportInfo* Gen_Viewport() const;
+  mutable RH3DM_Cache<class BND_ViewportInfo> m_cache_m_viewport;
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
+  void* Gen_ConstViewportPointer() const;
+  void* Gen_NonConstViewportPointer();
+  bool Gen_SetScale(double modelLength, BND_LengthUnit modelUnits, double pageLength, BND_LengthUnit pageUnits);
+  bool Gen_SetScale_2(double modelLength, RH3DM_UnitSystem modelUnits, double pageLength, RH3DM_UnitSystem pageUnits);
 };

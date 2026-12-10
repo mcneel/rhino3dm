@@ -1,0 +1,24 @@
+rhino3dm.ObjectSectionFillRule
+==============================
+
+.. py:class:: rhino3dm.ObjectSectionFillRule
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   For sectioning an object; the decision of when to generate hatches and fills.
+
+
+   .. py:attribute:: ClosedCurves
+      :value: 0
+
+
+      If a the section results in a closed curve, then generate a fill
+
+
+   .. py:attribute:: SolidObjects
+      :value: 1
+
+
+      Only generate a fill for objects that are considered Solid
+

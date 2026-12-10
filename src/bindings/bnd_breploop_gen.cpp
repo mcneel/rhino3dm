@@ -2,11 +2,17 @@
 // Shaped by RhinoCommon signatures, calling the flat C layer with
 // constants and guards baked from the C# call sites (api/manifest.json).
 #include "bnd_breploop_gen.h"
+#include "bnd_brep_gen.h"
 #include "bnd_brepface_gen.h"
 #include "bnd_brepfacelist_gen.h"
 #include "bnd_breptrimlist_gen.h"
 #include "bnd_curve_gen.h"
 #include "bnd_commonobject.h"
+
+class BND_Brep* BND_BrepLoop::Gen_CreateExtrusion(const BND_Curve& pathCurve, bool cap) const {
+  ON_Brep* rc = ON_BrepLoop_BrepExtrudeLoop(RH3DM_Owner(), (int)RH3DM_Key(), (const ON_Curve*)(pathCurve.RH3DM_Const()), cap);
+  return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
+}
 
 class BND_BrepFace* BND_BrepLoop::Gen_Face() const {
   int k = (int)(ON_BrepLoop_FaceIndex(RH3DM_Owner(), (int)RH3DM_Key()));
@@ -44,6 +50,7 @@ int BND_BrepLoop::Gen_LoopIndex() const {
 void initGenBrepLoop(rh3dmpymodule& m)
 {
   py::class_<BND_BrepLoop, BND_GeometryBase>(m, "BrepLoop")
+      .def("CreateExtrusion", &BND_BrepLoop::Gen_CreateExtrusion, py::arg("pathCurve"), py::arg("cap"))
       .def_prop_ro("Face", &BND_BrepLoop::Gen_Face, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("IsSurfaceBoundary", &BND_BrepLoop::Gen_IsSurfaceBoundary)
       .def_prop_ro("LoopType", &BND_BrepLoop::Gen_LoopType)
@@ -64,6 +71,7 @@ void initGenBrepLoop(void)
       .property("loopType", &BND_BrepLoop::Gen_LoopType)
       .property("trims", &BND_BrepLoop::Gen_Trims, allow_raw_pointers())
       .property("loopIndex", &BND_BrepLoop::Gen_LoopIndex)
+      .function("createExtrusion", &BND_BrepLoop::Gen_CreateExtrusion, allow_raw_pointers())
       .function("to2dCurve", &BND_BrepLoop::Gen_To2dCurve, allow_raw_pointers())
       .function("to3dCurve", &BND_BrepLoop::Gen_To3dCurve, allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())

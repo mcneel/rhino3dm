@@ -24,8 +24,30 @@ bool BND_PolyCurve::Gen_AppendSegment(const BND_Curve* curve) const {
   return ON_PolyCurve_Append(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), (curve ? (const ON_Curve*)(curve->RH3DM_Const()) : nullptr));
 }
 
+bool BND_PolyCurve::Gen_CloseGap(int gapIndex) const {
+  return ON_PolyCurve_CloseGap(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), gapIndex);
+}
+
+int BND_PolyCurve::Gen_CloseGaps() const {
+  if (!Gen_HasGap()) return 0;
+  return ON_PolyCurve_CloseGaps(static_cast<ON_PolyCurve*>(RH3DM_NonConst()));
+}
+
+int BND_PolyCurve::Gen_FindNextGap(int segmentIndex) const {
+  return ON_PolyCurve_FindNextGap(static_cast<ON_PolyCurve*>(RH3DM_Const()), segmentIndex);
+}
+
 bool BND_PolyCurve::Gen_HasGap() const {
   return (ON_PolyCurve_HasGap(static_cast<ON_PolyCurve*>(RH3DM_Const()))) > 0;
+}
+
+bool BND_PolyCurve::Gen_HasGapAt(int segmentIndex) const {
+  return ON_PolyCurve_HasGapAt(static_cast<ON_PolyCurve*>(RH3DM_Const()), segmentIndex);
+}
+
+bool BND_PolyCurve::Gen_InsertSegment(int index, const BND_Curve* curve) const {
+  if (nullptr == curve) return false;
+  return ON_PolyCurve_Insert(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), index, (curve ? (const ON_Curve*)(curve->RH3DM_Const()) : nullptr));
 }
 
 bool BND_PolyCurve::Gen_IsNested() const {
@@ -36,9 +58,19 @@ double BND_PolyCurve::Gen_PolyCurveParameter(int segmentIndex, double segmentCur
   return ON_PolyCurve_PolyCurveParameter(static_cast<ON_PolyCurve*>(RH3DM_Const()), segmentIndex, segmentCurveParameter);
 }
 
+bool BND_PolyCurve::Gen_Prepend(const BND_Curve* curve) const {
+  if (nullptr == curve) return false;
+  return ON_PolyCurve_PrependAndMatch(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), (curve ? (const ON_Curve*)(curve->RH3DM_Const()) : nullptr));
+}
+
 bool BND_PolyCurve::Gen_RemoveNesting() const {
   if (!Gen_IsNested()) return false;
   return ON_PolyCurve_GetBool(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), 1);
+}
+
+bool BND_PolyCurve::Gen_RemoveSegment(int index) const {
+  if (index < 0 || index >= Gen_SegmentCount()) return false;
+  return ON_PolyCurve_Remove(static_cast<ON_PolyCurve*>(RH3DM_NonConst()), index);
 }
 
 int BND_PolyCurve::Gen_SegmentCount() const {
@@ -104,6 +136,10 @@ class BND_PolyCurve* BND_PolyCurve::Gen_Duplicate() const {
   return Gen_DuplicatePolyCurve();
 }
 
+bool BND_PolyCurve::Gen_PrependSegment(const BND_Curve* curve) const {
+  return Gen_InsertSegment(0, curve);
+}
+
 BND_GeometryBase* BND_PolyCurve::Gen_DuplicateShallowHelper() const {
   return RH3DM_Wrap_PolyCurve(RH3DM_IP(nullptr));
 }
@@ -113,7 +149,11 @@ bool BND_PolyCurve::Gen_Append_3(BND_Line line) const {
   {
     return false;
   }
-  return Gen_Append_2(RH3DM_TmpArg(new BND_LineCurve(line)));
+  {
+    BND_LineCurve* curve = new BND_LineCurve(line);
+    std::unique_ptr<std::remove_pointer<decltype(curve)>::type> curve_owned(curve);
+    return Gen_Append_2((curve));
+  }
 }
 
 #if defined(ON_PYTHON_COMPILE)
@@ -124,10 +164,17 @@ void initGenPolyCurve(rh3dmpymodule& m)
       .def("Append", &BND_PolyCurve::Gen_Append, py::arg("arc"))
       .def("Append", &BND_PolyCurve::Gen_Append_2, py::arg("curve").none())
       .def("AppendSegment", &BND_PolyCurve::Gen_AppendSegment, py::arg("curve").none())
+      .def("CloseGap", &BND_PolyCurve::Gen_CloseGap, py::arg("gapIndex"))
+      .def("CloseGaps", &BND_PolyCurve::Gen_CloseGaps)
+      .def("FindNextGap", &BND_PolyCurve::Gen_FindNextGap, py::arg("segmentIndex"))
       .def_prop_ro("HasGap", &BND_PolyCurve::Gen_HasGap)
+      .def("HasGapAt", &BND_PolyCurve::Gen_HasGapAt, py::arg("segmentIndex"))
+      .def("InsertSegment", &BND_PolyCurve::Gen_InsertSegment, py::arg("index"), py::arg("curve").none())
       .def_prop_ro("IsNested", &BND_PolyCurve::Gen_IsNested)
       .def("PolyCurveParameter", &BND_PolyCurve::Gen_PolyCurveParameter, py::arg("segmentIndex"), py::arg("segmentCurveParameter"))
+      .def("Prepend", &BND_PolyCurve::Gen_Prepend, py::arg("curve").none())
       .def("RemoveNesting", &BND_PolyCurve::Gen_RemoveNesting)
+      .def("RemoveSegment", &BND_PolyCurve::Gen_RemoveSegment, py::arg("index"))
       .def_prop_ro("SegmentCount", &BND_PolyCurve::Gen_SegmentCount)
       .def("SegmentCurve", &BND_PolyCurve::Gen_SegmentCurve, py::keep_alive<0, 1>(), py::arg("index"))
       .def("SegmentCurveParameter", &BND_PolyCurve::Gen_SegmentCurveParameter, py::arg("polycurveParameter"))
@@ -136,6 +183,7 @@ void initGenPolyCurve(rh3dmpymodule& m)
       .def("SegmentIndexes", &BND_PolyCurve::Gen_SegmentIndexes, py::arg("subdomain"))
       .def("Explode", &BND_PolyCurve::Gen_Explode)
       .def("DuplicatePolyCurve", &BND_PolyCurve::Gen_DuplicatePolyCurve)
+      .def("PrependSegment", &BND_PolyCurve::Gen_PrependSegment, py::arg("curve").none())
       .def("Append", &BND_PolyCurve::Gen_Append_3, py::arg("line"));
 }
 #endif
@@ -155,8 +203,15 @@ void initGenPolyCurve(void)
         if ((v0.isNull() || v0.instanceof(emscripten::val::module_property("Curve")))) return self.Gen_Append_2((v0.isNull() ? nullptr : v0.as<BND_Curve*>(emscripten::allow_raw_pointers())));
         throw std::invalid_argument("PolyCurve.append: no overload matches the arguments"); }), allow_raw_pointers())
       .function("appendSegment", &BND_PolyCurve::Gen_AppendSegment, allow_raw_pointers())
+      .function("closeGap", &BND_PolyCurve::Gen_CloseGap)
+      .function("closeGaps", &BND_PolyCurve::Gen_CloseGaps)
+      .function("findNextGap", &BND_PolyCurve::Gen_FindNextGap)
+      .function("hasGapAt", &BND_PolyCurve::Gen_HasGapAt)
+      .function("insertSegment", &BND_PolyCurve::Gen_InsertSegment, allow_raw_pointers())
       .function("polyCurveParameter", &BND_PolyCurve::Gen_PolyCurveParameter)
+      .function("prepend", &BND_PolyCurve::Gen_Prepend, allow_raw_pointers())
       .function("removeNesting", &BND_PolyCurve::Gen_RemoveNesting)
+      .function("removeSegment", &BND_PolyCurve::Gen_RemoveSegment)
       .function("segmentCurve", &BND_PolyCurve::Gen_SegmentCurve, allow_raw_pointers())
       .function("segmentCurveParameter", &BND_PolyCurve::Gen_SegmentCurveParameter)
       .function("segmentDomain", &BND_PolyCurve::Gen_SegmentDomain)
@@ -164,7 +219,9 @@ void initGenPolyCurve(void)
       .function("segmentIndexes", &BND_PolyCurve::Gen_SegmentIndexes)
       .function("explode", &BND_PolyCurve::Gen_Explode)
       .function("duplicatePolyCurve", &BND_PolyCurve::Gen_DuplicatePolyCurve, allow_raw_pointers())
+      .function("prependSegment", &BND_PolyCurve::Gen_PrependSegment, allow_raw_pointers())
       .class_function("createControlPointCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateControlPointCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
+      .class_function("createInterpolatedCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateInterpolatedCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);
 }

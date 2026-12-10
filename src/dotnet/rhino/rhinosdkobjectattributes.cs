@@ -1428,6 +1428,22 @@ namespace Rhino.DocObjects
     }
 
     /// <summary>
+    /// The id of the markup the object belongs to, or <see cref="Guid.Empty"/> for an object that is not
+    /// part of a markup.
+    /// </summary>
+    /// <since>9.3</since>
+    public Guid MarkupId
+    {
+      get
+      {
+        IntPtr const_ptr_this = ConstPointer();
+        Guid rc = UnsafeNativeMethods.ON_3dmObjectAttributes_MarkupId(const_ptr_this);
+        GC.KeepAlive(this);
+        return rc;
+      }
+    }
+
+    /// <summary>
     /// Starting with V4, objects can be in either model space or page space.
     /// If an object is in page space, then ViewportId is not nil and
     /// identifies the page it is on.
@@ -1542,6 +1558,11 @@ namespace Rhino.DocObjects
     /// <param name="key">id used to retrieve this string.</param>
     /// <param name="value">string associated with key. If null, the key will be removed</param>
     /// <returns>true on success.</returns>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If these attributes are owned by a document object
+    /// (see <see cref="Runtime.CommonObject.IsDocumentControlled"/>), the document object's attributes are changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>5.0</since>
     public bool SetUserString(string key, string value)
     {
@@ -1577,12 +1598,30 @@ namespace Rhino.DocObjects
       return _GetUserStrings();
     }
 
+    /// <summary>
+    /// Removes a user string.
+    /// </summary>
+    /// <param name="key">id of the string to remove.</param>
+    /// <returns>true on success.</returns>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If these attributes are owned by a document object
+    /// (see <see cref="Runtime.CommonObject.IsDocumentControlled"/>), the document object's attributes are changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>6.0</since>
     public bool DeleteUserString(string key)
     {
       return SetUserString(key, null);
     }
 
+    /// <summary>
+    /// Removes all user strings.
+    /// </summary>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If these attributes are owned by a document object
+    /// (see <see cref="Runtime.CommonObject.IsDocumentControlled"/>), the document object's attributes are changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>6.0</since>
     public void DeleteAllUserStrings()
     {

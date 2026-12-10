@@ -20,7 +20,9 @@
 #                               (PERF_NOTES: its notes). PERF_SCALE=full uses the ~145 MB model;
 #                               PERF_CUR=<version> measures that published release instead of the builds
 #   tools/dev/round.sh drift    the typings regenerated into build/dev/typings and compared with the
-#                               committed ones; fails when they differ (also the last step of build/all)
+#                               committed ones; fails when they differ (also the last step of build/all),
+#                               then tools/docs/api_regress.py: the committed typings against the last
+#                               release (api/removals.toml baseline); fails on a removed/narrowed member
 #
 # Regenerate first (python3 tools/generate/bnd_gen.py); the generated sources are
 # read from this checkout. Logs and the built modules land in $RH3DM_DEV_WORK
@@ -105,6 +107,8 @@ drift() {  # the committed typings are what the last Python build generates
       { echo "DRIFT: ${f%%:*} differs from the build's (diff it with $d/${f##*:}; tools/dev/round.sh typings regenerates)"; bad=1; }
   done
   [ $bad = 0 ] && echo "TYPINGS OK: committed typings match the build"
+  # nothing in the last release's Python / JS surface removed or narrowed (api/removals.toml)
+  python3 "$REPO/tools/docs/api_regress.py" || bad=1
   return $bad
 }
 

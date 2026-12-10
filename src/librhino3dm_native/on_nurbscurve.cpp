@@ -104,6 +104,24 @@ RH_C_FUNCTION ON_NurbsCurve* ON_NurbsCurve_CreateControlPointCurve(int count, /*
   return pNC;
 }
 
+// Uses only public opennurbs, so it is available to Rhino3dm builds,
+// where Curve.CreateInterpolatedCurve(points, degree) calls it.
+RH_C_FUNCTION ON_NurbsCurve* ONC_CreateInterpolatedCurve(int count, /*ARRAY*/const ON_3dPoint* points, int degree)
+{
+  if (count < 2 || nullptr == points)
+    return nullptr;
+
+  int maxNurbsDegree = 11;
+#if !defined(RHINO3DM_BUILD)
+  maxNurbsDegree = RhMaxNurbsDegree();
+#endif
+
+  degree = RHC_CLAMP(degree, 1, maxNurbsDegree);
+  degree = (count <= degree) ? count - 1 : degree;
+
+  return ON_NurbsCurve::CreateInterpolatedCurve(degree, count, points, false, nullptr);
+}
+
 RH_C_FUNCTION bool ON_NurbsCurve_GetBool(ON_NurbsCurve* pCurve, int which)
 {
   const int idxIsRational = 0;

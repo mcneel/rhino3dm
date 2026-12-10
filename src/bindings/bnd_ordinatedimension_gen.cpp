@@ -142,6 +142,20 @@ bool BND_OrdinateDimension::Gen_GetDisplayLines_out(const BND_DimensionStyle& st
   return rc;
 }
 
+std::wstring BND_OrdinateDimension::Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const {
+  {
+    ON_wString sw;
+    auto strptr = ((void*)&sw);
+    void* dimptr = ((void*)(static_cast<ON_DimOrdinate*>(RH3DM_Const())));
+    void* styleptr = ([](const BND_DimensionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&style);
+    double metersPerUnit;
+    auto rh3dm_a0 = RH3DM_IP(dimptr);
+    auto rh3dm_a1 = RH3DM_EnumArg((int)((units).ToUnitSystem(metersPerUnit)));
+    ON_V6_DimOrdinate_GetDisplayText(rh3dm_a0, rh3dm_a1, metersPerUnit, RH3DM_IP(styleptr), RH3DM_IP(strptr));
+    return std::wstring(static_cast<const wchar_t*>(sw));
+  }
+}
+
 BND_TUPLE BND_OrdinateDimension::Gen_GetTextRectangle() const {
   std::vector<BND_Point3d> corners;
   bool rh3dm_r = Gen_GetTextRectangle_out(corners);
@@ -174,6 +188,7 @@ void initGenOrdinateDimension(rh3dmpymodule& m)
       .def_prop_rw("LeaderPoint", &BND_OrdinateDimension::Gen_LeaderPoint, &BND_OrdinateDimension::Gen_set_LeaderPoint)
       .def_static("Create", &BND_OrdinateDimension::Gen_Create, py::keep_alive<0, 1>(), py::arg("dimStyle"), py::arg("plane"), py::arg("direction").noconvert(), py::arg("basepoint"), py::arg("defpoint"), py::arg("leaderpoint"), py::arg("kinkoffset1"), py::arg("kinkoffset2"))
       .def("GetDisplayLines", &BND_OrdinateDimension::Gen_GetDisplayLines, py::arg("style"), py::arg("scale"))
+      .def("GetDistanceDisplayText", &BND_OrdinateDimension::Gen_GetDistanceDisplayText_2, py::arg("units"), py::arg("style"))
       .def("GetTextRectangle", &BND_OrdinateDimension::Gen_GetTextRectangle);
 }
 #endif
@@ -193,7 +208,10 @@ void initGenOrdinateDimension(void)
       .property("leaderPoint", &BND_OrdinateDimension::Gen_LeaderPoint, &BND_OrdinateDimension::Gen_set_LeaderPoint)
       .function("adjustFromPoints", &BND_OrdinateDimension::Gen_AdjustFromPoints)
       .function("get3dPoints", &BND_OrdinateDimension::Gen_Get3dPoints)
-      .function("getDistanceDisplayText", &BND_OrdinateDimension::Gen_GetDistanceDisplayText)
+      .function("getDistanceDisplayText", optional_override([](BND_OrdinateDimension& self, emscripten::val v0, emscripten::val v1) -> std::wstring {
+        if (v0.instanceof(emscripten::val::module_property("UnitSystem")) && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText(v0.as<RH3DM_UnitSystem>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        if (true && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText_2(v0.as<BND_LengthUnit>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        throw std::invalid_argument("OrdinateDimension.getDistanceDisplayText: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("create", &BND_OrdinateDimension::Gen_Create, allow_raw_pointers())
       .function("getDisplayLines", &BND_OrdinateDimension::Gen_GetDisplayLines)
       .function("getTextRectangle", &BND_OrdinateDimension::Gen_GetTextRectangle)

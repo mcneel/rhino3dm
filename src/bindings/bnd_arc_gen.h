@@ -33,11 +33,16 @@ struct BND_Arc
   void set_Diameter(double value);
   BND_Point3d Center() const;
   void set_Center(BND_Point3d value);
+  BND_Vector3d Normal() const;
   double Circumference() const;
   double Length() const;
   BND_Point3d StartPoint() const;
   BND_Point3d MidPoint() const;
   BND_Point3d EndPoint() const;
+  double SectorArea();
+  BND_Point3d SectorAreaCentroid();
+  double SegmentArea();
+  BND_Point3d SegmentAreaCentroid();
   BND_Interval AngleDomain() const;
   void set_AngleDomain(BND_Interval value);
   double StartAngle() const;
@@ -57,10 +62,18 @@ struct BND_Arc
   BND_BoundingBox BoundingBox();
   BND_Point3d PointAt(double t) const;
   BND_Vector3d TangentAt(double t) const;
+  BND_Vector3d DerivativeAt(int derivative, double t) const;
   double ClosestParameter(BND_Point3d testPoint);
   BND_Point3d ClosestPoint(BND_Point3d testPoint);
+  bool IsLinear(double tolerance);
+  bool IsInPlane(BND_Plane plane, double tolerance) const;
   void Reverse();
   bool Transform(BND_Transform xform);
+  bool Rotate(double sinAngle, double cosAngle, BND_Vector3d axis);
+  bool Rotate(double sinAngle, double cosAngle, BND_Vector3d axis, BND_Point3d point);
+  bool Rotate(double angle, BND_Vector3d axis);
+  bool Rotate(double angle, BND_Vector3d axis, BND_Point3d point);
+  bool Translate(BND_Vector3d delta);
   bool EpsilonEquals(BND_Arc other, double epsilon) const;
 };
 

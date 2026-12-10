@@ -81,6 +81,21 @@ rhino3dm.File3dmInstanceDefinitionTable
 
 
 
+   .. py:method:: ModifySourceArchive(idefIndex: int, sourceArchive: FileReference, updateType: InstanceDefinitionUpdateType, layerStyle: InstanceDefinitionLayerStyle) -> bool
+
+      Modifies the source archive and update type of a linked instance definition. The definition is modified in place, so its id, and the instance references and nested definitions that refer to it, are preserved.
+
+      When a definition is changed to ``InstanceDefinitionUpdateType.Linked``, its embedded geometry is removed from the file, because Rhino does not save the geometry of linked definitions. Nested linked definitions are separate entries in the table, so modify them as well.
+
+      :param idefIndex: The index of the instance definition to be modified.
+      :param sourceArchive: The new source archive file.
+      :param updateType: Either ``InstanceDefinitionUpdateType.Linked`` or ``InstanceDefinitionUpdateType.LinkedAndEmbedded``. A ``InstanceDefinitionUpdateType.Linked`` definition cannot be changed to ``InstanceDefinitionUpdateType.LinkedAndEmbedded``, because the file contains no geometry to embed.
+      :param layerStyle: The layer style to apply when ``updateType`` is ``InstanceDefinitionUpdateType.Linked``. Pass ``InstanceDefinitionLayerStyle.None`` to use the default layer style, which is ``InstanceDefinitionLayerStyle.Reference``. This parameter is ignored for all other update types.
+
+      :returns: true if the definition was modified, false otherwise.
+
+
+
    .. py:property:: ComponentType
       :type: ModelComponentType
 

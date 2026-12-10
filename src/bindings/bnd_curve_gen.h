@@ -139,6 +139,7 @@ public:
   BND_TUPLE Gen_TryGetPolyline() const;
   bool Gen_TryGetPolyline_out(BND_Polyline*& polyline) const;
   static BND_Curve* Gen_CreateControlPointCurve(std::vector<BND_Point3d> points, int degree);
+  static BND_Curve* Gen_CreateInterpolatedCurve(std::vector<BND_Point3d> points, int degree);
   std::vector<BND_Vector3d> Gen_DerivativeAt_2(double t, int derivativeCount) const;
   bool Gen_IsCircle_2() const;
   BND_TUPLE Gen_TryGetCircle_2() const;

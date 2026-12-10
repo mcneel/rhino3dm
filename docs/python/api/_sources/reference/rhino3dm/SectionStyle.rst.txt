@@ -1,0 +1,157 @@
+rhino3dm.SectionStyle
+=====================
+
+.. py:class:: rhino3dm.SectionStyle
+              SectionStyle(other: SectionStyle)
+
+   Bases: :py:obj:`ModelComponent`
+
+
+   SectionStyle helps define the attributes to use when drawing a section
+
+
+   .. py:method:: GetBoundaryLinetype() -> Linetype
+
+      Get an optional custom linetype associated with this section style. If null, then the linetype will come from the parent attributes or layer
+
+
+
+   .. py:method:: RemoveBoundaryLinetype() -> None
+
+
+   .. py:method:: SetBoundaryLinetype(linetype: Linetype) -> None
+
+
+   .. py:property:: BackgroundFillColor
+      :type: tuple[int, int, int, int]
+
+
+      Fill color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: BackgroundFillMode
+      :type: SectionBackgroundFillMode
+
+
+      How the background should be filled
+
+
+   .. py:property:: BackgroundFillPrintColor
+      :type: tuple[int, int, int, int]
+
+
+      Fill print color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: BoundaryColor
+      :type: tuple[int, int, int, int]
+
+
+      Color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: BoundaryLinetypeIndex
+      :type: int
+
+
+
+   .. py:property:: BoundaryPlotWeightMillimeters
+      :type: float
+
+
+      do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to
+
+      NOTE: if a linetype is assigned to this section style that has a physical width (not pixels), then this value is ignored and the linetype value is used
+
+      :type: Plot width of the boundary curves. values less than -1 (-10 is default)
+
+      :type: plot weight is determined by the object's attributes -1
+
+
+   .. py:property:: BoundaryPrintColor
+      :type: tuple[int, int, int, int]
+
+
+      Print color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: BoundaryVisible
+      :type: bool
+
+
+      Should the boundary for this section be displayed
+
+
+   .. py:property:: BoundaryWidthScale
+      :type: float
+
+
+      Scale applied to the boundary wire thickness
+
+
+   .. py:property:: ComponentType
+      :type: ModelComponentType
+
+
+      Returns ``ModelComponentType.SectionStyle``.
+
+
+   .. py:property:: HatchIndex
+      :type: int
+
+
+      Hatch pattern to use when drawing a fill pattern
+
+
+   .. py:property:: HatchPatternColor
+      :type: tuple[int, int, int, int]
+
+
+      Color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: HatchPatternPlotWeightMillimeters
+      :type: float
+
+
+      do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to
+
+      :type: Plot width of the hatch pattern curves. values less than -1 (-10 is default)
+
+      :type: plot weight is determined by the object's attributes -1
+
+
+   .. py:property:: HatchPatternPrintColor
+      :type: tuple[int, int, int, int]
+
+
+      Print color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+
+
+   .. py:property:: HatchRotationRadians
+      :type: float
+
+
+      Rotation to apply to the hatch patterh
+
+
+   .. py:property:: HatchScale
+      :type: float
+
+
+      Scale to apply to the hatch pattern
+
+
+   .. py:property:: IsUnset
+      :type: bool
+
+
+      Returns true if the section style is unset.
+
+
+   .. py:property:: SectionFillRule
+      :type: ObjectSectionFillRule
+
+
+      Rule to determine when to generate a hatch pattern and fill
+

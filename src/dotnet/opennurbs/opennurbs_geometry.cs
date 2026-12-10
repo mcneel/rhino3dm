@@ -49,6 +49,9 @@ namespace Rhino.Geometry
       if (null != obj_ref)
         return obj_ref.GetGeometryConstPointer(this);
 
+      if (m__parent is HiddenLineDrawingObject hld_object)
+        return hld_object.ConstGeometryPointer();
+
       RhinoObject parent_object = ParentRhinoObject();
       if (parent_object == null)
       {
@@ -236,7 +239,7 @@ namespace Rhino.Geometry
           return new Hatch(pGeometry, parent);
         case UnsafeNativeMethods.OnGeometryTypeConsts.ON_SumSurface: //19
           return new SumSurface(pGeometry, parent);
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // The returned component keeps the brep alive.
         case UnsafeNativeMethods.OnGeometryTypeConsts.ON_BrepFace: //20
           {
             int faceindex = -1;
@@ -686,6 +689,11 @@ namespace Rhino.Geometry
     /// <param name="key">id used to retrieve this string.</param>
     /// <param name="value">string associated with key.</param>
     /// <returns>true on success.</returns>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If this geometry is owned by a document object
+    /// (see <see cref="CommonObject.IsDocumentControlled"/>), the document object's geometry is changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>5.0</since>
     public bool SetUserString(string key, string value) => _SetUserString(key, value);
 
@@ -710,9 +718,27 @@ namespace Rhino.Geometry
     /// <since>5.0</since>
     public System.Collections.Specialized.NameValueCollection GetUserStrings() => _GetUserStrings();
 
+    /// <summary>
+    /// Removes a user string from this geometry.
+    /// </summary>
+    /// <param name="key">id of the string to remove.</param>
+    /// <returns>true on success.</returns>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If this geometry is owned by a document object
+    /// (see <see cref="CommonObject.IsDocumentControlled"/>), the document object's geometry is changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>8.9</since>
     public bool DeleteUserString(string key) => SetUserString(key, null);
 
+    /// <summary>
+    /// Removes all user strings from this geometry.
+    /// </summary>
+    /// <remarks>
+    /// User strings are not subject to copy-on-write. If this geometry is owned by a document object
+    /// (see <see cref="CommonObject.IsDocumentControlled"/>), the document object's geometry is changed
+    /// immediately; no call to <c>RhinoObject.CommitChanges()</c> is required.
+    /// </remarks>
     /// <since>8.9</since>
     public void DeleteAllUserStrings() => _DeleteAllUserStrings();
     #endregion

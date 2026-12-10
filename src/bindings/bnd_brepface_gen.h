@@ -20,6 +20,7 @@ public:
   RH3DM_ARR Gen_AdjacentFaces() const;
   void Gen_ClearMaterialChannelIndex() const;
   class BND_Brep* Gen_CreateExtrusion(const BND_Curve& pathCurve, bool cap) const;
+  class BND_Brep* Gen_CreateExtrusionToPoint(BND_Point3d apexPoint) const;
   class BND_Brep* Gen_DuplicateFace(bool duplicateMeshes) const;
   class BND_Surface* Gen_DuplicateSurface() const;
   class BND_Mesh* Gen_GetMesh(RH3DM_MeshType meshType) const;

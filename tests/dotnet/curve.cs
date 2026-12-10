@@ -200,4 +200,47 @@ public class CurveTests
         Assert.That(new ArcCurve(new Circle(new Point3d(0, 0, 0), 1.0)).TryGetPolyline(out Polyline pl2), Is.False);
         Assert.That(pl2, Is.Null);
     }
+
+    // the sample points of Dale's TestCreateInterpolatedCurve.cs (RH-100495): a helix
+    static List<Point3d> HelixPoints(int count) =>
+        Enumerable.Range(0, count).Select(i => new Point3d(10.0 * Math.Cos(0.6 * i), 10.0 * Math.Sin(0.6 * i), 2.0 * i)).ToList();
+
+    // the largest distance from a point to the curve (Curve.ClosestPoint is Rhino-only):
+    // the nearest of 4000 samples, refined by a ternary search between its neighbours
+    static double MaxMiss(Curve crv, List<Point3d> pts)
+    {
+        double t0 = crv.Domain.T0, t1 = crv.Domain.T1;
+        const int n = 4000;
+        double T(int k) => t0 + (t1 - t0) * k / n;
+        double worst = 0;
+        foreach (var p in pts)
+        {
+            int best = Enumerable.Range(0, n + 1).OrderBy(k => crv.PointAt(T(k)).DistanceTo(p)).First();
+            double a = T(Math.Max(best - 1, 0)), b = T(Math.Min(best + 1, n));
+            for (int i = 0; i < 100; i++)
+            {
+                double m1 = a + (b - a) / 3, m2 = b - (b - a) / 3;
+                if (crv.PointAt(m1).DistanceTo(p) < crv.PointAt(m2).DistanceTo(p)) b = m2; else a = m1;
+            }
+            worst = Math.Max(worst, crv.PointAt((a + b) / 2).DistanceTo(p));
+        }
+        return worst;
+    }
+
+    [Test]
+    public void Curve_CreateInterpolatedCurve()
+    {
+        // CreateInterpolatedCurve(points, degree) (RH-100495): a valid degree-3 NURBS curve through every point,
+        // from the first point to the last; two points give a LineCurve, degree 1 a PolylineCurve
+        var pts = HelixPoints(12);
+        var crv = Curve.CreateInterpolatedCurve(pts, 3);
+        Assert.That(crv, Is.InstanceOf<NurbsCurve>());
+        Assert.That(crv.IsValid, Is.True);
+        Assert.That(crv.Degree, Is.EqualTo(3));
+        Assert.That(MaxMiss(crv, pts), Is.LessThan(1e-8));
+        Assert.That(crv.PointAtStart.DistanceTo(pts[0]), Is.LessThan(1e-12));
+        Assert.That(crv.PointAtEnd.DistanceTo(pts[11]), Is.LessThan(1e-12));
+        Assert.That(Curve.CreateInterpolatedCurve(pts.Take(2), 3), Is.InstanceOf<LineCurve>());
+        Assert.That(Curve.CreateInterpolatedCurve(pts, 1), Is.InstanceOf<PolylineCurve>());
+    }
 }

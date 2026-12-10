@@ -624,11 +624,15 @@ namespace Rhino.Runtime
         DocObjects.Custom.UserDictionary ud = UserData.Find(typeof(DocObjects.Custom.SharedUserDictionary)) as DocObjects.Custom.SharedUserDictionary;
         if (ud == null)
         {
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Owned by this object once attached.
           ud = new DocObjects.Custom.SharedUserDictionary();
 #pragma warning restore CA2000
           if (!UserData.Add(ud))
+          {
+            // ALB 2026.11.16 RH-85882 Disposes the dictionary when it was not attached.
+            ud.Dispose();
             return null;
+          }
         }
         return ud.Dictionary;
       }

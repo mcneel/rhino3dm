@@ -55,6 +55,21 @@ rhino3dm.Curve
 
 
 
+   .. py:method:: CreateInterpolatedCurve(points: collections.abc.Sequence[Point3d], degree: int) -> Curve
+      :staticmethod:
+
+
+      Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+
+      In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+
+      :param points: Points to interpolate (Count must be >= 2)
+      :param degree: The degree of the curve >=1. Degree must be odd.
+
+      :returns: interpolated curve on success. null on failure.
+
+
+
    .. py:method:: CurvatureAt(t: float) -> Vector3d
 
       Evaluate the curvature vector at a curve parameter.

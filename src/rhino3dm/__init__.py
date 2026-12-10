@@ -4,4 +4,4 @@ if sys.version_info.major==2:
 else:
     from ._rhino3dm import *
 
-__version__ = '9.2.0'
+__version__ = '9.3.0b0'

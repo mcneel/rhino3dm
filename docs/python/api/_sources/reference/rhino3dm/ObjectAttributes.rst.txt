@@ -36,6 +36,11 @@ rhino3dm.ObjectAttributes
 
    .. py:method:: DeleteAllUserStrings() -> None
 
+      Removes all user strings.
+
+      User strings are not subject to copy-on-write. If these attributes are owned by a document object (see ``CommonObject.IsDocumentControlled``), the document object's attributes are changed immediately; no call to ``RhinoObject.CommitChanges()`` is required.
+
+
 
    .. py:method:: DrawColor(file: File3dm, viewportId: uuid.UUID) -> tuple[int, int, int, int]
                   DrawColor(file: File3dm) -> tuple[int, int, int, int]
@@ -59,6 +64,12 @@ rhino3dm.ObjectAttributes
    .. py:method:: GetCustomLinetype() -> Linetype
 
       Get an optional custom linetype associated with these attributes. If null, then the attributes use the linetype index to determine it's linetype
+
+
+
+   .. py:method:: GetCustomSectionStyle() -> SectionStyle
+
+      Get an optional custom section style associated with these attributes.
 
 
 
@@ -169,6 +180,9 @@ rhino3dm.ObjectAttributes
    .. py:method:: SetCustomLinetype(linetype: Linetype) -> None
 
 
+   .. py:method:: SetCustomSectionStyle(sectionStyle: SectionStyle) -> None
+
+
    .. py:method:: SetObjectFrame(xform: Transform) -> None
                   SetObjectFrame(plane: Plane) -> None
 
@@ -176,6 +190,8 @@ rhino3dm.ObjectAttributes
    .. py:method:: SetUserString(key: str, value: str) -> bool
 
       Attach a user string (key,value combination) to this geometry.
+
+      User strings are not subject to copy-on-write. If these attributes are owned by a document object (see ``CommonObject.IsDocumentControlled``), the document object's attributes are changed immediately; no call to ``RhinoObject.CommitChanges()`` is required.
 
       :param key: id used to retrieve this string.
       :param value: string associated with key. If null, the key will be removed
@@ -376,6 +392,13 @@ rhino3dm.ObjectAttributes
 
 
       The Linetype used to display an object is specified in one of two ways. If LinetypeSource is ON::linetype\_from\_layer, then the object's layer ON\_Layer::Linetype() is used. If LinetypeSource is ON::linetype\_from\_object, then value of m\_linetype is used.
+
+
+   .. py:property:: MarkupId
+      :type: uuid.UUID
+
+
+      The id of the markup the object belongs to, or ``Guid.Empty`` for an object that is not part of a markup.
 
 
    .. py:property:: MaterialIndex

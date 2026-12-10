@@ -222,6 +222,78 @@ namespace Rhino.Geometry
       return rc;
     }
 
+    /// <summary>
+    /// Searches for a gap between segments, starting after a given segment.
+    /// </summary>
+    /// <param name="segmentIndex">
+    /// The search starts by comparing the end of this segment with the start of the next segment.
+    /// </param>
+    /// <returns>
+    /// The index of the segment that starts at the first gap found, or 0 if no gap was found.
+    /// </returns>
+    /// <seealso cref="CloseGap"/>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public int FindNextGap(int segmentIndex)
+    {
+      IntPtr ptr = ConstPointer();
+      int rc = UnsafeNativeMethods.ON_PolyCurve_FindNextGap(ptr, segmentIndex);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Determines if there is a gap between the end of a segment and the start of the next segment.
+    /// </summary>
+    /// <param name="segmentIndex">Index of the segment.</param>
+    /// <returns>true if segmentIndex is valid and there is a gap after the segment.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool HasGapAt(int segmentIndex)
+    {
+      IntPtr ptr = ConstPointer();
+      bool rc = UnsafeNativeMethods.ON_PolyCurve_HasGapAt(ptr, segmentIndex);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Modifies the end of the segment before a gap, the start of the segment after it, or both, so they meet.
+    /// Arc segments that need modifying are replaced with NURBS curves.
+    /// </summary>
+    /// <param name="gapIndex">
+    /// Index of the segment that starts at the gap, where 1 &lt;= gapIndex &lt; SegmentCount.
+    /// <see cref="FindNextGap"/> returns a suitable value.
+    /// </param>
+    /// <returns>true if a modification was made and the gap is closed.</returns>
+    /// <since>9.2</since>
+    public bool CloseGap(int gapIndex)
+    {
+      IntPtr ptr = NonConstPointer();
+      bool rc = UnsafeNativeMethods.ON_PolyCurve_CloseGap(ptr, gapIndex);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Finds and closes all gaps between segments.
+    /// Arc segments that need modifying are replaced with NURBS curves.
+    /// </summary>
+    /// <returns>The number of gaps that were closed.</returns>
+    /// <seealso cref="HasGap"/>
+    /// <since>9.2</since>
+    public int CloseGaps()
+    {
+      // check for gaps before forcing this curve to be non-const
+      if (!HasGap)
+        return 0;
+
+      IntPtr ptr = NonConstPointer();
+      int rc = UnsafeNativeMethods.ON_PolyCurve_CloseGaps(ptr);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
     //[skipping]
     //  void Reserve( int ); // make sure capacity is at least the specified count
     //  // ON_Curve pointers added with Prepend(), Append(), PrependAndMatch(), AppendANdMatch(),and Insert() are deleted
@@ -248,9 +320,8 @@ namespace Rhino.Geometry
     public bool Append(Line line)
     {
       if (!line.IsValid) { return false; }
-#pragma warning disable CA2000
-      return Append(new LineCurve(line));
-#pragma warning restore CA2000
+      using (var curve = new LineCurve(line))
+        return Append(curve);
     }
     /// <summary>
     /// Appends and matches the start of the arc to the end of polycurve. 
@@ -300,6 +371,73 @@ namespace Rhino.Geometry
       IntPtr pCurve = curve.ConstPointer();
       bool rc = UnsafeNativeMethods.ON_PolyCurve_Append(ptr, pCurve);
       GC.KeepAlive(curve);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Prepends a copy of the curve and matches its end to the start of the polycurve.
+    /// If the end of the new segment cannot be moved, the start of the polycurve is moved instead.
+    /// </summary>
+    /// <param name="curve">Segment to prepend.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Prepend(Curve curve)
+    {
+      if (null == curve)
+        return false;
+      IntPtr ptr = NonConstPointer();
+      IntPtr pCurve = curve.ConstPointer();
+      bool rc = UnsafeNativeMethods.ON_PolyCurve_PrependAndMatch(ptr, pCurve);
+      GC.KeepAlive(curve);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Prepends a copy of the curve to the polycurve without changing the new segment's geometry.
+    /// </summary>
+    /// <param name="curve">Segment to prepend.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool PrependSegment(Curve curve)
+    {
+      return InsertSegment(0, curve);
+    }
+
+    /// <summary>
+    /// Inserts a copy of the curve into the polycurve without changing the new segment's geometry.
+    /// The polycurve's domain grows by the length of the new segment's domain.
+    /// </summary>
+    /// <param name="index">Index the new segment will have, where 0 &lt;= index &lt;= SegmentCount.</param>
+    /// <param name="curve">Segment to insert.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool InsertSegment(int index, Curve curve)
+    {
+      if (null == curve)
+        return false;
+      IntPtr ptr = NonConstPointer();
+      IntPtr pCurve = curve.ConstPointer();
+      bool rc = UnsafeNativeMethods.ON_PolyCurve_Insert(ptr, index, pCurve);
+      GC.KeepAlive(curve);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Removes a segment from the polycurve.
+    /// The polycurve's domain shrinks by the length of the removed segment's domain.
+    /// </summary>
+    /// <param name="index">Index of the segment to remove.</param>
+    /// <returns>true on success, false if index is out of range.</returns>
+    /// <since>9.2</since>
+    public bool RemoveSegment(int index)
+    {
+      if (index < 0 || index >= SegmentCount)
+        return false;
+      IntPtr ptr = NonConstPointer();
+      bool rc = UnsafeNativeMethods.ON_PolyCurve_Remove(ptr, index);
       GC.KeepAlive(this);
       return rc;
     }

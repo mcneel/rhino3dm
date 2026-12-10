@@ -45,6 +45,31 @@ RH_C_FUNCTION void ON_DetailView_SetBool(ON_DetailView* pDetail, int which, bool
   }
 }
 
+// The detail's camera: the viewport of the view the detail stores (RH-100897).
+// Non-const when pDetail is, so edits through it change the detail.
+RH_C_FUNCTION const ON_Viewport* ON_DetailView_ViewportPointer(const ON_DetailView* pDetail)
+{
+  const ON_Viewport* rc = nullptr;
+  if( pDetail )
+    rc = &(pDetail->m_view.m_vp);
+  return rc;
+}
+
+// A copy of the detail's boundary, or nullptr when it has none (RH-100897).
+RH_C_FUNCTION ON_NurbsCurve* ON_DetailView_GetBoundary(const ON_DetailView* pConstDetail)
+{
+  ON_NurbsCurve* rc = nullptr;
+  if( pConstDetail && pConstDetail->m_boundary.CVCount() > 0 )
+    rc = ON_NurbsCurve::New(pConstDetail->m_boundary);
+  return rc;
+}
+
+RH_C_FUNCTION void ON_DetailView_SetBoundary(ON_DetailView* pDetail, const ON_NurbsCurve* pConstBoundary)
+{
+  if( pDetail && pConstBoundary )
+    pDetail->m_boundary = *pConstBoundary;
+}
+
 RH_C_FUNCTION double ON_DetailView_GetPageToModelRatio(const ON_DetailView* pConstDetail)
 {
   double rc = 0;

@@ -9,13 +9,8 @@ import gc
 # of borrowed raw pointers wrapped with _owned=true (which dangled / double-freed once the decal
 # array cache was rebuilt). These tests cover the read path + wrapper lifetime.
 #
-# vNext (D31): RhinoCommon's Decals -- iteration only, each item its own copy; no Decal() constructor
-# (Decal.Create / Decals.Add are not generated yet), so the in-memory authoring test is gone.
-#
-# The decal table is read-only by design: opennurbs only reflects decal edits/adds that are
-# committed to RDK user data, and GetDecalArray() repopulates from that committed data every call
-# (RH-86089), so in-memory authoring does not round-trip (tracked: RH3DM-159 / RH3DM-194). Reading
-# decals from a Rhino-authored .3dm works and is what these tests exercise.
+# vNext (D31): RhinoCommon's Decals -- iteration only, each item its own copy; no Decal() constructor.
+# A decal is made with Decal.Create(DecalCreateParams) and added with Decals.Add (RH3DM-194).
 
 
 class TestDecals(unittest.TestCase):
@@ -102,6 +97,27 @@ class TestDecals(unittest.TestCase):
         self.assertTrue(all(d.IsVisible for d in decals))
         self.assertEqual([str(d.TextureInstanceId) for d in decals],
                          ['84eda676-69e1-4fa5-b81e-412676e88b31', '7339f997-0433-4591-811f-3cf66b6d41fe'])
+
+
+    def test_decalCreateAndAddRoundTrip(self):
+        """Decal.Create makes a decal from DecalCreateParams; Decals.Add puts it on the attributes, where it reads back
+        at once and after a write and read of the model (RH3DM-194)."""
+        cp = rhino3dm.DecalCreateParams()
+        cp.DecalMapping = rhino3dm.DecalMapping.Planar
+        cp.Transparency = 0.3
+        cp.Origin = rhino3dm.Point3d(1, 2, 3)
+        cp.VectorUp = rhino3dm.Vector3d(0, 0, 1)
+        cp.VectorAcross = rhino3dm.Vector3d(1, 0, 0)
+        d = rhino3dm.Decal.Create(cp)
+        self.assertEqual((d.Mapping, d.Transparency, d.Origin), (rhino3dm.DecalMapping.Planar, 0.3, rhino3dm.Point3d(1, 2, 3)))
+        attr = rhino3dm.ObjectAttributes()
+        self.assertEqual(attr.Decals.Add(d), d.CRC & 0xFFFFFFFF)
+        self.assertEqual([x.Transparency for x in attr.Decals], [0.3])
+        f = rhino3dm.File3dm()
+        f.Objects.AddBrep(rhino3dm.Sphere(rhino3dm.Point3d(0, 0, 0), 5).ToBrep(), attr)
+        back = rhino3dm.File3dm.FromByteArray(f.ToByteArray())
+        self.assertEqual([(x.Mapping, x.Transparency, x.Origin) for x in list(back.Objects)[0].Attributes.Decals],
+                         [(rhino3dm.DecalMapping.Planar, 0.3, rhino3dm.Point3d(1, 2, 3))])
 
 
 if __name__ == '__main__':

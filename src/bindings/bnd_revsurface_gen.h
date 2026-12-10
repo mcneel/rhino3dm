@@ -22,6 +22,7 @@ public:
   static class BND_RevSurface* Gen_CreateFromTorus(BND_Torus torus);
   BND_Interval Gen_Interval() const;
   bool Gen_IsTransposed() const;
+  BND_Arc Gen_IsoArc(double curveParameter) const;
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
   static BND_RevSurface* Gen_Create_2(const BND_Curve& revoluteCurve, BND_Line axisOfRevolution);
   static BND_RevSurface* Gen_Create_3(BND_Line revoluteLine, BND_Line axisOfRevolution, double startAngleRadians, double endAngleRadians);

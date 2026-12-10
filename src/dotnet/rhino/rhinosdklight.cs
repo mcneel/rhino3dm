@@ -269,7 +269,12 @@ namespace Rhino.DocObjects.Tables
     /// <since>6.0</since>
     public LightObject FindIndex(int index)
     {
-      return __FindIndexInternal(index);
+      // 23-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-87477
+      // CRhinoLight is not an ON_ModelComponent, so the manifest lookup always returned null.
+      //return __FindIndexInternal(index);
+      if (index < 0 || index >= Count)
+        return null;
+      return this[index];
     }
 
     /// <since>5.0</since>

@@ -380,7 +380,7 @@ namespace Rhino.Display
     /// </para>
     /// </summary>
     /// <param name="name">
-    /// The name to cache the pixels under. See <see cref="TextureCache.Set"/>.
+    /// The name to cache the pixels under. See <see cref="TextureCache.Set(string, System.Drawing.Bitmap)"/>.
     /// </param>
     /// <param name="bitmap">The pixels to use.</param>
     /// <param name="front">true for the front material, false for the back material.</param>

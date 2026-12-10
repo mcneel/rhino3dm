@@ -66,6 +66,9 @@ RH3DM_Min(A a, B b) { typedef typename std::common_type<A, B>::type T; return T(
 template <class A> inline int RH3DM_Sign(A a) { return (a > A(0)) - (a < A(0)); }
 inline bool RH3DM_IsPosInf(double x) { return std::isinf(x) && x > 0; }
 inline bool RH3DM_IsNegInf(double x) { return std::isinf(x) && x < 0; }
+// a.CompareTo(b) of numbers: NaN sorts before everything and equals NaN, as in .NET
+template <class T> inline int RH3DM_CompareTo(T a, T b)
+{ if (a < b) return -1; if (a > b) return 1; if (a == b) return 0; return a != a ? (b != b ? 0 : -1) : 1; }
 
 // Native calls from translated bodies pass structs the way the .NET
 // marshaller does: `this`/refs as pointers, values by their bits. The
@@ -127,8 +130,12 @@ inline RH3DM_IPT RH3DM_IP(void* p) { return {p}; }
 
 // RhinoCommon enums the translated bodies use, verbatim (values included)
 enum class RH3DM_ComponentIndexType : int { InvalidType = 0, BrepVertex = 1, BrepEdge = 2, BrepFace = 3, BrepTrim = 4, BrepLoop = 5, MeshVertex = 11, MeshTopologyVertex = 12, MeshTopologyEdge = 13, MeshFace = 14, MeshNgon = 15, InstanceDefinitionPart = 21, PolycurveSegment = 31, PointCloudPoint = 41, GroupMember = 51, ExtrusionBottomProfile = 61, ExtrusionTopProfile = 62, ExtrusionWallEdge = 63, ExtrusionWallSurface = 64, ExtrusionCapSurface = 65, ExtrusionPath = 66, SubdVertex = 71, SubdEdge = 72, SubdFace = 73, HatchLoop = 81, DimLinearPoint = 100, DimRadialPoint = 101, DimAngularPoint = 102, DimOrdinatePoint = 103, DimTextPoint = 104, DimCentermarkPoint = 105, DimLeaderPoint = 106, NoType = 0x0FFFFFFF };
+enum class RH3DM_DecalMapping : int { None = -1, Planar = 0, Cylindrical = 1, Spherical = 2, UV = 3 };
+enum class RH3DM_DecalProjection : int { None = -1, Forward = 0, Backward = 1, Both = 2 };
 enum class RH3DM_DracoColorFormat : int { ARGB = 0, RGBA = 1 };
 enum class RH3DM_ObjectType : unsigned int { None = 0, Point = 1, PointSet = 2, Curve = 4, Surface = 8, Brep = 0x10, Mesh = 0x20, Light = 0x100, Annotation = 0x200, InstanceDefinition = 0x800, InstanceReference = 0x1000, TextDot = 0x2000, Grip = 0x4000, Detail = 0x8000, Hatch = 0x10000, MorphControl = 0x20000, SubD = 0x40000, BrepLoop = 0x80000, BrepVertex = 0x100000, PolysrfFilter = 0x200000, EdgeFilter = 0x400000, PolyedgeFilter = 0x800000, MeshVertex = 0x01000000, MeshEdge = 0x02000000, MeshFace = 0x04000000, Cage = 0x08000000, Phantom = 0x10000000, ClipPlane = 0x20000000, Extrusion = 0x40000000, AnyObject = 0xFFFFFFFF };
+enum class RH3DM_Shapes : int { Square, Wide };
+enum class RH3DM_Sizes : int { Unset, Tiny, Small, Medium, Large };
 enum class RH3DM_SubDVertexTag : unsigned char { Unset = 0, Smooth = 1, Crease = 2, Corner = 3, Dart = 4 };
 enum class RH3DM_TransformRigidType : int { RigidReversing = -1, NotRigid = 0, Rigid = 1 };
 enum class RH3DM_TransformSimilarityType : int { OrientationReversing = -1, NotSimilarity = 0, OrientationPreserving = 1 };
@@ -141,6 +148,7 @@ struct BND_ConstructionPlaneGridDefaults;
 struct BND_DracoCompressionOptions;
 struct BND_File3dmWriteOptions;
 struct BND_Interval;
+struct BND_LengthUnit;
 struct BND_MeshFace;
 struct BND_PageSettings;
 struct BND_Point2d;
@@ -158,6 +166,7 @@ struct BND_SubDEdgeSharpness;
 struct BND_Transform;
 struct BND_Vector2d;
 struct BND_Vector3d;
+struct BND_DecalCreateParams;
 struct BND_Plane;
 struct BND_Arc;
 struct BND_Box;

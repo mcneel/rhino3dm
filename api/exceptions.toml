@@ -47,30 +47,16 @@ path = "src/dotnet/Properties/AssemblyInfo.cs"
 reason = "product identity (version set by script/bump_version.py from src/version.txt)"
 
 # -----------------------------------------------------------------------------
-# Synced, then a recorded local edit is re-applied. The only line-level
-# exception left after RH3DM-213/214 reduced the list from 9.
+# Synced, then a recorded local edit is re-applied. At the 9.3 sync the
+# ViewportInfo.NonConstPointer override (RH-100875), the on_text.cpp RichText
+# fallback (RH-100874) and the MeshingParameters try/catch (U63) went upstream,
+# and with the override the ViewportInfo [[spec_patch]] went too.
 # -----------------------------------------------------------------------------
 
 [[line_exception]]
-path = "src/dotnet/opennurbs/opennurbs_viewport.cs"
-edit = "local ViewportInfo.NonConstPointer() override"
-reason = "RH-83697 design divergence; rhino3dm viewports are not document-owned"
-
-[[line_exception]]
-path = "src/librhino3dm_native/on_text.cpp"
-edit = "ON_V6_Annotation_GetTextString: fall back to ON_Annotation::RichText() when PlatformRichTextFromRuns() is empty"
-reason = "only Windows and Apple have a rich text style (ON::RichTextStyleFromCurrentPlatform), so on Linux and WASM RichText was \"\" (pilot #83; 8.x's hand binding had the fallback). Sent upstream: delete once rhino carries it"
-
-# The same edit, for the generated JS/Python bindings: specgen reads upstream,
-# which lacks the override, so the record it would produce is supplied here
-# (tools/generate/gen_registry.py apply_spec_patches; pilot #75). The generator
-# refuses the patch once upstream carries the override -- then delete this.
-[[spec_patch]]
-type = "Rhino.DocObjects.ViewportInfo"
-parent_view = "ViewInfo"
-nonconst = "NonConstViewportPointer"
-nonconst_native = "ON_3dmView_ViewportPointer"
-reason = "ViewInfo.Viewport edits write through to the view (ViewportInfo.NonConstPointer -> vi.NonConstViewportPointer()); upstream copies on write, so a camera set before File3dm.Views.Add was lost (RH-83697)"
+path = "src/librhino3dm_native/draco.cpp"
+edit = "draco includes as ../lib/draco/src/draco/..."
+reason = "rhino3dm builds draco from its own submodule (src/lib/draco); rhino includes it from its own tree"
 
 # -----------------------------------------------------------------------------
 # Upstream portable surface deliberately not shipped. Kept summary-level here;

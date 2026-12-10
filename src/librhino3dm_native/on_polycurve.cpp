@@ -138,6 +138,86 @@ RH_C_FUNCTION bool ON_PolyCurve_Append(ON_PolyCurve* pPolyCurve, const ON_Curve*
   return rc;
 }
 
+RH_C_FUNCTION bool ON_PolyCurve_PrependAndMatch(ON_PolyCurve* pPolyCurve, const ON_Curve* pCurve)
+{
+  bool rc = false;
+  if (pPolyCurve && pCurve)
+  {
+    ON_Curve* pCopy = pCurve->DuplicateCurve();
+    rc = pPolyCurve->PrependAndMatch(pCopy);
+    if (!rc)
+      delete pCopy;
+  }
+  return rc;
+}
+
+// ON_PolyCurve::Insert() and Remove() do not destroy the curve tree; Prepend() and Append() do.
+RH_C_FUNCTION bool ON_PolyCurve_Insert(ON_PolyCurve* pPolyCurve, int index, const ON_Curve* pCurve)
+{
+  bool rc = false;
+  if (pPolyCurve && pCurve)
+  {
+    ON_Curve* pCopy = pCurve->DuplicateCurve();
+    rc = pPolyCurve->Insert(index, pCopy);
+    if (rc)
+      pPolyCurve->DestroyCurveTree();
+    else
+      delete pCopy;
+  }
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_PolyCurve_Remove(ON_PolyCurve* pPolyCurve, int index)
+{
+  bool rc = false;
+  if (pPolyCurve)
+  {
+    rc = pPolyCurve->Remove(index);
+    if (rc)
+      pPolyCurve->DestroyCurveTree();
+  }
+  return rc;
+}
+
+RH_C_FUNCTION int ON_PolyCurve_FindNextGap(const ON_PolyCurve* pConstPolyCurve, int segmentIndex)
+{
+  int rc = 0;
+  if (pConstPolyCurve)
+    rc = pConstPolyCurve->FindNextGap(segmentIndex);
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_PolyCurve_HasGapAt(const ON_PolyCurve* pConstPolyCurve, int segmentIndex)
+{
+  bool rc = false;
+  if (pConstPolyCurve)
+    rc = pConstPolyCurve->HasGapAt(segmentIndex);
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_PolyCurve_CloseGap(ON_PolyCurve* pPolyCurve, int gapIndex)
+{
+  bool rc = false;
+  // ON_PolyCurve::CloseGap() calls ON_ERROR for an out-of-range gap index.
+  if (pPolyCurve && gapIndex > 0 && gapIndex < pPolyCurve->Count())
+  {
+    rc = pPolyCurve->CloseGap(gapIndex, 0);
+    pPolyCurve->DestroyCurveTree();
+  }
+  return rc;
+}
+
+RH_C_FUNCTION int ON_PolyCurve_CloseGaps(ON_PolyCurve* pPolyCurve)
+{
+  int rc = 0;
+  if (pPolyCurve)
+  {
+    rc = pPolyCurve->CloseGaps();
+    pPolyCurve->DestroyCurveTree();
+  }
+  return rc;
+}
+
 #if !defined(RHINO3DM_BUILD)  //not available in opennurbs build
 
 RH_C_FUNCTION ON_Curve* RHC_RhinoCleanUpPolyCurve(const ON_PolyCurve* pPolyCurve)

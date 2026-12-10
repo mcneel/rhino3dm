@@ -388,7 +388,7 @@ namespace Rhino.ObjectManager
       if (null == ext)
         return;
 
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Clients might be holding onto these.
 
       ObjectManagerNodeNative node = null;
 
@@ -1407,17 +1407,25 @@ namespace Rhino.ObjectManager
 
     public override object GetParameter(String parameterName)
     {
-#pragma warning disable CA2000
-      var var = new Rhino.Render.Variant();
-#pragma warning restore CA2000
-
-      using (var sh = new Rhino.Runtime.InteropWrappers.StringWrapper(parameterName))
+      // ALB 2026.11.16 RH-85882 Disposes the variant when it is not returned.
+      Rhino.Render.Variant variant = null;
+      try
       {
-
-        if (!UnsafeNativeMethods.RhinoObjectManager_Node_GetParameter(CppPointer, sh.ConstPointer, var.NonConstPointer()))
-          return null;
-
-        return var.IsNull ? null : var;
+        variant = new Rhino.Render.Variant();
+        using (var sh = new Rhino.Runtime.InteropWrappers.StringWrapper(parameterName))
+        {
+          if (UnsafeNativeMethods.RhinoObjectManager_Node_GetParameter(CppPointer, sh.ConstPointer, variant.NonConstPointer()) && !variant.IsNull)
+          {
+            var rc = variant;
+            variant = null;
+            return rc;
+          }
+        }
+        return null;
+      }
+      finally
+      {
+        variant?.Dispose();
       }
     }
 

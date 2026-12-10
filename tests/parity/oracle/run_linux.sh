@@ -18,7 +18,8 @@ mkdir -p $N /out/native && cd $N
 # -ffp-contract=off: no fused multiply-add, so results are IEEE-exact and
 # reproducible across compilers, optimization levels and CPUs -- the
 # bindings under test are built the same way (exact comparison needs it)
-[ -f Makefile ] || cmake /src/src/librhino3dm_native -DCMAKE_BUILD_TYPE=Release \
+# configured every time: the native CMakeLists globs its sources, so a new C file needs a re-run
+cmake /src/src/librhino3dm_native -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_CXX_FLAGS=-ffp-contract=off -DCMAKE_C_FLAGS=-ffp-contract=off > /out/native_cfg.log 2>&1
 make -j$(nproc) > /out/native_make.log 2>&1 || { echo "NATIVE BUILD FAILED"; grep -E "error" /out/native_make.log | head; exit 1; }
 ls -la librhino3dm_native.so | awk '{print "native:", $5, $9}'

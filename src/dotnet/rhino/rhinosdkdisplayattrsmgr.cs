@@ -376,6 +376,13 @@ namespace Rhino.Display
       get { return GetBool(idxPipelineLocked); }
       set { SetBool(idxPipelineLocked, value); }
     }
+
+    
+    /// <summary>
+    /// Returns true if the display mode is technical.
+    /// </summary>
+    /// <returns></returns>
+    public bool IsTechnical => UnsafeNativeMethods.CDisplayPipelineAttributes_IsTechnical(Id);
     
     DisplayPipelineAttributes m_display_attrs;
     /// <example>

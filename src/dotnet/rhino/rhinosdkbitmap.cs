@@ -13,12 +13,14 @@ namespace Rhino.DocObjects
   {
     #region members
     // Represents both a CRhinoBitmap and an ON_Bitmap. When m_ptr is
-    // null, the object uses m_doc and m_id to look up the const
-    // CRhinoBitmap in the bitmap table.
+    // null, the object uses m_doc and m_index to look up the const
+    // CRhinoBitmap in the bitmap table, or the File3dm parent and m_id
+    // to look up the const ON_Bitmap in the ONX_Model.
 #if RHINO_SDK
     readonly RhinoDoc m_doc;
 #endif
     readonly int m_index = -1;
+    readonly Guid m_id = Guid.Empty;
     #endregion
 
     #region constructors
@@ -41,21 +43,34 @@ namespace Rhino.DocObjects
     {
     }
 
-    internal BitmapEntry(int index, FileIO.File3dm onxModel)
+    internal BitmapEntry(Guid id, FileIO.File3dm parent)
     {
-      m_index = index;
-      m__parent = onxModel;
+      m_id = id;
+      m__parent = parent;
     }
 
     #endregion
 
     internal override IntPtr _InternalGetConstPointer()
     {
-      throw new NotImplementedException("Tell steve@mcneel.com if you need access to this method");
+      // 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+#if RHINO_SDK
+      if (null != m_doc)
+        return UnsafeNativeMethods.CRhinoBitmapTable_GetOnBitmapPointer(m_doc.RuntimeSerialNumber, m_index);
+#endif
+      if (m__parent is FileIO.File3dm parent_file)
+      {
+        IntPtr ptr_model = parent_file.NonConstPointer();
+        return UnsafeNativeMethods.ONX_Model_GetBitmapPointerFromId(ptr_model, m_id);
+      }
+      return IntPtr.Zero;
     }
 
     internal override IntPtr NonConstPointer()
     {
+      // 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+      if (m__parent is FileIO.File3dm)
+        return _InternalGetConstPointer();
       throw new NotImplementedException("Tell steve@mcneel.com if you need access to this method");
     }
 
@@ -88,7 +103,16 @@ namespace Rhino.DocObjects
             return sh.ToString();
           }
 #endif
-        return string.Empty;
+        // 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+        IntPtr const_ptr_this = ConstPointer();
+        if (IntPtr.Zero == const_ptr_this)
+          return string.Empty;
+        using (StringWrapper sw = new StringWrapper())
+        {
+          UnsafeNativeMethods.ON_Bitmap_GetFileName(const_ptr_this, sw.NonConstPointer);
+          GC.KeepAlive(this);
+          return sw.ToString();
+        }
       }
     }
     #endregion
@@ -96,10 +120,12 @@ namespace Rhino.DocObjects
     #region methods
 
     /// <summary>
-    /// 
+    /// Writes the bitmap to a file.
     /// </summary>
-    /// <param name="fileName"></param>
-    /// <returns></returns>
+    /// <param name="fileName">
+    /// The full path, including file name and extension, of the file to write.
+    /// </param>
+    /// <returns>true if successful.</returns>
     /// <since>5.1</since>
     public bool Save(string fileName)
     {
@@ -107,7 +133,13 @@ namespace Rhino.DocObjects
       if (null != m_doc)
         return UnsafeNativeMethods.CRhinoBitmap_ExportToFile(m_doc.RuntimeSerialNumber, m_index, fileName);
 #endif
-      return false;
+      // 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+      IntPtr const_ptr_this = ConstPointer();
+      if (IntPtr.Zero == const_ptr_this)
+        return false;
+      bool rc = UnsafeNativeMethods.ON_Bitmap_ExportToFile(const_ptr_this, fileName);
+      GC.KeepAlive(this);
+      return rc;
     }
     #endregion
   }

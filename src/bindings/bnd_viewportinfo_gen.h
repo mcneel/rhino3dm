@@ -9,25 +9,35 @@ class BND_ViewportInfo : public BND_CommonObject
 {
 public:
   mutable ON_Viewport* m_ptr = nullptr;
-  const class BND_ViewInfo* m_pv_owner = nullptr;   // a view: the owner's sub-object (C# m_parent; G89)
+  const class BND_DetailView* m_pv_DetailView = nullptr;   // a view: DetailView's sub-object (C# m_parent)
+  const class BND_ViewInfo* m_pv_ViewInfo = nullptr;   // a view: ViewInfo's sub-object (C# m_parent)
   explicit BND_ViewportInfo(ON_Viewport* owned) : m_ptr(owned) {}
-  explicit BND_ViewportInfo(const class BND_ViewInfo* owner) : m_pv_owner(owner) {}
+  explicit BND_ViewportInfo(const class BND_DetailView* owner) : m_pv_DetailView(owner) {}
+  explicit BND_ViewportInfo(const class BND_ViewInfo* owner) : m_pv_ViewInfo(owner) {}
   BND_ViewportInfo();
   BND_ViewportInfo(const BND_ViewportInfo& other);
   ~BND_ViewportInfo() { delete m_ptr; }
+  static const ON_DetailView* RH3DM_PvOwner(const class BND_DetailView* owner);   // the owner's const pointer (gen_*.cpp)
+  static ON_DetailView* RH3DM_PvOwnerNC(const class BND_DetailView* owner);   // ... and its non-const one
   static const ON_3dmView* RH3DM_PvOwner(const class BND_ViewInfo* owner);   // the owner's const pointer (gen_*.cpp)
+  static ON_3dmView* RH3DM_PvOwnerNC(const class BND_ViewInfo* owner);   // ... and its non-const one
   // CommonObject.ConstPointer: a view whose object left its owner throws
   ON_Viewport* RH3DM_Const() const {
     if (m_ptr) return m_ptr;
-    ON_Viewport* p = (ON_Viewport*)ON_3dmView_ViewportPointer(RH3DM_PvOwner(m_pv_owner));
-    if (!p) throw std::runtime_error("Rhino.DocObjects.ViewportInfo: the object is no longer in its ViewInfo");
+    ON_Viewport* p = nullptr;
+    if (m_pv_DetailView) p = (ON_Viewport*)ON_DetailView_ViewportPointer(RH3DM_PvOwner(m_pv_DetailView));
+    if (m_pv_ViewInfo) p = (ON_Viewport*)ON_3dmView_ViewportPointer(RH3DM_PvOwner(m_pv_ViewInfo));
+    if (!p) throw std::runtime_error("Rhino.DocObjects.ViewportInfo: the object is no longer in its owner");
     return p;
   }
-  // NonConstPointer: through the owner's non-const pointer -- edits reach the owner
-  // (rhino3dm's ViewportInfo.NonConstPointer override; api/exceptions.toml spec_patch)
+  // NonConstPointer: through the owner (C# `IntPtr p = v.NonConst...Pointer(); if (p != 0) return p;`),
+  // else copy on write (base.NonConstPointer -> _InternalDuplicate)
   ON_Viewport* RH3DM_NonConst() const {
     if (m_ptr) return m_ptr;
-    return (ON_Viewport*)ON_3dmView_ViewportPointer(const_cast<ON_3dmView*>(RH3DM_PvOwner(m_pv_owner)));
+    if (m_pv_DetailView) { ON_Viewport* p = (ON_Viewport*)ON_DetailView_ViewportPointer(RH3DM_PvOwnerNC(m_pv_DetailView)); if (p) return p; }
+    if (m_pv_ViewInfo) { ON_Viewport* p = (ON_Viewport*)ON_3dmView_ViewportPointer(RH3DM_PvOwnerNC(m_pv_ViewInfo)); if (p) return p; }
+    m_ptr = (ON_Viewport*)ON_Viewport_New((ON_Viewport*)RH3DM_Const());   // a private copy, as in .NET
+    return m_ptr;
   }
   ON_Object* RH3DM_ObjPtr() const override { return RH3DM_Const(); }
   ON_Object* RH3DM_ObjPtrNC() const override { return RH3DM_NonConst(); }

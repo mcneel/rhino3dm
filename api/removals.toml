@@ -1,0 +1,63 @@
+# Intended removals from the Python / JS surface since the last release.
+#
+# Read by tools/docs/api_regress.py, which compares the committed typings with the `baseline`
+# tag and fails on any class or member removed or narrowed that is not listed here.
+# After a release: set `baseline` to it and empty the list.
+#
+#   lang   = "py" | "js" | "both"
+#   member = "Class.Member" (or "Class" for a whole class), as the typings name it
+#   reason = why, with the YouTrack issue
+
+baseline = "9.2.0"
+
+# ---- RH-100682: Rhino-only API fenced out of Rhino3dm.dll; js/py follow .NET
+
+[[removed]]
+lang = "py"
+member = "Layer.SortIndex"
+reason = "RH-100682: Rhino-only (document layer table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "js"
+member = "Layer.sortIndex"
+reason = "RH-100682: Rhino-only (document layer table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "py"
+member = "Linetype.CommitChanges"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "js"
+member = "Linetype.commitChanges"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "py"
+member = "Linetype.IsModified"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "js"
+member = "Linetype.isModified"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "py"
+member = "Linetype.IsPatternLocked"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "js"
+member = "Linetype.isPatternLocked"
+reason = "RH-100682: Rhino-only (document linetype table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "py"
+member = "Material.CommitChanges"
+reason = "RH-100682: Rhino-only (document material table), fenced out of Rhino3dm.dll"
+
+[[removed]]
+lang = "js"
+member = "Material.commitChanges"
+reason = "RH-100682: Rhino-only (document material table), fenced out of Rhino3dm.dll"

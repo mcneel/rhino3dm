@@ -620,6 +620,7 @@ def plan(member, cfn, cls):
     # `if (CALL) return new DateTime(year, month+1, ...); return DateTime.MinValue;` (G68):
     # the out locals make the date; the binding's own date type carries it
     wrap_cast = False
+    wrap_copy = None      # the copy native of a `new T(p)` that copies p (G159)
     # `public override GeometryBase Duplicate() { ... return new Brep(p, null); }` (G69):
     # declared as the base, constructed as this class -- the wrap is the class it
     # constructs, a derived generated class of the declared one
@@ -873,7 +874,10 @@ def plan(member, cfn, cls):
                or BY_CS[wrap_cs].get('borrowed') and cret == 'const %s*' % BY_CS[wrap_cs]['on']
                # a handle made from a const pointer the C side allocated for it
                # (ON_Texture_GetFileReference: `new ON_FileReference(...)`; G69)
-               or BY_CS[wrap_cs].get('handle') and cret == 'const %s*' % BY_CS[wrap_cs]['on'] and member.get('WrapArity') == 1)):
+               or BY_CS[wrap_cs].get('handle') and cret == 'const %s*' % BY_CS[wrap_cs]['on'] and member.get('WrapArity') == 1
+               # `new ViewportInfo(p)` copying p (PtrCtor "copy:F"; G159): a const result is fine
+               or cret == 'const %s*' % BY_CS[wrap_cs]['on'] and member.get('WrapArity') == 1
+               and ((TYPE_RECS.get(BY_CS[wrap_cs]['type']) or {}).get('PtrCtor') or '').startswith('copy:'))):
         sig_ret = wrap_cs
         if member.get('WrapStatic') == '(IntPtr, true)':
             # `new T(native(), true)`: T's (IntPtr, bool) constructor adopts p when the flag is
@@ -893,6 +897,17 @@ def plan(member, cfn, cls):
                 if not member.get('WrapChecked'):
                     return None, 'wrap through %s(IntPtr): throws on null' % sig_ret
                 pc = pc[:-len('+nullthrow')]
+            if pc.startswith('copy:'):
+                # `IntPtr ptr = F(p); ConstructNonConstObject(ptr);` (ViewportInfo; G159): the
+                # binding owns the copy F makes, as the .NET object does
+                cf = C_BY_NAME.get(pc[len('copy:'):])
+                if (not cf or cf.get('variant') == 'rhino-only' or len(cf['params']) != 1
+                        or cf['returns'] != '%s*' % target['on']
+                        or cf['params'][0]['type'].replace('const ', '').rstrip('*').strip() != target['on']):
+                    return None, 'wrap through %s(IntPtr): %s' % (sig_ret, pc)
+                extra_fns.append(cf)
+                wrap_copy = cf['name']
+                pc = 'own'
             handle_field = (target.get('handle') or {}).get('Field')
             # a MANAGED target (G99: Font): its (IntPtr) constructor keeps the shared pointer in its
             # field, never deleting it -- what a managed (borrowed) generated class does too
@@ -1055,7 +1070,7 @@ def plan(member, cfn, cls):
             'static': bool(member.get('Static')),
             'call_exprs': call_exprs, 'locals': locals_,
             'bind_args': bind_args, 'shape': shape, 'extra_fns': extra_fns,
-            'guards': guards, 'success': success, 'failthrow': ft_attached, 'adopt': adopt, 'wrap_cast': wrap_cast,
+            'guards': guards, 'success': success, 'failthrow': ft_attached, 'adopt': adopt, 'wrap_cast': wrap_cast, 'wrap_copy': wrap_copy,
             'typearg_pos': typearg_pos, 'commits': commits, 'fail_final': fail_final}, None
 
 
@@ -1193,7 +1208,8 @@ def construct_shape(member, cls, self_expr, argnames, cret, out_by_name):
     if pv.get('Origin') == 'parent' and pv.get('NoIndex'):
         # `m_viewport ?? (m_viewport = new ViewportInfo(this))` (ViewInfo.Viewport; G89): the
         # view of this object's sub-object, made once and held (the C# cache field)
-        if pv['Owner'] != cls['reg'] or kinds != ['this'] or cret is not None or not member.get('ChildCache'):
+        if cls['reg'] not in [o['Owner'] for o in pv.get('Owners') or [pv]] or kinds != ['this'] \
+                or cret is not None or not member.get('ChildCache'):
             return 'construct view of %s' % pv['Owner']
         return ('cachedview', target, member['ChildCache'])
     if pv.get('Origin') == 'parent':
@@ -2163,6 +2179,10 @@ def _subst(t, binding):
     return re.sub(r'\b(%s)\b' % '|'.join(map(re.escape, binding)), lambda mm: binding[mm.group(1)], t)
 
 
+# the hidden name of a generic base's member that the class overrides (its `base.X(..)` target)
+BASE_GENERIC = 'BaseGeneric_'
+
+
 def class_members(cls, manifest):
     """the members a registry class plans: its own, plus those its GENERIC
     RhinoCommon bases declare (File3dmCommonComponentTable<Layer>.Delete(T)
@@ -2208,6 +2228,7 @@ def class_members(cls, manifest):
         _, ps = cs_signature(x)
         return (x['Kind'], x['Name'], tuple(t for _, t, _ in (ps or [])))
     seen = {key(x) for x in own}
+    own_keys = set(seen)
     by_type = {}
     for x in manifest['members']:
         by_type.setdefault(x['Type'], []).append(x)
@@ -2223,6 +2244,11 @@ def class_members(cls, manifest):
                      Params=[dict(q, Type=_subst(q['Type'], binding)) for q in x.get('Params') or []],
                      Signature=_subst(x.get('Signature'), binding))
             if key(y) in seen:
+                if key(y) in own_keys and x['Kind'] == 'method' and not any(
+                        z['Name'] == BASE_GENERIC + x['Name'] and key(dict(z, Name=x['Name'])) == key(y) for z in out):
+                    # the class overrides it (rhino 9.3 File3dmObjectTable.FindId calls `base.FindId(id)`):
+                    # the generic base's body stays as a hidden plan the override's `base.` call reaches
+                    out.append(dict(y, Name=BASE_GENERIC + x['Name'], Hidden=True))
                 continue
             seen.add(key(y))
             out.append(y)
@@ -3123,6 +3149,8 @@ def plan_class(cls, manifest, c_by_name, skipped):
                 p['failthrow'] = ft
         if ok:
             p['guards'] = kept
+            if p['m'].get('Hidden'):
+                p['hidden'] = True              # a generic base's overridden member (class_members)
             resolved.append(p)
         else:
             skipped['guard id'] = skipped.get('guard id', 0) + 1
@@ -3686,7 +3714,10 @@ def _overridden_below(cls, kind, name, ptypes, manifest):
                 _DERIVED.setdefault(('m', x['Type']), set()).add(
                     (x['Kind'], x['Name'], tuple(q['Type'] for q in x.get('Params') or [])))
     sig = (kind, name, tuple(ptypes))
-    return any(sig in _DERIVED.get(('m', t), ()) for t in _DERIVED.get(cls['type'], ()) if t != cls['type'])
+    # a class whose inherited members throw (registry 'base_ptr_error': CachedTextureCoordinates is
+    # no ON_Object) already behaves as its RhinoCommon members hiding them (`new ... throw`, RH-100858)
+    return any(sig in _DERIVED.get(('m', t), ()) for t in _DERIVED.get(cls['type'], ())
+               if t != cls['type'] and not (BY_TYPE.get(t) or {}).get('base_ptr_error'))
 
 
 def _virtual_overrides(owner, q, ptypes, per_reg, manifest):
@@ -3782,8 +3813,14 @@ def _arg_uses(res):
                 if depth == 0:
                     break
                 k += 1
-            for a, f in zip(_split_args(res[j + 1:k]), flags):
+            args = _split_args(res[j + 1:k])
+            for a, f in zip(args, flags):
                 RESOLVE_ARGUSE.append((a, f == 'P'))
+            # `*(curve)` ($$deref$$: a class local by reference) into a POINTER parameter -- the callee's
+            # took None (G117, nullable_class_param) after the caller was written: pass the pointer
+            fixed = [a.strip()[1:] if f == 'P' and re.match(r'^\*\(\w+\)$', a.strip()) else a for a, f in zip(args, flags)]
+            if fixed != args[:len(fixed)]:
+                res = res[:j + 1] + ', '.join(fixed + args[len(fixed):]) + res[k:]
         res = res[:i] + res[e + 1:]
     return res
 
@@ -4008,6 +4045,17 @@ def resolve_markers(text, cls, per_reg, manifest):
                 # the generated class owns the native's new object the same way
                 out.append('RH3DM_Wrap_%s' % c2['reg'])
                 continue
+            cf = C_BY_NAME.get(((rec.get('PtrCtor') or '').split('|')[0])[len('copy:'):]) \
+                if (rec.get('PtrCtor') or '').startswith('copy:') else None
+            if (c2 is not None and c2['reg'] in per_reg and c2['mode'] == 'pointer' and cf
+                    and not (c2.get('handle') or c2.get('managed') or c2.get('comp') or c2.get('borrowed') or c2.get('shared'))
+                    and cf.get('variant') != 'rhino-only' and len(cf['params']) == 1 and cf['returns'] == '%s*' % c2['on']):
+                # `new ViewportInfo(ptr)` (G159): T(IntPtr) owns a COPY its native makes (PtrCtor
+                # "copy:F") -- the generated class owns the same copy; null stays null
+                RESOLVE_FNS.append(cf)
+                out.append('[](const void* rh3dm_p) { return rh3dm_p ? RH3DM_Wrap_%s((%s*)%s((const %s*)rh3dm_p)) : nullptr; }'
+                           % (c2['reg'], c2['on'], cf['name'], c2['on']))
+                continue
             if c2 is None or c2['reg'] not in per_reg or c2['mode'] != 'pointer' or not (c2.get('handle') or c2.get('managed')):
                 return None, 'adopt %s' % arg, None
             out.append('RH3DM_Adopt<%s, %s>' % (c2['gen'], c2['on']))
@@ -4074,6 +4122,10 @@ def resolve_markers(text, cls, per_reg, manifest):
         if base_q:
             # `base.Name` (G92): the base generated class's own member, called non-virtually
             ocls = BY_REG.get(cls.get('base', '')) if cls is not None else None
+            if ocls is None and kind == 'bcall' and cls is not None and any(
+                    pp['m']['Name'] == BASE_GENERIC + arg.split(':')[0] for pp in per_reg.get(cls['reg'], [])):
+                # a GENERIC base's member, kept hidden in this class (class_members)
+                ocls, base_q, arg = cls, False, BASE_GENERIC + arg
             if ocls is None:
                 return None, '%s %s (no generated base)' % (kind, arg), None
             kind = {'bget': 'get', 'bset': 'set', 'bcall': 'call'}[kind]

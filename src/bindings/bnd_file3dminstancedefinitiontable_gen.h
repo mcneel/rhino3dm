@@ -21,6 +21,7 @@ public:
   class BND_InstanceDefinitionGeometry* Gen_FindName(std::wstring name) const;
   int Gen_Add_2(std::wstring name, std::wstring description, std::wstring url, std::wstring urlTag, BND_Point3d basePoint, std::vector<const BND_GeometryBase*> geometry, std::vector<const BND_ObjectAttributes*> attributes);
   RH3DM_ModelComponentType Gen_ComponentType() const;
+  bool Gen_ModifySourceArchive(int idefIndex, const BND_FileReference& sourceArchive, RH3DM_InstanceDefinitionUpdateType updateType, RH3DM_InstanceDefinitionLayerStyle layerStyle);
   int Gen_Add_3(std::wstring name, std::wstring description, BND_Point3d basePoint, std::vector<const BND_GeometryBase*> geometry, std::vector<const BND_ObjectAttributes*> attributes);
   // table protocols: `this[int]` (FindIndex; Python raises for a hole) and foreach
   class BND_InstanceDefinitionGeometry* Gen_getitem(int index) const {

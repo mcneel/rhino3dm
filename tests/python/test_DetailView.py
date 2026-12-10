@@ -36,6 +36,34 @@ class TestDetailView(unittest.TestCase):
         d.IsPerspectiveProjection = True
         self.assertEqual((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), (False, True, 0))
 
+    def test_detailViewSetScale(self):
+        """SetScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it."""
+        d = details(helpers.read_model('layouts.3dm'))[0][1]
+        self.assertTrue(d.SetScale(1, rhino3dm.LengthUnit.Meters, 10, rhino3dm.LengthUnit.Millimeters))
+        self.assertEqual(d.PageToModelRatio, 0.01)
+        self.assertTrue(d.SetScale(1, rhino3dm.LengthUnit.Inches, 1, rhino3dm.LengthUnit.Inches))
+        self.assertEqual(d.PageToModelRatio, 1)
+        d.IsPerspectiveProjection = True
+        self.assertFalse(d.SetScale(1, rhino3dm.LengthUnit.Meters, 10, rhino3dm.LengthUnit.Millimeters))
+
+
+    def test_detailViewViewportReadsTheDetail(self):
+        """Viewport (RH-100897) is the detail's camera: parallel like the detail, and it follows the detail's projection."""
+        found = [d for _, d in details(helpers.read_model('layouts.3dm'))]
+        self.assertTrue(all(d.Viewport.IsParallelProjection for d in found))
+        d = found[0]
+        d.IsPerspectiveProjection = True
+        self.assertTrue(d.Viewport.IsPerspectiveProjection)
+
+    def test_detailViewViewportEditsTheDetail(self):
+        """Edits made through Viewport change the detail (RH-100897)."""
+        d = details(helpers.read_model('layouts.3dm'))[0][1]
+        vp = d.Viewport
+        self.assertTrue(vp.ChangeToPerspectiveProjection(50, True, 35))
+        self.assertEqual((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), (False, True, 0))
+        self.assertTrue(vp.SetCameraLocation(rhino3dm.Point3d(1, 2, 3)))
+        self.assertEqual(d.Viewport.CameraLocation, rhino3dm.Point3d(1, 2, 3))
+
 
 if __name__ == '__main__':
     unittest.main()

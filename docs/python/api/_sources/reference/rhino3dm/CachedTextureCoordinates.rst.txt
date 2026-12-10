@@ -71,6 +71,13 @@ rhino3dm.CachedTextureCoordinates
       This collection is always read-only
 
 
+   .. py:property:: IsValid
+      :type: bool
+
+
+      Returns true if the coordinate dimension is 1, 2 (UV) or 3 (UVW).
+
+
    .. py:property:: MappingId
       :type: uuid.UUID
 

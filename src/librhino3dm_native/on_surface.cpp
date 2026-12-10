@@ -864,6 +864,19 @@ RH_C_FUNCTION ON_SumSurface* ON_SumSurface_Create2(const ON_Curve* pConstCurve, 
   return rc;
 }
 
+RH_C_FUNCTION const ON_Curve* ON_SumSurface_Curve(const ON_SumSurface* pConstSurface, int direction)
+{
+  if (nullptr != pConstSurface && (0 == direction || 1 == direction))
+    return pConstSurface->m_curve[direction];
+  return nullptr;
+}
+
+RH_C_FUNCTION void ON_SumSurface_BasePoint(const ON_SumSurface* pConstSurface, ON_3dVector* basepoint)
+{
+  if (nullptr != pConstSurface && nullptr != basepoint)
+    *basepoint = pConstSurface->m_basepoint;
+}
+
 
 // not currently available in stand alone OpenNURBS build
 #if !defined(RHINO3DM_BUILD)

@@ -131,6 +131,14 @@ CLASSES = [
     {'type': 'Rhino.DocObjects.HatchPattern', 'cs': 'HatchPattern', 'on': 'ON_HatchPattern',
      'mode': 'pointer', 'base': 'ModelComponent',
      'gen': 'BND_HatchPattern', 'reg': 'HatchPattern'},
+    # rhino 9.3: ManifestTable.Instantiate makes these for ModelComponentType.SectionStyle /
+    # Markup (Markup also: File3dm.AllMarkups); no old binding
+    {'type': 'Rhino.DocObjects.SectionStyle', 'cs': 'SectionStyle', 'on': 'ON_SectionStyle',
+     'mode': 'pointer', 'base': 'ModelComponent',
+     'gen': 'BND_SectionStyle', 'reg': 'SectionStyle'},
+    {'type': 'Rhino.DocObjects.Markup', 'cs': 'Markup', 'on': 'ON_Markup',
+     'mode': 'pointer', 'base': 'ModelComponent',
+     'gen': 'BND_Markup', 'reg': 'Markup'},
     {'type': 'Rhino.Geometry.InstanceDefinitionGeometry', 'cs': 'InstanceDefinitionGeometry',
      'on': 'ON_InstanceDefinition',
      'mode': 'pointer',
@@ -425,6 +433,17 @@ CLASSES = [
     {'type': 'Rhino.FileIO.File3dmHatchPatternTable', 'cs': 'File3dmHatchPatternTable', 'on': 'ONX_Model',
      'mode': 'child', 'parent': 'File3dm',
      'gen': 'BND_File3dmHatchPatternTable', 'reg': 'File3dmHatchPatternTable'},
+    # rhino 9.3: File3dm.AllLights (RH-87476: File3dmObjectTable.FindId / Add(item, attributes) reach
+    # lights through it), AllSectionStyles, AllMarkups
+    {'type': 'Rhino.FileIO.File3dmLightTable', 'cs': 'File3dmLightTable', 'on': 'ONX_Model',
+     'mode': 'child', 'parent': 'File3dm',
+     'gen': 'BND_File3dmLightTable', 'reg': 'File3dmLightTable'},
+    {'type': 'Rhino.FileIO.File3dmSectionStyleTable', 'cs': 'File3dmSectionStyleTable', 'on': 'ONX_Model',
+     'mode': 'child', 'parent': 'File3dm',
+     'gen': 'BND_File3dmSectionStyleTable', 'reg': 'File3dmSectionStyleTable'},
+    {'type': 'Rhino.FileIO.File3dmMarkupTable', 'cs': 'File3dmMarkupTable', 'on': 'ONX_Model',
+     'mode': 'child', 'parent': 'File3dm',
+     'gen': 'BND_File3dmMarkupTable', 'reg': 'File3dmMarkupTable'},
     {'type': 'Rhino.FileIO.File3dmPlugInDataTable', 'cs': 'File3dmPlugInDataTable', 'on': 'ONX_Model',
      'mode': 'child', 'parent': 'File3dm',
      'gen': 'BND_File3dmPlugInDataTable', 'reg': 'File3dmPlugInDataTable'},
@@ -946,8 +965,13 @@ def value_self(cls):
     return 'RH3DM_Val()' if cls.get('fileview') else 'const_cast<%s*>(&m_val)' % cls['on']
 
 
+# RhinoCommon names kept as they are in JS, not lower-cased at the first letter (Decal.CRC; 9.2 had cRC,
+# kept as an alias: HAND_MEMBERS['Decal'])
+JS_KEEP_CASE = {'CRC'}
+
+
 def camel(n):
-    return n[0].lower() + n[1:]
+    return n if n in JS_KEEP_CASE else n[0].lower() + n[1:]
 
 
 CS_NAMESPACES = {'Rhino', 'Geometry', 'DocObjects', 'FileIO', 'Render', 'Collections', 'Display', 'Runtime',
@@ -1293,25 +1317,38 @@ def index_types(manifest):
         # const resolver is one native on the owner's own const pointer (ViewInfo's
         # ConstViewportPointer), no NonConstPointer branch, so writes copy
         # A NonConstPointer branch that resolves the same native on the owner's non-const
-        # pointer (rhino3dm's ViewportInfo override; pilot #75) writes THROUGH instead
+        # pointer (rhino 9.3, RH-100875) writes THROUGH instead; one guarded by a property
+        # of the owner (`&& vi.ViewportEditsGoToView`) only when PORTABLE_TRUE_GUARDS says the
+        # guard always holds outside Rhino. Several owners (ViewInfo, DetailView: RH-100897)
+        # each get their own constructor; c['proxy']['Owners'] lists them
         def writes_through(pv):
             nc = pv.get('NonConstNative')
-            return (nc is not None and nc['Name'] == pv['ConstNative']['Name']
-                    and [a.get('Value') for a in nc['Args']] == ['NonConstPointer'])
+            if not (nc is not None and nc['Name'] == pv['ConstNative']['Name']
+                    and [a.get('Value') for a in nc['Args']] == ['NonConstPointer']):
+                return False
+            g = pv.get('NonConstGuard')
+            if g and '%s.%s' % (pv['ParentType'], g) not in PORTABLE_TRUE_GUARDS:
+                sys.exit('%s: the NonConstPointer branch for %s is guarded by %s.%s -- review it and list it '
+                         'in gen_registry.PORTABLE_TRUE_GUARDS, or make the generator copy on write there'
+                         % (c['type'], pv['ParentType'], pv['ParentType'], g))
+            return True
         own_sub = [pv for pv in (TYPE_RECS.get(c['type']) or {}).get('ParentViews') or []
                    if not pv.get('IndexNative') and pv.get('ConstNative')
                    and (not pv.get('NonConst') or writes_through(pv))]
-        if own_sub and dup and len(own_sub) == 1:
-            pv = own_sub[0]
+        def sub_owner(pv):
             owner = BY_CS.get(pv['ParentType'])
             fn = C_BY_NAME.get(pv['ConstNative']['Name'])
-            if (owner and owner['mode'] in ('pointer', 'value') and not owner.get('proxy') and fn and fn.get('variant') != 'rhino-only'
+            if (owner and owner['mode'] in ('pointer', 'value') and fn and fn.get('variant') != 'rhino-only'
                     and len(fn['params']) == 1 and [a.get('Value') for a in pv['ConstNative']['Args']] == ['ConstPointer']
-                    and fn['params'][0]['type'].replace('const ', '').rstrip('*').strip() == owner['on']):
-                c['proxy'] = {'Resolver': pv['ConstNative']['Name'], 'NonConst': 'through' if pv.get('NonConst') else 'cow',
-                              'Dup': dup, 'Origin': 'parent',
-                              'Parent': pv['ParentType'], 'Owner': owner['reg'], 'Field': None, 'NoIndex': True}
-                continue
+                    and fn['params'][0]['type'].replace('const ', '').rstrip('*').strip() == owner['on']
+                    and (not owner.get('proxy') or owner['proxy'].get('Origin') != 'parent')):
+                return {'Resolver': pv['ConstNative']['Name'], 'NonConst': 'through' if pv.get('NonConst') else 'cow',
+                        'Parent': pv['ParentType'], 'Owner': owner['reg']}
+            return None
+        subs = [sub_owner(pv) for pv in own_sub]
+        if own_sub and dup and all(subs):
+            c['proxy'] = dict(subs[0], Dup=dup, Origin='parent', Field=None, NoIndex=True, Owners=subs)
+            continue
         for pv in all_pvs:
             parent = proxies.get(pv['ParentType'])
             if not parent or not pv.get('ConstNative'):
@@ -1675,7 +1712,14 @@ HAND_MEMBERS['File3dmGroupTable'] = [
 # D31 (Luis 2026-11-04): a count on the enumerable-only Decals (len() in Python, `count` in JS)
 HAND_MEMBERS['Decals'] = [
     _hm('__len__', 'method', 'BND_Decals_Count', 'bindings/bnd_decals.h', js=None),
-    _hm('Count', 'property', 'BND_Decals_Count', 'bindings/bnd_decals.h', py=False, js='count')]
+    _hm('Count', 'property', 'BND_Decals_Count', 'bindings/bnd_decals.h', py=False, js='count'),
+    # RH3DM-194: RhinoCommon's Decals.Add and Decal.Create, which the generator refuses (out-parameter calls
+    # on a class argument; the Decal(IntPtr, uint) constructor)
+    _hm('Add', 'method', 'BND_Decals_Add', 'bindings/bnd_decals.h', args=['decal'])]
+HAND_MEMBERS['Decal'] = [
+    _hm('Create', 'static', 'BND_Decal_Create', 'bindings/bnd_decals.h', args=['createParams']),
+    # the 9.2 JS name of CRC (JS_KEEP_CASE), deprecated
+    dict(name='cRC', kind='alias', of='CRC', py=False, js='cRC')]
 # D35 (Luis 2026-11-04): array results C# returns as null are None / null in Python / JS. Listed
 # after checking that each one's non-null result is never empty, so the binding's empty vector is
 # exactly C#'s null (the generator stops on an unlisted NullAsEmpty member):
@@ -1836,13 +1880,32 @@ HAND_FALLBACKS = {
                              'throws': 'NotSupportedException', 'header': 'bindings/bnd_file3dmobjecttable.h',
                              'call': 'BND_File3dmObjectTable_AddAny(m_ptr, item, attributes)'}],
 }
+# overrides the inherited generated member may stand in for (bnd_gen check_override_shadowing):
+# each one reviewed to do exactly the base's logic in a rhino3dm build. 'Class.Member' (a setter:
+# 'Class.set Member') -> why.
+# a guard on a ParentViews NonConstPointer branch (`if (!IsNonConst && m_parent is ViewInfo vi
+# && vi.ViewportEditsGoToView)`) that always holds outside Rhino, reviewed: the branch is
+# emitted as an unconditional write-through (gen_registry ParentViews; RH-100875)
+PORTABLE_TRUE_GUARDS = {
+    # `m_parent is File3dm || (m_parent == null && m_ptr != 0 && !m_dontdelete)`: outside Rhino a
+    # ViewInfo is a File3dm view or owns its ON_3dmView -- m_dontdelete is set only by the
+    # RHINO_SDK constructors (a Rhino viewport's view)
+    'ViewInfo.ViewportEditsGoToView': 'a portable ViewInfo is a File3dm view or owns its view',
+}
+
+SHADOW_EQUIVALENT = {
+    # ON_Markup_Name / ON_Markup_SetName call ON_ModelComponent::Name / SetName (ON_Markup declares
+    # neither); the document push is #if !defined(RHINO3DM_BUILD)
+    'Markup.Name': 'ON_Markup_Name is ON_ModelComponent::Name',
+    'Markup.set Name': 'ON_Markup_SetName is ON_ModelComponent::SetName outside Rhino',
+}
+
 # a hand class standing in for a RhinoCommon class nothing generates (G91): RhinoCommon's
 # BitmapEntry has no working member outside Rhino (pilot #37), so where a body constructs
-# one (`new BitmapEntry(index, file)`: ManifestTable.Instantiate) the kept Bitmap is made
+# one (`new BitmapEntry(id, file)`: ManifestTable.Instantiate) the kept Bitmap is made
 # from the same arguments. A deviation, recorded as D44.
 HAND_STANDINS = {
-    # the index RhinoCommon passes is the manifest's, always unset for an image (images carry
-    # no model index: ON_ModelComponent::IndexRequired(Image) is false) -- so the stand-in is
-    # made from Instantiate's `id` instead: (file, index) -> (file, id)
-    'BitmapEntry': {'gen': 'BND_Bitmap', 'args': ['int'], 'header': 'bindings/bnd_bitmap.h', 'rebind': ('index', 'id')},
+    # rhino 9.3 constructs it from Instantiate's `id` (it passed the manifest index before, always
+    # unset for an image, so `rebind` turned (file, index) into (file, id); no longer needed)
+    'BitmapEntry': {'gen': 'BND_Bitmap', 'args': ['Guid'], 'header': 'bindings/bnd_bitmap.h'},
 }

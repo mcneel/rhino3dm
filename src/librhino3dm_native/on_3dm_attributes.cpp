@@ -431,6 +431,11 @@ RH_C_FUNCTION ON_UUID ON_3dmObjectAttributes_ViewportId(ON_3dmObjectAttributes* 
   return pAttributes->m_viewport_id;
 }
 
+RH_C_FUNCTION ON_UUID ON_3dmObjectAttributes_MarkupId(const ON_3dmObjectAttributes* pConstAttributes)
+{
+  return pConstAttributes ? pConstAttributes->MarkupId() : ON_nil_uuid;
+}
+
 RH_C_FUNCTION void ON_3dmObjectAttributes_GroupList(const ON_3dmObjectAttributes* ptr, /*ARRAY*/int* list)
 {
   if( ptr && list )

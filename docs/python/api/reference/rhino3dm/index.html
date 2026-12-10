@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rhino3dm &mdash; rhino3dm.py 9.2.0</title>
+  <title>rhino3dm &mdash; rhino3dm.py 9.3.0-beta.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e8b940be"></script>
+      <script src="../../_static/documentation_options.js?v=79504c29"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -64,6 +64,7 @@
 <li class="toctree-l4"><a class="reference internal" href="BasepointZero.html">rhino3dm.BasepointZero</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BezierCurve.html">rhino3dm.BezierCurve</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Bitmap.html">rhino3dm.Bitmap</a></li>
+<li class="toctree-l4"><a class="reference internal" href="BlendContinuity.html">rhino3dm.BlendContinuity</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BoundingBox.html">rhino3dm.BoundingBox</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Box.html">rhino3dm.Box</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Brep.html">rhino3dm.Brep</a></li>
@@ -103,6 +104,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Cylinder.html">rhino3dm.Cylinder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DateTimeKind.html">rhino3dm.DateTimeKind</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decal.html">rhino3dm.Decal</a></li>
+<li class="toctree-l4"><a class="reference internal" href="DecalCreateParams.html">rhino3dm.DecalCreateParams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalMapping.html">rhino3dm.DecalMapping</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalProjection.html">rhino3dm.DecalProjection</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decals.html">rhino3dm.Decals</a></li>
@@ -139,8 +141,12 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmInstanceDefinitionTableIter.html">rhino3dm.File3dmInstanceDefinitionTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTable.html">rhino3dm.File3dmLayerTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTableIter.html">rhino3dm.File3dmLayerTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTable.html">rhino3dm.File3dmLightTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTableIter.html">rhino3dm.File3dmLightTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTable.html">rhino3dm.File3dmLinetypeTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTableIter.html">rhino3dm.File3dmLinetypeTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTable.html">rhino3dm.File3dmMarkupTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTableIter.html">rhino3dm.File3dmMarkupTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTable.html">rhino3dm.File3dmMaterialTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTableIter.html">rhino3dm.File3dmMaterialTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMeshModifiers.html">rhino3dm.File3dmMeshModifiers</a></li>
@@ -161,6 +167,8 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexture.html">rhino3dm.File3dmRenderTexture</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTextures.html">rhino3dm.File3dmRenderTextures</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexturesIter.html">rhino3dm.File3dmRenderTexturesIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTable.html">rhino3dm.File3dmSectionStyleTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTableIter.html">rhino3dm.File3dmSectionStyleTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmSettings.html">rhino3dm.File3dmSettings</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmShutLining.html">rhino3dm.File3dmShutLining</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmStringTable.html">rhino3dm.File3dmStringTable</a></li>
@@ -187,6 +195,7 @@
 <li class="toctree-l4"><a class="reference internal" href="KnotStyle.html">rhino3dm.KnotStyle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Layer.html">rhino3dm.Layer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Leader.html">rhino3dm.Leader</a></li>
+<li class="toctree-l4"><a class="reference internal" href="LengthUnit.html">rhino3dm.LengthUnit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Light.html">rhino3dm.Light</a></li>
 <li class="toctree-l4"><a class="reference internal" href="LightStyle.html">rhino3dm.LightStyle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Line.html">rhino3dm.Line</a></li>
@@ -201,6 +210,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Linetype.html">rhino3dm.Linetype</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTable.html">rhino3dm.ManifestTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTableIter.html">rhino3dm.ManifestTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Markup.html">rhino3dm.Markup</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Material.html">rhino3dm.Material</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Mesh.html">rhino3dm.Mesh</a></li>
 <li class="toctree-l4"><a class="reference internal" href="MeshFace.html">rhino3dm.MeshFace</a></li>
@@ -230,6 +240,7 @@
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotColorSource.html">rhino3dm.ObjectPlotColorSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotWeightSource.html">rhino3dm.ObjectPlotWeightSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectSectionAttributesSource.html">rhino3dm.ObjectSectionAttributesSource</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ObjectSectionFillRule.html">rhino3dm.ObjectSectionFillRule</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectType.html">rhino3dm.ObjectType</a></li>
 <li class="toctree-l4"><a class="reference internal" href="OrdinateDimension.html">rhino3dm.OrdinateDimension</a></li>
 <li class="toctree-l4"><a class="reference internal" href="PageSettings.html">rhino3dm.PageSettings</a></li>
@@ -261,7 +272,11 @@
 <li class="toctree-l4"><a class="reference internal" href="RevSurface.html">rhino3dm.RevSurface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="RhinoMath.html">rhino3dm.RhinoMath</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SafeFrame.html">rhino3dm.SafeFrame</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionBackgroundFillMode.html">rhino3dm.SectionBackgroundFillMode</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SectionLabelStyle.html">rhino3dm.SectionLabelStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionStyle.html">rhino3dm.SectionStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Shapes.html">rhino3dm.Shapes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Sizes.html">rhino3dm.Sizes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Skylight.html">rhino3dm.Skylight</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Sphere.html">rhino3dm.Sphere</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SphereSphereIntersection.html">rhino3dm.SphereSphereIntersection</a></li>
@@ -414,122 +429,128 @@ do not edit.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="Bitmap.html#rhino3dm.Bitmap" title="rhino3dm.Bitmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Bitmap</span></code></a></p></td>
 <td><p>An image stored in a .3dm file (rhino3dm only; RhinoCommon has no file bitmap class).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BoundingBox.html#rhino3dm.BoundingBox" title="rhino3dm.BoundingBox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BoundingBox</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BlendContinuity.html#rhino3dm.BlendContinuity" title="rhino3dm.BlendContinuity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BlendContinuity</span></code></a></p></td>
+<td><p>Used in curve and surface blending and matching functions.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="BoundingBox.html#rhino3dm.BoundingBox" title="rhino3dm.BoundingBox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BoundingBox</span></code></a></p></td>
 <td><p>Represents the value of two points in a bounding box defined by the two extreme corner points.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Box.html#rhino3dm.Box" title="rhino3dm.Box"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Box</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Box.html#rhino3dm.Box" title="rhino3dm.Box"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Box</span></code></a></p></td>
 <td><p>Represents the value of a plane and three intervals in an orthogonal, oriented box that is not necessarily parallel to the world Y, X, Z axes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Brep.html#rhino3dm.Brep" title="rhino3dm.Brep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Brep</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Brep.html#rhino3dm.Brep" title="rhino3dm.Brep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Brep</span></code></a></p></td>
 <td><p>Boundary Representation. A surface or polysurface along with trim curve information.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepEdge.html#rhino3dm.BrepEdge" title="rhino3dm.BrepEdge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepEdge</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepEdge.html#rhino3dm.BrepEdge" title="rhino3dm.BrepEdge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepEdge</span></code></a></p></td>
 <td><p>Represents a single edge curve in a Brep object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepEdgeList.html#rhino3dm.BrepEdgeList" title="rhino3dm.BrepEdgeList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepEdgeList</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepEdgeList.html#rhino3dm.BrepEdgeList" title="rhino3dm.BrepEdgeList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepEdgeList</span></code></a></p></td>
 <td><p>Provides access to all the Edges in a Brep object.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepFace.html#rhino3dm.BrepFace" title="rhino3dm.BrepFace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepFace</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepFace.html#rhino3dm.BrepFace" title="rhino3dm.BrepFace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepFace</span></code></a></p></td>
 <td><p>Provides strongly-typed access to brep faces.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepFaceList.html#rhino3dm.BrepFaceList" title="rhino3dm.BrepFaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepFaceList</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepFaceList.html#rhino3dm.BrepFaceList" title="rhino3dm.BrepFaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepFaceList</span></code></a></p></td>
 <td><p>Provides access to all the Faces in a Brep object.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepLoop.html#rhino3dm.BrepLoop" title="rhino3dm.BrepLoop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoop</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepLoop.html#rhino3dm.BrepLoop" title="rhino3dm.BrepLoop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoop</span></code></a></p></td>
 <td><p>Represent a single loop in a Brep object. A loop is composed of a list of trim curves.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepLoopList.html#rhino3dm.BrepLoopList" title="rhino3dm.BrepLoopList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoopList</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepLoopList.html#rhino3dm.BrepLoopList" title="rhino3dm.BrepLoopList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoopList</span></code></a></p></td>
 <td><p>Provides access to all the Loops in a Brep object.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepLoopType.html#rhino3dm.BrepLoopType" title="rhino3dm.BrepLoopType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoopType</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepLoopType.html#rhino3dm.BrepLoopType" title="rhino3dm.BrepLoopType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepLoopType</span></code></a></p></td>
 <td><p>Each brep loop has a defined type, e.g. outer, inner or point on surface.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepSolidOrientation.html#rhino3dm.BrepSolidOrientation" title="rhino3dm.BrepSolidOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepSolidOrientation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepSolidOrientation.html#rhino3dm.BrepSolidOrientation" title="rhino3dm.BrepSolidOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepSolidOrientation</span></code></a></p></td>
 <td><p>Enumerates all possible Solid Orientations for a Brep.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepSurfaceList.html#rhino3dm.BrepSurfaceList" title="rhino3dm.BrepSurfaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepSurfaceList</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepSurfaceList.html#rhino3dm.BrepSurfaceList" title="rhino3dm.BrepSurfaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepSurfaceList</span></code></a></p></td>
 <td><p>Provides access to all the underlying surfaces in a Brep object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepTrim.html#rhino3dm.BrepTrim" title="rhino3dm.BrepTrim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepTrim.html#rhino3dm.BrepTrim" title="rhino3dm.BrepTrim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrim</span></code></a></p></td>
 <td><p>Brep trim information is stored in BrepTrim classes. Brep.Trims is an array of all the trims in the brep. A BrepTrim is derived from CurveProxy so the trim can supply easy to use evaluation tools via the Curve virtual member functions. Note well that the domains and orientations of the curve m_C2[trim.m_c2i] and the trim as a curve may not agree.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepTrimList.html#rhino3dm.BrepTrimList" title="rhino3dm.BrepTrimList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrimList</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepTrimList.html#rhino3dm.BrepTrimList" title="rhino3dm.BrepTrimList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrimList</span></code></a></p></td>
 <td><p>Provides access to all the Trims in a Brep object</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepTrimType.html#rhino3dm.BrepTrimType" title="rhino3dm.BrepTrimType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrimType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepTrimType.html#rhino3dm.BrepTrimType" title="rhino3dm.BrepTrimType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepTrimType</span></code></a></p></td>
 <td><p>Each brep trim has a defined type.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="BrepVertex.html#rhino3dm.BrepVertex" title="rhino3dm.BrepVertex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepVertex</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="BrepVertex.html#rhino3dm.BrepVertex" title="rhino3dm.BrepVertex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepVertex</span></code></a></p></td>
 <td><p>Brep vertex information</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="BrepVertexList.html#rhino3dm.BrepVertexList" title="rhino3dm.BrepVertexList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepVertexList</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="BrepVertexList.html#rhino3dm.BrepVertexList" title="rhino3dm.BrepVertexList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BrepVertexList</span></code></a></p></td>
 <td><p>Provides access to all the Vertices in a Brep object</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="CachedTextureCoordinates.html#rhino3dm.CachedTextureCoordinates" title="rhino3dm.CachedTextureCoordinates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CachedTextureCoordinates</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="CachedTextureCoordinates.html#rhino3dm.CachedTextureCoordinates" title="rhino3dm.CachedTextureCoordinates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CachedTextureCoordinates</span></code></a></p></td>
 <td><p>Used for cached texture coordinates</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Centermark.html#rhino3dm.Centermark" title="rhino3dm.Centermark"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Centermark</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Centermark.html#rhino3dm.Centermark" title="rhino3dm.Centermark"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Centermark</span></code></a></p></td>
 <td><p>Represents a center mark dimension.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Circle.html#rhino3dm.Circle" title="rhino3dm.Circle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Circle</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Circle.html#rhino3dm.Circle" title="rhino3dm.Circle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Circle</span></code></a></p></td>
 <td><p>Represents a circle in 3D.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="CircleCircleIntersection.html#rhino3dm.CircleCircleIntersection" title="rhino3dm.CircleCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CircleCircleIntersection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="CircleCircleIntersection.html#rhino3dm.CircleCircleIntersection" title="rhino3dm.CircleCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CircleCircleIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Circle|Circle intersection event.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Color4f.html#rhino3dm.Color4f" title="rhino3dm.Color4f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Color4f</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Color4f.html#rhino3dm.Color4f" title="rhino3dm.Color4f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Color4f</span></code></a></p></td>
 <td><p>Color defined by 4 floating point values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="CommonObject.html#rhino3dm.CommonObject" title="rhino3dm.CommonObject"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CommonObject</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="CommonObject.html#rhino3dm.CommonObject" title="rhino3dm.CommonObject"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CommonObject</span></code></a></p></td>
 <td><p>Base class for .NET classes that wrap C++ unmanaged Rhino classes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ComponentIndex.html#rhino3dm.ComponentIndex" title="rhino3dm.ComponentIndex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ComponentIndex</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ComponentIndex.html#rhino3dm.ComponentIndex" title="rhino3dm.ComponentIndex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ComponentIndex</span></code></a></p></td>
 <td><p>Represents an index of an element contained in another object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ComponentIndexType.html#rhino3dm.ComponentIndexType" title="rhino3dm.ComponentIndexType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ComponentIndexType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ComponentIndexType.html#rhino3dm.ComponentIndexType" title="rhino3dm.ComponentIndexType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ComponentIndexType</span></code></a></p></td>
 <td><p>Defines enumerated values to represent component index types.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Cone.html#rhino3dm.Cone" title="rhino3dm.Cone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cone</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Cone.html#rhino3dm.Cone" title="rhino3dm.Cone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cone</span></code></a></p></td>
 <td><p>Represents the center plane, radius and height values in a right circular cone.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ConstructionPlane.html#rhino3dm.ConstructionPlane" title="rhino3dm.ConstructionPlane"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConstructionPlane</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ConstructionPlane.html#rhino3dm.ConstructionPlane" title="rhino3dm.ConstructionPlane"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConstructionPlane</span></code></a></p></td>
 <td><p>Represents a construction plane inside the document.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ConstructionPlaneGridDefaults.html#rhino3dm.ConstructionPlaneGridDefaults" title="rhino3dm.ConstructionPlaneGridDefaults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConstructionPlaneGridDefaults</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ConstructionPlaneGridDefaults.html#rhino3dm.ConstructionPlaneGridDefaults" title="rhino3dm.ConstructionPlaneGridDefaults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConstructionPlaneGridDefaults</span></code></a></p></td>
 <td><p>Default grid settings for a document</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Continuity.html#rhino3dm.Continuity" title="rhino3dm.Continuity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Continuity</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Continuity.html#rhino3dm.Continuity" title="rhino3dm.Continuity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Continuity</span></code></a></p></td>
 <td><p>Provides enumerated values for continuity along geometry, such as continuous first derivative or continuous unit tangent and curvature.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ControlPoint.html#rhino3dm.ControlPoint" title="rhino3dm.ControlPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ControlPoint</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ControlPoint.html#rhino3dm.ControlPoint" title="rhino3dm.ControlPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ControlPoint</span></code></a></p></td>
 <td><p>Represents control point geometry with three-dimensional position and weight.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="CoordinateSystem.html#rhino3dm.CoordinateSystem" title="rhino3dm.CoordinateSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoordinateSystem</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="CoordinateSystem.html#rhino3dm.CoordinateSystem" title="rhino3dm.CoordinateSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoordinateSystem</span></code></a></p></td>
 <td><p>Defines enumerated values for coordinate systems to use as references.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Curve.html#rhino3dm.Curve" title="rhino3dm.Curve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Curve</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Curve.html#rhino3dm.Curve" title="rhino3dm.Curve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Curve</span></code></a></p></td>
 <td><p>Represents a base class that is common to most RhinoCommon curve types.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="CurveEnd.html#rhino3dm.CurveEnd" title="rhino3dm.CurveEnd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveEnd</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="CurveEnd.html#rhino3dm.CurveEnd" title="rhino3dm.CurveEnd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveEnd</span></code></a></p></td>
 <td><p>Defines the extremes of a curve through a flagged enumeration.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="CurveEvaluationSide.html#rhino3dm.CurveEvaluationSide" title="rhino3dm.CurveEvaluationSide"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveEvaluationSide</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="CurveEvaluationSide.html#rhino3dm.CurveEvaluationSide" title="rhino3dm.CurveEvaluationSide"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveEvaluationSide</span></code></a></p></td>
 <td><p>Defines enumerated values for the options that defines a curve evaluation side when evaluating kinks.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="CurveOrientation.html#rhino3dm.CurveOrientation" title="rhino3dm.CurveOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveOrientation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="CurveOrientation.html#rhino3dm.CurveOrientation" title="rhino3dm.CurveOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveOrientation</span></code></a></p></td>
 <td><p>Defines enumerated values for closed curve orientations.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="CurveProxy.html#rhino3dm.CurveProxy" title="rhino3dm.CurveProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveProxy</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="CurveProxy.html#rhino3dm.CurveProxy" title="rhino3dm.CurveProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurveProxy</span></code></a></p></td>
 <td><p>Represent curve geometry. Usually this is part of another piece of geometry that can be represented as a &quot;proxy&quot;.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Cylinder.html#rhino3dm.Cylinder" title="rhino3dm.Cylinder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cylinder</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Cylinder.html#rhino3dm.Cylinder" title="rhino3dm.Cylinder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cylinder</span></code></a></p></td>
 <td><p>Represents the values of a plane, a radius and two heights -on top and beneath- that define a right circular cylinder.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="DateTimeKind.html#rhino3dm.DateTimeKind" title="rhino3dm.DateTimeKind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DateTimeKind</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="DateTimeKind.html#rhino3dm.DateTimeKind" title="rhino3dm.DateTimeKind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DateTimeKind</span></code></a></p></td>
 <td><p>Enum where members are also (and must be) ints</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Decal.html#rhino3dm.Decal" title="rhino3dm.Decal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Decal</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Decal.html#rhino3dm.Decal" title="rhino3dm.Decal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Decal</span></code></a></p></td>
 <td><p>Represents a decal, or a picture that can be moved on an object.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="DecalCreateParams.html#rhino3dm.DecalCreateParams" title="rhino3dm.DecalCreateParams"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DecalCreateParams</span></code></a></p></td>
+<td><p>Used by Rhino.Render.Decal.Create() to create a new decal.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="DecalMapping.html#rhino3dm.DecalMapping" title="rhino3dm.DecalMapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DecalMapping</span></code></a></p></td>
 <td><p>Enum where members are also (and must be) ints</p></td>
@@ -586,7 +607,7 @@ do not edit.</p>
 <td><p>Represents a 3dm file, which is stored using the OpenNURBS file standard.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="File3dmBitmapTable.html#rhino3dm.File3dmBitmapTable" title="rhino3dm.File3dmBitmapTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmBitmapTable</span></code></a></p></td>
-<td><p>The bitmaps embedded in a .3dm file (rhino3dm only).</p></td>
+<td><p>Provides access to bitmaps (embedded image files) in the 3dm file.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="File3dmBitmapTableIter.html#rhino3dm.File3dmBitmapTableIter" title="rhino3dm.File3dmBitmapTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmBitmapTableIter</span></code></a></p></td>
 <td><p></p></td>
@@ -639,10 +660,22 @@ do not edit.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="File3dmLayerTableIter.html#rhino3dm.File3dmLayerTableIter" title="rhino3dm.File3dmLayerTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmLayerTableIter</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="File3dmLightTable.html#rhino3dm.File3dmLightTable" title="rhino3dm.File3dmLightTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmLightTable</span></code></a></p></td>
+<td><p>Provides access to lights in the 3dm file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="File3dmLightTableIter.html#rhino3dm.File3dmLightTableIter" title="rhino3dm.File3dmLightTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmLightTableIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="File3dmLinetypeTable.html#rhino3dm.File3dmLinetypeTable" title="rhino3dm.File3dmLinetypeTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmLinetypeTable</span></code></a></p></td>
 <td><p>Provides access to Linetypes in the 3dm file.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="File3dmLinetypeTableIter.html#rhino3dm.File3dmLinetypeTableIter" title="rhino3dm.File3dmLinetypeTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmLinetypeTableIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="File3dmMarkupTable.html#rhino3dm.File3dmMarkupTable" title="rhino3dm.File3dmMarkupTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmMarkupTable</span></code></a></p></td>
+<td><p>Provides access to markups in the 3dm file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="File3dmMarkupTableIter.html#rhino3dm.File3dmMarkupTableIter" title="rhino3dm.File3dmMarkupTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmMarkupTableIter</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="File3dmMaterialTable.html#rhino3dm.File3dmMaterialTable" title="rhino3dm.File3dmMaterialTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmMaterialTable</span></code></a></p></td>
@@ -703,6 +736,12 @@ do not edit.</p>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="File3dmRenderTexturesIter.html#rhino3dm.File3dmRenderTexturesIter" title="rhino3dm.File3dmRenderTexturesIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmRenderTexturesIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="File3dmSectionStyleTable.html#rhino3dm.File3dmSectionStyleTable" title="rhino3dm.File3dmSectionStyleTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmSectionStyleTable</span></code></a></p></td>
+<td><p>Provides access to section style definitions in the 3dm file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="File3dmSectionStyleTableIter.html#rhino3dm.File3dmSectionStyleTableIter" title="rhino3dm.File3dmSectionStyleTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmSectionStyleTableIter</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="File3dmSettings.html#rhino3dm.File3dmSettings" title="rhino3dm.File3dmSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">File3dmSettings</span></code></a></p></td>
@@ -783,47 +822,53 @@ do not edit.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="Leader.html#rhino3dm.Leader" title="rhino3dm.Leader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Leader</span></code></a></p></td>
 <td><p>Leader geometry class</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Light.html#rhino3dm.Light" title="rhino3dm.Light"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Light</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LengthUnit.html#rhino3dm.LengthUnit" title="rhino3dm.LengthUnit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LengthUnit</span></code></a></p></td>
+<td><p>Represents a length unit.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="Light.html#rhino3dm.Light" title="rhino3dm.Light"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Light</span></code></a></p></td>
 <td><p>Represents a light that shines in the modeling space.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="LightStyle.html#rhino3dm.LightStyle" title="rhino3dm.LightStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LightStyle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LightStyle.html#rhino3dm.LightStyle" title="rhino3dm.LightStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LightStyle</span></code></a></p></td>
 <td><p>Defines enumerated values to represent light styles or types, such as directional or spotlight.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Line.html#rhino3dm.Line" title="rhino3dm.Line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Line</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Line.html#rhino3dm.Line" title="rhino3dm.Line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Line</span></code></a></p></td>
 <td><p>Represents the value of start and end points in a single line segment.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="LineCapStyle.html#rhino3dm.LineCapStyle" title="rhino3dm.LineCapStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCapStyle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LineCapStyle.html#rhino3dm.LineCapStyle" title="rhino3dm.LineCapStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCapStyle</span></code></a></p></td>
 <td><p>Shape to be used at the ends of open curves</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="LineCircleIntersection.html#rhino3dm.LineCircleIntersection" title="rhino3dm.LineCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCircleIntersection</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="LineCircleIntersection.html#rhino3dm.LineCircleIntersection" title="rhino3dm.LineCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCircleIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Line|Circle intersection event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="LineCurve.html#rhino3dm.LineCurve" title="rhino3dm.LineCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCurve</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LineCurve.html#rhino3dm.LineCurve" title="rhino3dm.LineCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCurve</span></code></a></p></td>
 <td><p>Represents a linear curve.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="LineCylinderIntersection.html#rhino3dm.LineCylinderIntersection" title="rhino3dm.LineCylinderIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCylinderIntersection</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="LineCylinderIntersection.html#rhino3dm.LineCylinderIntersection" title="rhino3dm.LineCylinderIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineCylinderIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Line|Cylinder intersection event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="LineJoinStyle.html#rhino3dm.LineJoinStyle" title="rhino3dm.LineJoinStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineJoinStyle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LineJoinStyle.html#rhino3dm.LineJoinStyle" title="rhino3dm.LineJoinStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineJoinStyle</span></code></a></p></td>
 <td><p>Shape to be used at the corners of curves</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="LineSphereIntersection.html#rhino3dm.LineSphereIntersection" title="rhino3dm.LineSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineSphereIntersection</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="LineSphereIntersection.html#rhino3dm.LineSphereIntersection" title="rhino3dm.LineSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LineSphereIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Line|Sphere intersection event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="LinearDimension.html#rhino3dm.LinearDimension" title="rhino3dm.LinearDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearDimension</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="LinearDimension.html#rhino3dm.LinearDimension" title="rhino3dm.LinearDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearDimension</span></code></a></p></td>
 <td><p>Represents a linear dimension</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="LinearWorkflow.html#rhino3dm.LinearWorkflow" title="rhino3dm.LinearWorkflow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearWorkflow</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="LinearWorkflow.html#rhino3dm.LinearWorkflow" title="rhino3dm.LinearWorkflow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearWorkflow</span></code></a></p></td>
 <td><p>This is the interface to linear workflow settings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Linetype.html#rhino3dm.Linetype" title="rhino3dm.Linetype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Linetype</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Linetype.html#rhino3dm.Linetype" title="rhino3dm.Linetype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Linetype</span></code></a></p></td>
 <td><p>Base class for all components in a model (document) and manages the index, id and other information common to this type of objects.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ManifestTable.html#rhino3dm.ManifestTable" title="rhino3dm.ManifestTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ManifestTable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ManifestTable.html#rhino3dm.ManifestTable" title="rhino3dm.ManifestTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ManifestTable</span></code></a></p></td>
 <td><p>Maintains an index to every model component that is in the 3dm file. This is the &quot;more comprehensive&quot; table that contains all objects in all other tables.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ManifestTableIter.html#rhino3dm.ManifestTableIter" title="rhino3dm.ManifestTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ManifestTableIter</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ManifestTableIter.html#rhino3dm.ManifestTableIter" title="rhino3dm.ManifestTableIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ManifestTableIter</span></code></a></p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="Markup.html#rhino3dm.Markup" title="rhino3dm.Markup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Markup</span></code></a></p></td>
+<td><p>Markup elements that store image data when users create markups</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="Material.html#rhino3dm.Material" title="rhino3dm.Material"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Material</span></code></a></p></td>
 <td><p>Base class for all components in a model (document) and manages the index, id and other information common to this type of objects.</p></td>
@@ -912,256 +957,271 @@ do not edit.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="ObjectSectionAttributesSource.html#rhino3dm.ObjectSectionAttributesSource" title="rhino3dm.ObjectSectionAttributesSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObjectSectionAttributesSource</span></code></a></p></td>
 <td><p>The source of sectioning attributes on an object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ObjectType.html#rhino3dm.ObjectType" title="rhino3dm.ObjectType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObjectType</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ObjectSectionFillRule.html#rhino3dm.ObjectSectionFillRule" title="rhino3dm.ObjectSectionFillRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObjectSectionFillRule</span></code></a></p></td>
+<td><p>For sectioning an object; the decision of when to generate hatches and fills.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ObjectType.html#rhino3dm.ObjectType" title="rhino3dm.ObjectType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ObjectType</span></code></a></p></td>
 <td><p>Defines binary mask values for each object type that can be found in a document.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="OrdinateDimension.html#rhino3dm.OrdinateDimension" title="rhino3dm.OrdinateDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OrdinateDimension</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="OrdinateDimension.html#rhino3dm.OrdinateDimension" title="rhino3dm.OrdinateDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OrdinateDimension</span></code></a></p></td>
 <td><p>Represents an ordinate dimension</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="PageSettings.html#rhino3dm.PageSettings" title="rhino3dm.PageSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PageSettings</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="PageSettings.html#rhino3dm.PageSettings" title="rhino3dm.PageSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PageSettings</span></code></a></p></td>
 <td><p>The paper size and margins of a layout, in millimeters. Only meaningful for a view whose <code class="docutils literal notranslate"><span class="pre">ViewInfo.ViewType</span></code> is <code class="docutils literal notranslate"><span class="pre">ViewType.PageView</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PhysicallyBasedMaterial.html#rhino3dm.PhysicallyBasedMaterial" title="rhino3dm.PhysicallyBasedMaterial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PhysicallyBasedMaterial</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PhysicallyBasedMaterial.html#rhino3dm.PhysicallyBasedMaterial" title="rhino3dm.PhysicallyBasedMaterial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PhysicallyBasedMaterial</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Plane.html#rhino3dm.Plane" title="rhino3dm.Plane"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Plane</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Plane.html#rhino3dm.Plane" title="rhino3dm.Plane"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Plane</span></code></a></p></td>
 <td><p>Represents the value of a center point and two axes in a plane in three dimensions.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PlaneCircleIntersection.html#rhino3dm.PlaneCircleIntersection" title="rhino3dm.PlaneCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneCircleIntersection</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PlaneCircleIntersection.html#rhino3dm.PlaneCircleIntersection" title="rhino3dm.PlaneCircleIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneCircleIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Plane|Circle intersection event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="PlaneSphereIntersection.html#rhino3dm.PlaneSphereIntersection" title="rhino3dm.PlaneSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneSphereIntersection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="PlaneSphereIntersection.html#rhino3dm.PlaneSphereIntersection" title="rhino3dm.PlaneSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneSphereIntersection</span></code></a></p></td>
 <td><p>Represents all possible cases of a Plane|Sphere intersection event.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PlaneSurface.html#rhino3dm.PlaneSurface" title="rhino3dm.PlaneSurface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneSurface</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PlaneSurface.html#rhino3dm.PlaneSurface" title="rhino3dm.PlaneSurface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlaneSurface</span></code></a></p></td>
 <td><p>Represents a plane surface.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Point.html#rhino3dm.Point" title="rhino3dm.Point"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Point.html#rhino3dm.Point" title="rhino3dm.Point"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point</span></code></a></p></td>
 <td><p>Represents a geometric point.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Point2d.html#rhino3dm.Point2d" title="rhino3dm.Point2d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point2d</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Point2d.html#rhino3dm.Point2d" title="rhino3dm.Point2d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point2d</span></code></a></p></td>
 <td><p>Represents the two coordinates of a point in two-dimensional space, using <code class="docutils literal notranslate"><span class="pre">double</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Point2f.html#rhino3dm.Point2f" title="rhino3dm.Point2f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point2f</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Point2f.html#rhino3dm.Point2f" title="rhino3dm.Point2f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point2f</span></code></a></p></td>
 <td><p>Represents the two coordinates of a point in two-dimensional space, using <code class="docutils literal notranslate"><span class="pre">Single</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Point3d.html#rhino3dm.Point3d" title="rhino3dm.Point3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3d</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Point3d.html#rhino3dm.Point3d" title="rhino3dm.Point3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3d</span></code></a></p></td>
 <td><p>Represents the three coordinates of a point in three-dimensional space, using <code class="docutils literal notranslate"><span class="pre">double</span></code>-precision floating point values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Point3dList.html#rhino3dm.Point3dList" title="rhino3dm.Point3dList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3dList</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Point3dList.html#rhino3dm.Point3dList" title="rhino3dm.Point3dList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3dList</span></code></a></p></td>
 <td><p>Represents a list of <code class="docutils literal notranslate"><span class="pre">Point3d</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Point3f.html#rhino3dm.Point3f" title="rhino3dm.Point3f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3f</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Point3f.html#rhino3dm.Point3f" title="rhino3dm.Point3f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point3f</span></code></a></p></td>
 <td><p>Represents the three coordinates of a point in three-dimensional space, using <code class="docutils literal notranslate"><span class="pre">Single</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Point4d.html#rhino3dm.Point4d" title="rhino3dm.Point4d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point4d</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Point4d.html#rhino3dm.Point4d" title="rhino3dm.Point4d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Point4d</span></code></a></p></td>
 <td><p>Represents the four coordinates of a point in four-dimensional space.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PointCloud.html#rhino3dm.PointCloud" title="rhino3dm.PointCloud"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointCloud</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PointCloud.html#rhino3dm.PointCloud" title="rhino3dm.PointCloud"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointCloud</span></code></a></p></td>
 <td><p>Represents a collection of coordinates with optional normal vectors and colors.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="PointCloudItem.html#rhino3dm.PointCloudItem" title="rhino3dm.PointCloudItem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointCloudItem</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="PointCloudItem.html#rhino3dm.PointCloudItem" title="rhino3dm.PointCloudItem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PointCloudItem</span></code></a></p></td>
 <td><p>Represents a single item in a point cloud. A PointCloud item always has a location, but it has an optional normal vector and color.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PolyCurve.html#rhino3dm.PolyCurve" title="rhino3dm.PolyCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PolyCurve</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PolyCurve.html#rhino3dm.PolyCurve" title="rhino3dm.PolyCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PolyCurve</span></code></a></p></td>
 <td><p>Represents a curve that is the result of joining several (possibly different) types of curves.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Polyline.html#rhino3dm.Polyline" title="rhino3dm.Polyline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Polyline</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Polyline.html#rhino3dm.Polyline" title="rhino3dm.Polyline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Polyline</span></code></a></p></td>
 <td><p>Represents an ordered set of points connected by linear segments.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PolylineCurve.html#rhino3dm.PolylineCurve" title="rhino3dm.PolylineCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PolylineCurve</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PolylineCurve.html#rhino3dm.PolylineCurve" title="rhino3dm.PolylineCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PolylineCurve</span></code></a></p></td>
 <td><p>Represents the geometry of a set of linked line segments.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="PostEffectCollection.html#rhino3dm.PostEffectCollection" title="rhino3dm.PostEffectCollection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectCollection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="PostEffectCollection.html#rhino3dm.PostEffectCollection" title="rhino3dm.PostEffectCollection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectCollection</span></code></a></p></td>
 <td><p>Represents the collection of post effects in render settings.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PostEffectCollectionIter.html#rhino3dm.PostEffectCollectionIter" title="rhino3dm.PostEffectCollectionIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectCollectionIter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PostEffectCollectionIter.html#rhino3dm.PostEffectCollectionIter" title="rhino3dm.PostEffectCollectionIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectCollectionIter</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="PostEffectData.html#rhino3dm.PostEffectData" title="rhino3dm.PostEffectData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectData</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="PostEffectData.html#rhino3dm.PostEffectData" title="rhino3dm.PostEffectData"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectData</span></code></a></p></td>
 <td><p>This is a wrapper around the data ('on', 'shown', 'state' parameters, etc.) of a post effect.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="PostEffectType.html#rhino3dm.PostEffectType" title="rhino3dm.PostEffectType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectType</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="PostEffectType.html#rhino3dm.PostEffectType" title="rhino3dm.PostEffectType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PostEffectType</span></code></a></p></td>
 <td><p>Enum where members are also (and must be) ints</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Projection.html#rhino3dm.Projection" title="rhino3dm.Projection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Projection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Projection.html#rhino3dm.Projection" title="rhino3dm.Projection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Projection</span></code></a></p></td>
 <td><p>When a mapping primitive, like a plane, sphere, box, or cylinder, is used, there are two projection options. If m_type = srfp_mapping, then m_projection is ignored.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="RadialDimension.html#rhino3dm.RadialDimension" title="rhino3dm.RadialDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RadialDimension</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="RadialDimension.html#rhino3dm.RadialDimension" title="rhino3dm.RadialDimension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RadialDimension</span></code></a></p></td>
 <td><p>Represents a dimension of a circular entity that can be measured with radius or diameter.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="RenderChannels.html#rhino3dm.RenderChannels" title="rhino3dm.RenderChannels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderChannels</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="RenderChannels.html#rhino3dm.RenderChannels" title="rhino3dm.RenderChannels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderChannels</span></code></a></p></td>
 <td><p>Render Channels. This corresponds to the user's settings in the Rendering panel.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="RenderSettings.html#rhino3dm.RenderSettings" title="rhino3dm.RenderSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderSettings</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="RenderSettings.html#rhino3dm.RenderSettings" title="rhino3dm.RenderSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RenderSettings</span></code></a></p></td>
 <td><p>Contains settings used in rendering.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="RevSurface.html#rhino3dm.RevSurface" title="rhino3dm.RevSurface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RevSurface</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="RevSurface.html#rhino3dm.RevSurface" title="rhino3dm.RevSurface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RevSurface</span></code></a></p></td>
 <td><p>Represents a surface of revolution.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="RhinoMath.html#rhino3dm.RhinoMath" title="rhino3dm.RhinoMath"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RhinoMath</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="RhinoMath.html#rhino3dm.RhinoMath" title="rhino3dm.RhinoMath"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RhinoMath</span></code></a></p></td>
 <td><p>Provides constants and static methods that are additional to <code class="docutils literal notranslate"><span class="pre">Math</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SafeFrame.html#rhino3dm.SafeFrame" title="rhino3dm.SafeFrame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SafeFrame</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="SafeFrame.html#rhino3dm.SafeFrame" title="rhino3dm.SafeFrame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SafeFrame</span></code></a></p></td>
 <td><p>Safe frame</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SectionBackgroundFillMode.html#rhino3dm.SectionBackgroundFillMode" title="rhino3dm.SectionBackgroundFillMode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SectionBackgroundFillMode</span></code></a></p></td>
+<td><p>Defines how a background fill is applied to a section</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="SectionLabelStyle.html#rhino3dm.SectionLabelStyle" title="rhino3dm.SectionLabelStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SectionLabelStyle</span></code></a></p></td>
 <td><p>The source of sectioning attributes on an object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Skylight.html#rhino3dm.Skylight" title="rhino3dm.Skylight"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Skylight</span></code></a></p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="SectionStyle.html#rhino3dm.SectionStyle" title="rhino3dm.SectionStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SectionStyle</span></code></a></p></td>
+<td><p>SectionStyle helps define the attributes to use when drawing a section</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Sphere.html#rhino3dm.Sphere" title="rhino3dm.Sphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sphere</span></code></a></p></td>
-<td><p>Represents the plane and radius values of a sphere.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SphereSphereIntersection.html#rhino3dm.SphereSphereIntersection" title="rhino3dm.SphereSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SphereSphereIntersection</span></code></a></p></td>
-<td><p>Represents all possible cases of a Sphere|Sphere intersection event.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubD.html#rhino3dm.SubD" title="rhino3dm.SubD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubD</span></code></a></p></td>
-<td><p>Subdivision surface</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDComponent.html#rhino3dm.SubDComponent" title="rhino3dm.SubDComponent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDComponent</span></code></a></p></td>
-<td><p>A part of SubD geometry. Common base class for vertices, faces, and edges</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDComponentLocation.html#rhino3dm.SubDComponentLocation" title="rhino3dm.SubDComponentLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDComponentLocation</span></code></a></p></td>
-<td><p>The ON_SubDComponentLocation enum is used when an ON_SubD component is referenced and it is important to distinguish between the component's location in the SubD control net and its location in the SubD limit surface.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDEdge.html#rhino3dm.SubDEdge" title="rhino3dm.SubDEdge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdge</span></code></a></p></td>
-<td><p>Single edge of a SubD</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDEdgeList.html#rhino3dm.SubDEdgeList" title="rhino3dm.SubDEdgeList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeList</span></code></a></p></td>
-<td><p>All edges in a SubD</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDEdgeListIter.html#rhino3dm.SubDEdgeListIter" title="rhino3dm.SubDEdgeListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeListIter</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDEdgeSharpness.html#rhino3dm.SubDEdgeSharpness" title="rhino3dm.SubDEdgeSharpness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeSharpness</span></code></a></p></td>
-<td><p>Sharpness values for the two ends of a SubD edge.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDEdgeTag.html#rhino3dm.SubDEdgeTag" title="rhino3dm.SubDEdgeTag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeTag</span></code></a></p></td>
-<td><p>ON_SubDEdgeTag identifies the type of subdivision edge. Different tags use different subdivision algorithms to calculate the subdivision point.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDEndCapStyle.html#rhino3dm.SubDEndCapStyle" title="rhino3dm.SubDEndCapStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEndCapStyle</span></code></a></p></td>
-<td><p>ON_SubDEndCapStyle enumerates the type of end caps functions like ON_SubD::CreateCylinder will create. Use ON_SubDEndCapStyleFromUnsigned(integer value) to convert integer values to an ON_SubDEndCapStyle. Use ON_SubDEndCapStyleToString(end_cap_style) to convert ON_SubDEndCapStyle values to string descriptions.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDFace.html#rhino3dm.SubDFace" title="rhino3dm.SubDFace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFace</span></code></a></p></td>
-<td><p>Single face of a SubD</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDFaceList.html#rhino3dm.SubDFaceList" title="rhino3dm.SubDFaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFaceList</span></code></a></p></td>
-<td><p>All faces in a SubD</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDFaceListIter.html#rhino3dm.SubDFaceListIter" title="rhino3dm.SubDFaceListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFaceListIter</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDTextureCoordinateType.html#rhino3dm.SubDTextureCoordinateType" title="rhino3dm.SubDTextureCoordinateType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDTextureCoordinateType</span></code></a></p></td>
-<td><p>ON_SubDTextureCoordinateType identifies the way ON_SubDMeshFragment texture coordinates are set from an ON_SubDFace.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDVertex.html#rhino3dm.SubDVertex" title="rhino3dm.SubDVertex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertex</span></code></a></p></td>
-<td><p>Single vertex of a SubD</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDVertexList.html#rhino3dm.SubDVertexList" title="rhino3dm.SubDVertexList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexList</span></code></a></p></td>
-<td><p>Provides access to all the vertices and vertex-related functionality of a SubD</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SubDVertexListIter.html#rhino3dm.SubDVertexListIter" title="rhino3dm.SubDVertexListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexListIter</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="SubDVertexTag.html#rhino3dm.SubDVertexTag" title="rhino3dm.SubDVertexTag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexTag</span></code></a></p></td>
-<td><p>ON_SubDVertexTag identifies the type of subdivision vertex. Different tags use different subdivision algorithms to determine where the subdivision point and limit point are located. There are topological constraints that restrict which tags can be assigned.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Sun.html#rhino3dm.Sun" title="rhino3dm.Sun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sun</span></code></a></p></td>
-<td><p>Represents the Sun on a little portion of Earth.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Surface.html#rhino3dm.Surface" title="rhino3dm.Surface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Surface</span></code></a></p></td>
-<td><p>Represents a base class that is common to most RhinoCommon surface types.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="SurfaceProxy.html#rhino3dm.SurfaceProxy" title="rhino3dm.SurfaceProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurfaceProxy</span></code></a></p></td>
-<td><p>Provides a base class to brep faces and other surface proxies.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextDot.html#rhino3dm.TextDot" title="rhino3dm.TextDot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextDot</span></code></a></p></td>
-<td><p>Represents a text dot, or an annotation entity with text that always faces the camera and always has the same size.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextEntity.html#rhino3dm.TextEntity" title="rhino3dm.TextEntity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextEntity</span></code></a></p></td>
-<td><p>Provides a common base class to all annotation geometry.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextHorizontalAlignment.html#rhino3dm.TextHorizontalAlignment" title="rhino3dm.TextHorizontalAlignment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextHorizontalAlignment</span></code></a></p></td>
-<td><p>Horizontal location of text attach point relative to text</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextJustification.html#rhino3dm.TextJustification" title="rhino3dm.TextJustification"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextJustification</span></code></a></p></td>
-<td><p>Specifies enumerated constants used to indicate the internal alignment and justification of text.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextOrientation.html#rhino3dm.TextOrientation" title="rhino3dm.TextOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextOrientation</span></code></a></p></td>
-<td><p>Method for getting rotation for drawing text</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextRunType.html#rhino3dm.TextRunType" title="rhino3dm.TextRunType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextRunType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Shapes.html#rhino3dm.Shapes" title="rhino3dm.Shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Shapes</span></code></a></p></td>
 <td><p>Enum where members are also (and must be) ints</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextVerticalAlignment.html#rhino3dm.TextVerticalAlignment" title="rhino3dm.TextVerticalAlignment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextVerticalAlignment</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Sizes.html#rhino3dm.Sizes" title="rhino3dm.Sizes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sizes</span></code></a></p></td>
+<td><p>Enum where members are also (and must be) ints</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="Skylight.html#rhino3dm.Skylight" title="rhino3dm.Skylight"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Skylight</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="Sphere.html#rhino3dm.Sphere" title="rhino3dm.Sphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sphere</span></code></a></p></td>
+<td><p>Represents the plane and radius values of a sphere.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SphereSphereIntersection.html#rhino3dm.SphereSphereIntersection" title="rhino3dm.SphereSphereIntersection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SphereSphereIntersection</span></code></a></p></td>
+<td><p>Represents all possible cases of a Sphere|Sphere intersection event.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubD.html#rhino3dm.SubD" title="rhino3dm.SubD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubD</span></code></a></p></td>
+<td><p>Subdivision surface</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDComponent.html#rhino3dm.SubDComponent" title="rhino3dm.SubDComponent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDComponent</span></code></a></p></td>
+<td><p>A part of SubD geometry. Common base class for vertices, faces, and edges</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDComponentLocation.html#rhino3dm.SubDComponentLocation" title="rhino3dm.SubDComponentLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDComponentLocation</span></code></a></p></td>
+<td><p>The ON_SubDComponentLocation enum is used when an ON_SubD component is referenced and it is important to distinguish between the component's location in the SubD control net and its location in the SubD limit surface.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDEdge.html#rhino3dm.SubDEdge" title="rhino3dm.SubDEdge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdge</span></code></a></p></td>
+<td><p>Single edge of a SubD</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDEdgeList.html#rhino3dm.SubDEdgeList" title="rhino3dm.SubDEdgeList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeList</span></code></a></p></td>
+<td><p>All edges in a SubD</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDEdgeListIter.html#rhino3dm.SubDEdgeListIter" title="rhino3dm.SubDEdgeListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeListIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDEdgeSharpness.html#rhino3dm.SubDEdgeSharpness" title="rhino3dm.SubDEdgeSharpness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeSharpness</span></code></a></p></td>
+<td><p>Sharpness values for the two ends of a SubD edge.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDEdgeTag.html#rhino3dm.SubDEdgeTag" title="rhino3dm.SubDEdgeTag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEdgeTag</span></code></a></p></td>
+<td><p>ON_SubDEdgeTag identifies the type of subdivision edge. Different tags use different subdivision algorithms to calculate the subdivision point.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDEndCapStyle.html#rhino3dm.SubDEndCapStyle" title="rhino3dm.SubDEndCapStyle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDEndCapStyle</span></code></a></p></td>
+<td><p>ON_SubDEndCapStyle enumerates the type of end caps functions like ON_SubD::CreateCylinder will create. Use ON_SubDEndCapStyleFromUnsigned(integer value) to convert integer values to an ON_SubDEndCapStyle. Use ON_SubDEndCapStyleToString(end_cap_style) to convert ON_SubDEndCapStyle values to string descriptions.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDFace.html#rhino3dm.SubDFace" title="rhino3dm.SubDFace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFace</span></code></a></p></td>
+<td><p>Single face of a SubD</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDFaceList.html#rhino3dm.SubDFaceList" title="rhino3dm.SubDFaceList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFaceList</span></code></a></p></td>
+<td><p>All faces in a SubD</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDFaceListIter.html#rhino3dm.SubDFaceListIter" title="rhino3dm.SubDFaceListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDFaceListIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDTextureCoordinateType.html#rhino3dm.SubDTextureCoordinateType" title="rhino3dm.SubDTextureCoordinateType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDTextureCoordinateType</span></code></a></p></td>
+<td><p>ON_SubDTextureCoordinateType identifies the way ON_SubDMeshFragment texture coordinates are set from an ON_SubDFace.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDVertex.html#rhino3dm.SubDVertex" title="rhino3dm.SubDVertex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertex</span></code></a></p></td>
+<td><p>Single vertex of a SubD</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDVertexList.html#rhino3dm.SubDVertexList" title="rhino3dm.SubDVertexList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexList</span></code></a></p></td>
+<td><p>Provides access to all the vertices and vertex-related functionality of a SubD</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SubDVertexListIter.html#rhino3dm.SubDVertexListIter" title="rhino3dm.SubDVertexListIter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexListIter</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SubDVertexTag.html#rhino3dm.SubDVertexTag" title="rhino3dm.SubDVertexTag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubDVertexTag</span></code></a></p></td>
+<td><p>ON_SubDVertexTag identifies the type of subdivision vertex. Different tags use different subdivision algorithms to determine where the subdivision point and limit point are located. There are topological constraints that restrict which tags can be assigned.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="Sun.html#rhino3dm.Sun" title="rhino3dm.Sun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Sun</span></code></a></p></td>
+<td><p>Represents the Sun on a little portion of Earth.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="Surface.html#rhino3dm.Surface" title="rhino3dm.Surface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Surface</span></code></a></p></td>
+<td><p>Represents a base class that is common to most RhinoCommon surface types.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SurfaceProxy.html#rhino3dm.SurfaceProxy" title="rhino3dm.SurfaceProxy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurfaceProxy</span></code></a></p></td>
+<td><p>Provides a base class to brep faces and other surface proxies.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextDot.html#rhino3dm.TextDot" title="rhino3dm.TextDot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextDot</span></code></a></p></td>
+<td><p>Represents a text dot, or an annotation entity with text that always faces the camera and always has the same size.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="TextEntity.html#rhino3dm.TextEntity" title="rhino3dm.TextEntity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextEntity</span></code></a></p></td>
+<td><p>Provides a common base class to all annotation geometry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextHorizontalAlignment.html#rhino3dm.TextHorizontalAlignment" title="rhino3dm.TextHorizontalAlignment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextHorizontalAlignment</span></code></a></p></td>
+<td><p>Horizontal location of text attach point relative to text</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="TextJustification.html#rhino3dm.TextJustification" title="rhino3dm.TextJustification"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextJustification</span></code></a></p></td>
+<td><p>Specifies enumerated constants used to indicate the internal alignment and justification of text.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextOrientation.html#rhino3dm.TextOrientation" title="rhino3dm.TextOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextOrientation</span></code></a></p></td>
+<td><p>Method for getting rotation for drawing text</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="TextRunType.html#rhino3dm.TextRunType" title="rhino3dm.TextRunType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextRunType</span></code></a></p></td>
+<td><p>Enum where members are also (and must be) ints</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextVerticalAlignment.html#rhino3dm.TextVerticalAlignment" title="rhino3dm.TextVerticalAlignment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextVerticalAlignment</span></code></a></p></td>
 <td><p>Vertical location of text attach point relative to text</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Texture.html#rhino3dm.Texture" title="rhino3dm.Texture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Texture</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Texture.html#rhino3dm.Texture" title="rhino3dm.Texture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Texture</span></code></a></p></td>
 <td><p>Represents a texture that is mapped on objects.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextureCombineMode.html#rhino3dm.TextureCombineMode" title="rhino3dm.TextureCombineMode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureCombineMode</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextureCombineMode.html#rhino3dm.TextureCombineMode" title="rhino3dm.TextureCombineMode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureCombineMode</span></code></a></p></td>
 <td><p>Determines how this texture is combined with others in a material's texture list.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextureFilter.html#rhino3dm.TextureFilter" title="rhino3dm.TextureFilter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureFilter</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="TextureFilter.html#rhino3dm.TextureFilter" title="rhino3dm.TextureFilter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureFilter</span></code></a></p></td>
 <td><p>Determines how the color of the image pixel is calculated when the image pixel corresponds to multiple texture bitmap pixels.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextureMapping.html#rhino3dm.TextureMapping" title="rhino3dm.TextureMapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureMapping</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextureMapping.html#rhino3dm.TextureMapping" title="rhino3dm.TextureMapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureMapping</span></code></a></p></td>
 <td><p>Represents a texture mapping.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextureMappingType.html#rhino3dm.TextureMappingType" title="rhino3dm.TextureMappingType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureMappingType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="TextureMappingType.html#rhino3dm.TextureMappingType" title="rhino3dm.TextureMappingType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureMappingType</span></code></a></p></td>
 <td><p>Defines enumerated constants for mapping types such as planar, cylindrical or spherical.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextureProjectionModes.html#rhino3dm.TextureProjectionModes" title="rhino3dm.TextureProjectionModes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureProjectionModes</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextureProjectionModes.html#rhino3dm.TextureProjectionModes" title="rhino3dm.TextureProjectionModes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureProjectionModes</span></code></a></p></td>
 <td><p>Enum describing how texture is projected onto geometry</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextureSpace.html#rhino3dm.TextureSpace" title="rhino3dm.TextureSpace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureSpace</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="TextureSpace.html#rhino3dm.TextureSpace" title="rhino3dm.TextureSpace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureSpace</span></code></a></p></td>
 <td><p>Texture space</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TextureType.html#rhino3dm.TextureType" title="rhino3dm.TextureType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureType</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="TextureType.html#rhino3dm.TextureType" title="rhino3dm.TextureType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureType</span></code></a></p></td>
 <td><p>The TextureType controls how the pixels in the bitmap are interpreted.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TextureUvwWrapping.html#rhino3dm.TextureUvwWrapping" title="rhino3dm.TextureUvwWrapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureUvwWrapping</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="TextureUvwWrapping.html#rhino3dm.TextureUvwWrapping" title="rhino3dm.TextureUvwWrapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextureUvwWrapping</span></code></a></p></td>
 <td><p>Defines Texture UVW wrapping modes</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Torus.html#rhino3dm.Torus" title="rhino3dm.Torus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Torus</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Torus.html#rhino3dm.Torus" title="rhino3dm.Torus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Torus</span></code></a></p></td>
 <td><p>Represents the value of a plane and two radii in a torus that is oriented in three-dimensional space.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Transform.html#rhino3dm.Transform" title="rhino3dm.Transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Transform.html#rhino3dm.Transform" title="rhino3dm.Transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform</span></code></a></p></td>
 <td><p>Represents the values in a 4x4 transform matrix.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="TransformRigidType.html#rhino3dm.TransformRigidType" title="rhino3dm.TransformRigidType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformRigidType</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="TransformRigidType.html#rhino3dm.TransformRigidType" title="rhino3dm.TransformRigidType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformRigidType</span></code></a></p></td>
 <td><p>Lists all possible outcomes for rigid transformation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="TransformSimilarityType.html#rhino3dm.TransformSimilarityType" title="rhino3dm.TransformSimilarityType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformSimilarityType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="TransformSimilarityType.html#rhino3dm.TransformSimilarityType" title="rhino3dm.TransformSimilarityType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransformSimilarityType</span></code></a></p></td>
 <td><p>Lists all possible outcomes for transform similarity.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="UnitSystem.html#rhino3dm.UnitSystem" title="rhino3dm.UnitSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnitSystem</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="UnitSystem.html#rhino3dm.UnitSystem" title="rhino3dm.UnitSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnitSystem</span></code></a></p></td>
 <td><p>ON::LengthUnitSystem identifies a length unit system United States customary length units references: http://www.nist.gov/pml/wmd/metric/upload/frn-59-5442-1959.pdf http://en.wikipedia.org/wiki/United_States_customary_units http://en.wikipedia.org/wiki/International_yard_and_pound</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Vector2d.html#rhino3dm.Vector2d" title="rhino3dm.Vector2d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector2d</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Vector2d.html#rhino3dm.Vector2d" title="rhino3dm.Vector2d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector2d</span></code></a></p></td>
 <td><p>Represents the two components of a vector in two-dimensional space, using <code class="docutils literal notranslate"><span class="pre">double</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="Vector3d.html#rhino3dm.Vector3d" title="rhino3dm.Vector3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector3d</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="Vector3d.html#rhino3dm.Vector3d" title="rhino3dm.Vector3d"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector3d</span></code></a></p></td>
 <td><p>Represents the three components of a vector in three-dimensional space, using <code class="docutils literal notranslate"><span class="pre">double</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="Vector3f.html#rhino3dm.Vector3f" title="rhino3dm.Vector3f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector3f</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="Vector3f.html#rhino3dm.Vector3f" title="rhino3dm.Vector3f"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vector3f</span></code></a></p></td>
 <td><p>Represents the three components of a vector in three-dimensional space, using <code class="docutils literal notranslate"><span class="pre">Single</span></code>-precision floating point numbers.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ViewInfo.html#rhino3dm.ViewInfo" title="rhino3dm.ViewInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewInfo</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ViewInfo.html#rhino3dm.ViewInfo" title="rhino3dm.ViewInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewInfo</span></code></a></p></td>
 <td><p>Represents the name and orientation of a View (and named view).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ViewInfoFocalBlurModes.html#rhino3dm.ViewInfoFocalBlurModes" title="rhino3dm.ViewInfoFocalBlurModes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewInfoFocalBlurModes</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ViewInfoFocalBlurModes.html#rhino3dm.ViewInfoFocalBlurModes" title="rhino3dm.ViewInfoFocalBlurModes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewInfoFocalBlurModes</span></code></a></p></td>
 <td><p>The different focal blur modes of the ViewInfo</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ViewSectionBehavior.html#rhino3dm.ViewSectionBehavior" title="rhino3dm.ViewSectionBehavior"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewSectionBehavior</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ViewSectionBehavior.html#rhino3dm.ViewSectionBehavior" title="rhino3dm.ViewSectionBehavior"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewSectionBehavior</span></code></a></p></td>
 <td><p>Defines how views work with clipping planes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="ViewType.html#rhino3dm.ViewType" title="rhino3dm.ViewType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewType</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ViewType.html#rhino3dm.ViewType" title="rhino3dm.ViewType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewType</span></code></a></p></td>
 <td><p>What a view in a document's view table is: a model view, a layout page, a detail nested inside a layout, or one of Rhino's special editor views.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="ViewportInfo.html#rhino3dm.ViewportInfo" title="rhino3dm.ViewportInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewportInfo</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="ViewportInfo.html#rhino3dm.ViewportInfo" title="rhino3dm.ViewportInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ViewportInfo</span></code></a></p></td>
 <td><p>Represents a viewing frustum.</p></td>
 </tr>
 </tbody>
@@ -1171,7 +1231,7 @@ do not edit.</p>
 <h2>Package Contents<a class="headerlink" href="#package-contents" title="Link to this heading"></a></h2>
 <dl class="py data">
 <dt class="sig sig-object py" id="rhino3dm.Version">
-<span class="sig-prename descclassname"><span class="pre">rhino3dm.</span></span><span class="sig-name descname"><span class="pre">Version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'9.2.26342.13000'</span></em><a class="headerlink" href="#rhino3dm.Version" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">rhino3dm.</span></span><span class="sig-name descname"><span class="pre">Version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'9.3.26342.14000'</span></em><a class="headerlink" href="#rhino3dm.Version" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </section>

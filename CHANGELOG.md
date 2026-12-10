@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.3.0-beta.0] - 2026.12.10
+
+diff: https://github.com/mcneel/rhino3dm/compare/9.2.0...9.3.0-beta.0
+
+### Added
+
+- (py, js) `LengthUnit`: RhinoCommon's length units (`LengthUnit.Millimeters`, ..., `FromKnownUnitSystem`, `FromCustomUnitSystem`, `ToUnitSystem`, `Scale`, `Size`, `Name`, `CompareTo`; Python: `LengthUnit.None_`, as enums spell `None`). With it: `DetailView.SetScale`, `File3dmSettings.ModelUnits` / `PageUnits` (custom units included), and the `LengthUnit` overloads of `EarthAnchorPoint.GetModelToEarthTransform` and the dimensions' `GetDistanceDisplayText`. Not bound: `LengthUnit.Symbol` and `ToUnitSystem(out factor, unitSystems)`.
+- (py, js) `Curve.CreateInterpolatedCurve(points, degree)`: a curve through the points, from the first to the last (two points give a `LineCurve`, degree 1 a `PolylineCurve`).
+- (py, js) `DetailView.Viewport`: the detail's camera. Edits made through it change the detail. Also `DetailView.Boundary`.
+- (py, js) Decals can be authored: `DecalCreateParams`, `Decal.Create` and `Decals.Add`. An added decal reads back at once and is written to the file. `DecalCreateParams.TextureInstanceId` is not bound; set `TextureInstanceId` on the created decal.
+- (py, js) `File3dm.AllLights`, `AllSectionStyles` and `AllMarkups`, with the `SectionStyle` and `Markup` classes (`Markup.Viewport`, `Comments`, `IsPageView`) and `ObjectAttributes.MarkupId`.
+- (py, js) `File3dmObjectTable.AddText`, `AddLeader` and `AddCentermark`. `Add(geometry, attributes)` takes every annotation type and lights.
+
+### Changed
+
+- (js) `Decal.cRC` is `Decal.CRC`, as in RhinoCommon. `cRC` still works and is deprecated.
+- openNURBS submodule to 9.3 (`9332570c`), and the .NET and C layers synced with RhinoCommon 9.3.
+- (.NET) `File3dmObjectTable.Add` and `AddCentermark` add annotations instead of throwing.
+
+### Fixed
+
+- (py, js, .NET) `EarthAnchorPoint.GetModelToEarthTransform` ignored the model's unit: every known unit was treated as meters, and a custom unit lost its size.
+- (js; py on Linux) A string containing a character outside the Basic Multilingual Plane (an emoji, a rare CJK character) reads back whole. In 9.2 it read back shortened.
+- (py, js, .NET) `CachedTextureCoordinates.IsValid` returns whether the coordinates are valid instead of raising (.NET: crashing the process). `IsValidWithLog` and `HasUserData` raise, as in RhinoCommon; in .NET they crashed too.
+- (.NET) In hosts that shadow-copy assemblies (VSTO / Office add-ins), the native library is found.
+
+### Removed
+
+- (py, js) `Layer.SortIndex`, `Linetype.CommitChanges`, `Linetype.IsModified`, `Linetype.IsPatternLocked` and `Material.CommitChanges`. RhinoCommon 9.3 builds them for Rhino documents only.
+
 ## [9.2.0] - 2026.12.09
 
 diff: https://github.com/mcneel/rhino3dm/compare/9.2.0-beta.2...9.2.0

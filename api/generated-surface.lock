@@ -80,6 +80,7 @@ js  Arc.circumference [class_function]
 js  Arc.closestParameter [class_function]
 js  Arc.closestPoint [class_function]
 js  Arc.create [class_function]
+js  Arc.derivativeAt [class_function]
 js  Arc.diameter [class_function]
 js  Arc.endAngle [class_function]
 js  Arc.endAngleDegrees [class_function]
@@ -87,16 +88,25 @@ js  Arc.endPoint [class_function]
 js  Arc.epsilonEquals [class_function]
 js  Arc.equals [class_function]
 js  Arc.isCircle [class_function]
+js  Arc.isInPlane [class_function]
+js  Arc.isLinear [class_function]
 js  Arc.isValid [class_function]
 js  Arc.midPoint [class_function]
+js  Arc.normal [class_function]
 js  Arc.pointAt [class_function]
 js  Arc.reverse [class_function]
+js  Arc.rotate [class_function]
+js  Arc.sectorArea [class_function]
+js  Arc.sectorAreaCentroid [class_function]
+js  Arc.segmentArea [class_function]
+js  Arc.segmentAreaCentroid [class_function]
 js  Arc.startAngle [class_function]
 js  Arc.startAngleDegrees [class_function]
 js  Arc.startPoint [class_function]
 js  Arc.tangentAt [class_function]
 js  Arc.toNurbsCurve [class_function]
 js  Arc.transform [class_function]
+js  Arc.translate [class_function]
 js  Arc.trim [class_function]
 js  Arc.unset [class_function]
 js  ArcCurve.angleDegrees [property]
@@ -106,6 +116,7 @@ js  ArcCurve.computeMemoryEstimate [class_function]
 js  ArcCurve.constructor(dispatched)
 js  ArcCurve.constructor<>
 js  ArcCurve.createControlPointCurve [class_function]
+js  ArcCurve.createInterpolatedCurve [class_function]
 js  ArcCurve.decode [class_function]
 js  ArcCurve.isCompleteCircle [property]
 js  ArcCurve.radius [property]
@@ -181,6 +192,7 @@ js  Brep.append [function]
 js  Brep.compact [function]
 js  Brep.computeMemoryEstimate [class_function]
 js  Brep.constructor<>
+js  Brep.createExtrusion [function]
 js  Brep.createFromBox [class_function]
 js  Brep.createFromCone [class_function]
 js  Brep.createFromCylinder [class_function]
@@ -228,6 +240,7 @@ js  Brep.vertices [property]
 js  BrepEdge.adjacentFaces [function]
 js  BrepEdge.computeMemoryEstimate [class_function]
 js  BrepEdge.createControlPointCurve [class_function]
+js  BrepEdge.createInterpolatedCurve [class_function]
 js  BrepEdge.decode [class_function]
 js  BrepEdge.edgeCurveIndex [property]
 js  BrepEdge.edgeIndex [property]
@@ -246,6 +259,7 @@ js  BrepFace.adjacentFaces [function]
 js  BrepFace.clearMaterialChannelIndex [function]
 js  BrepFace.computeMemoryEstimate [class_function]
 js  BrepFace.createExtrusion [function]
+js  BrepFace.createExtrusionToPoint [function]
 js  BrepFace.decode [class_function]
 js  BrepFace.duplicateFace [function]
 js  BrepFace.duplicateSurface [function]
@@ -277,6 +291,7 @@ js  BrepFaceList.shrinkFaces [function]
 js  BrepFaceList.standardizeFaceSurface [function]
 js  BrepFaceList.standardizeFaceSurfaces [function]
 js  BrepLoop.computeMemoryEstimate [class_function]
+js  BrepLoop.createExtrusion [function]
 js  BrepLoop.decode [class_function]
 js  BrepLoop.face [property]
 js  BrepLoop.isSurfaceBoundary [property]
@@ -294,6 +309,7 @@ js  BrepSurfaceList.count [property]
 js  BrepSurfaceList.get [function]
 js  BrepTrim.computeMemoryEstimate [class_function]
 js  BrepTrim.createControlPointCurve [class_function]
+js  BrepTrim.createInterpolatedCurve [class_function]
 js  BrepTrim.decode [class_function]
 js  BrepTrim.edge [property]
 js  BrepTrim.endVertex [property]
@@ -330,6 +346,7 @@ js  CachedTextureCoordinates.dim [property]
 js  CachedTextureCoordinates.get [function]
 js  CachedTextureCoordinates.indexOf [function]
 js  CachedTextureCoordinates.isReadOnly [property]
+js  CachedTextureCoordinates.isValid [property]
 js  CachedTextureCoordinates.mappingId [property]
 js  CachedTextureCoordinates.tryGetAt [function]
 js  Centermark.adjustFromPoints [function]
@@ -430,6 +447,7 @@ js  Curve.changeDimension [function]
 js  Curve.closedCurveOrientation [function]
 js  Curve.computeMemoryEstimate [class_function]
 js  Curve.createControlPointCurve [class_function]
+js  Curve.createInterpolatedCurve [class_function]
 js  Curve.curvatureAt [function]
 js  Curve.decode [class_function]
 js  Curve.degree [property]
@@ -478,6 +496,7 @@ js  Curve.tryGetPlane [function]
 js  Curve.tryGetPolyline [function]
 js  CurveProxy.computeMemoryEstimate [class_function]
 js  CurveProxy.createControlPointCurve [class_function]
+js  CurveProxy.createInterpolatedCurve [class_function]
 js  CurveProxy.decode [class_function]
 js  CurveProxy.proxyCurveIsReversed [property]
 js  Cylinder.axis [class_function]
@@ -496,7 +515,8 @@ js  Cylinder.toRevSurface [class_function]
 js  Cylinder.totalHeight [class_function]
 js  Cylinder.transform [class_function]
 js  Cylinder.unset [class_function]
-js  Decal.cRC [property]
+js  Decal.CRC [property]
+js  Decal.create [class_function]
 js  Decal.decalMapping [property]
 js  Decal.decalProjection [property]
 js  Decal.getTextureMapping [function]
@@ -518,18 +538,40 @@ js  Decal.uVBounds [function]
 js  Decal.vectorAcross [property]
 js  Decal.vectorUp [property]
 js  Decal.vertSweep [function]
+js  DecalCreateParams.constructor<>
+js  DecalCreateParams.decalMapping [property]
+js  DecalCreateParams.decalProjection [property]
+js  DecalCreateParams.endLatitude [property]
+js  DecalCreateParams.endLongitude [property]
+js  DecalCreateParams.height [property]
+js  DecalCreateParams.mapToInside [property]
+js  DecalCreateParams.maxU [property]
+js  DecalCreateParams.maxV [property]
+js  DecalCreateParams.minU [property]
+js  DecalCreateParams.minV [property]
+js  DecalCreateParams.origin [property]
+js  DecalCreateParams.radius [property]
+js  DecalCreateParams.startLatitude [property]
+js  DecalCreateParams.startLongitude [property]
+js  DecalCreateParams.transparency [property]
+js  DecalCreateParams.vectorAcross [property]
+js  DecalCreateParams.vectorUp [property]
+js  Decals.add [function]
 js  Decals.clear [function]
 js  Decals.count [property]
 js  Decals.iterator [function]
 js  Decals.remove [function]
 js  Decals.removeAllDecals [function]
 js  DecalsIter.next [function]
+js  DetailView.boundary [property]
 js  DetailView.computeMemoryEstimate [class_function]
 js  DetailView.decode [class_function]
 js  DetailView.isParallelProjection [property]
 js  DetailView.isPerspectiveProjection [property]
 js  DetailView.isProjectionLocked [property]
 js  DetailView.pageToModelRatio [property]
+js  DetailView.setScale [function]
+js  DetailView.viewport [property]
 js  Dimension.altLengthFactor [property]
 js  Dimension.altLengthResolution [property]
 js  Dimension.altLengthRoundoff [property]
@@ -805,10 +847,13 @@ js  File3dm.allGroups [property]
 js  File3dm.allHatchPatterns [property]
 js  File3dm.allInstanceDefinitions [property]
 js  File3dm.allLayers [property]
+js  File3dm.allLights [property]
 js  File3dm.allLinetypes [property]
+js  File3dm.allMarkups [property]
 js  File3dm.allMaterials [property]
 js  File3dm.allNamedConstructionPlanes [property]
 js  File3dm.allNamedViews [property]
+js  File3dm.allSectionStyles [property]
 js  File3dm.allViews [property]
 js  File3dm.applicationDetails [property]
 js  File3dm.applicationName [property]
@@ -971,6 +1016,7 @@ js  File3dmInstanceDefinitionTable.findIndex [function]
 js  File3dmInstanceDefinitionTable.findName [function]
 js  File3dmInstanceDefinitionTable.get [function]
 js  File3dmInstanceDefinitionTable.iterator [function]
+js  File3dmInstanceDefinitionTable.modifySourceArchive [function]
 js  File3dmInstanceDefinitionTableIter.next [function]
 js  File3dmLayerTable.add [function]
 js  File3dmLayerTable.addDefaultLayer [function]
@@ -985,6 +1031,16 @@ js  File3dmLayerTable.findName [function]
 js  File3dmLayerTable.get [function]
 js  File3dmLayerTable.iterator [function]
 js  File3dmLayerTableIter.next [function]
+js  File3dmLightTable.add [function]
+js  File3dmLightTable.componentType [property]
+js  File3dmLightTable.count [property]
+js  File3dmLightTable.delete [function]
+js  File3dmLightTable.dump [function]
+js  File3dmLightTable.findId [function]
+js  File3dmLightTable.findIndex [function]
+js  File3dmLightTable.get [function]
+js  File3dmLightTable.iterator [function]
+js  File3dmLightTableIter.next [function]
 js  File3dmLinetypeTable.add [function]
 js  File3dmLinetypeTable.componentType [property]
 js  File3dmLinetypeTable.count [property]
@@ -998,6 +1054,17 @@ js  File3dmLinetypeTable.fromLayerIndex [function]
 js  File3dmLinetypeTable.get [function]
 js  File3dmLinetypeTable.iterator [function]
 js  File3dmLinetypeTableIter.next [function]
+js  File3dmMarkupTable.add [function]
+js  File3dmMarkupTable.componentType [property]
+js  File3dmMarkupTable.count [property]
+js  File3dmMarkupTable.delete [function]
+js  File3dmMarkupTable.dump [function]
+js  File3dmMarkupTable.findId [function]
+js  File3dmMarkupTable.findIndex [function]
+js  File3dmMarkupTable.findName [function]
+js  File3dmMarkupTable.get [function]
+js  File3dmMarkupTable.iterator [function]
+js  File3dmMarkupTableIter.next [function]
 js  File3dmMaterialTable.add [function]
 js  File3dmMaterialTable.addMaterial [function]
 js  File3dmMaterialTable.componentType [property]
@@ -1045,6 +1112,7 @@ js  File3dmObjectTable.add [function]
 js  File3dmObjectTable.addAngularDimension [function]
 js  File3dmObjectTable.addArc [function]
 js  File3dmObjectTable.addBrep [function]
+js  File3dmObjectTable.addCentermark [function]
 js  File3dmObjectTable.addCircle [function]
 js  File3dmObjectTable.addCurve [function]
 js  File3dmObjectTable.addEllipse [function]
@@ -1153,6 +1221,17 @@ js  File3dmRenderTextures.add [function]
 js  File3dmRenderTextures.find [function]
 js  File3dmRenderTextures.iterator [function]
 js  File3dmRenderTexturesIter.next [function]
+js  File3dmSectionStyleTable.add [function]
+js  File3dmSectionStyleTable.componentType [property]
+js  File3dmSectionStyleTable.count [property]
+js  File3dmSectionStyleTable.delete [function]
+js  File3dmSectionStyleTable.dump [function]
+js  File3dmSectionStyleTable.findId [function]
+js  File3dmSectionStyleTable.findIndex [function]
+js  File3dmSectionStyleTable.findName [function]
+js  File3dmSectionStyleTable.get [function]
+js  File3dmSectionStyleTable.iterator [function]
+js  File3dmSectionStyleTableIter.next [function]
 js  File3dmSettings.activeViewId [property]
 js  File3dmSettings.currentColor [property]
 js  File3dmSettings.currentDimensionStyleId [property]
@@ -1174,6 +1253,7 @@ js  File3dmSettings.modelBasepoint [property]
 js  File3dmSettings.modelDistanceDisplayPrecision [property]
 js  File3dmSettings.modelRelativeTolerance [property]
 js  File3dmSettings.modelUnitSystem [property]
+js  File3dmSettings.modelUnits [property]
 js  File3dmSettings.modelUrl [property]
 js  File3dmSettings.pageAbsoluteTolerance [property]
 js  File3dmSettings.pageAngleToleranceDegrees [property]
@@ -1181,6 +1261,7 @@ js  File3dmSettings.pageAngleToleranceRadians [property]
 js  File3dmSettings.pageDistanceDisplayPrecision [property]
 js  File3dmSettings.pageRelativeTolerance [property]
 js  File3dmSettings.pageUnitSystem [property]
+js  File3dmSettings.pageUnits [property]
 js  File3dmSettings.renderSettings [property]
 js  File3dmSettings.saveTextureBitmapsInFile [property]
 js  File3dmShutLining.addCurve [function]
@@ -1435,6 +1516,7 @@ js  Layer.deletePlotColor [function]
 js  Layer.description [property]
 js  Layer.equals [function]
 js  Layer.fullPath [property]
+js  Layer.getCustomSectionStyle [function]
 js  Layer.getPersistentLocking [function]
 js  Layer.getPersistentVisibility [function]
 js  Layer.getUserString [function]
@@ -1469,6 +1551,7 @@ js  Layer.plotColor [property]
 js  Layer.plotWeight [property]
 js  Layer.removeCustomSectionStyle [function]
 js  Layer.renderMaterialIndex [property]
+js  Layer.setCustomSectionStyle [function]
 js  Layer.setPerViewportColor [function]
 js  Layer.setPerViewportPersistentVisibility [function]
 js  Layer.setPerViewportPlotColor [function]
@@ -1477,7 +1560,6 @@ js  Layer.setPerViewportVisible [function]
 js  Layer.setPersistentLocking [function]
 js  Layer.setPersistentVisibility [function]
 js  Layer.setUserString [function]
-js  Layer.sortIndex [property]
 js  Layer.toString [function]
 js  Layer.unsetModelPersistentVisibility [function]
 js  Layer.unsetPerViewportPersistentVisibility [function]
@@ -1502,6 +1584,30 @@ js  Leader.leaderTextVerticalAlignment [property]
 js  Leader.plainTextToRtf [class_function]
 js  Leader.points2D [property]
 js  Leader.points3D [property]
+js  LengthUnit.centimeters [class_function]
+js  LengthUnit.compareTo [function]
+js  LengthUnit.constructor<>
+js  LengthUnit.equals [function]
+js  LengthUnit.feet [class_function]
+js  LengthUnit.fromCustomUnitSystem [class_function]
+js  LengthUnit.fromKnownUnitSystem [class_function]
+js  LengthUnit.inches [class_function]
+js  LengthUnit.isCustom [class_function]
+js  LengthUnit.isKnownLengthUnit [class_function]
+js  LengthUnit.isKnownUnitSystem [function]
+js  LengthUnit.isNone [class_function]
+js  LengthUnit.isUnset [class_function]
+js  LengthUnit.kilometers [class_function]
+js  LengthUnit.meters [class_function]
+js  LengthUnit.miles [class_function]
+js  LengthUnit.millimeters [class_function]
+js  LengthUnit.name [property]
+js  LengthUnit.none [class_function]
+js  LengthUnit.scale [class_function]
+js  LengthUnit.size [function]
+js  LengthUnit.toUnitSystem [function]
+js  LengthUnit.unset [class_function]
+js  LengthUnit.yards [class_function]
 js  Light.ambient [property]
 js  Light.attenuationVector [property]
 js  Light.computeMemoryEstimate [class_function]
@@ -1553,7 +1659,9 @@ js  Line.flip [class_function]
 js  Line.fromX [class_function]
 js  Line.fromY [class_function]
 js  Line.fromZ [class_function]
+js  Line.isFartherThan [class_function]
 js  Line.isValid [class_function]
+js  Line.maximumCoordinate [class_function]
 js  Line.maximumDistanceTo [class_function]
 js  Line.minimumDistanceTo [class_function]
 js  Line.pointAt [class_function]
@@ -1570,6 +1678,7 @@ js  LineCurve.constructor(dispatched)
 js  LineCurve.constructor<>
 js  LineCurve.constructor<BND_Line, double, double>
 js  LineCurve.createControlPointCurve [class_function]
+js  LineCurve.createInterpolatedCurve [class_function]
 js  LineCurve.decode [class_function]
 js  LineCurve.line [property]
 js  LinearDimension.aligned [property]
@@ -1610,7 +1719,6 @@ js  Linetype.byLayer [class_function]
 js  Linetype.byParent [class_function]
 js  Linetype.center [class_function]
 js  Linetype.clearPattern [function]
-js  Linetype.commitChanges [function]
 js  Linetype.componentType [property]
 js  Linetype.computeMemoryEstimate [class_function]
 js  Linetype.constructor<>
@@ -1630,8 +1738,6 @@ js  Linetype.getUserStrings [function]
 js  Linetype.hasShapes [property]
 js  Linetype.hidden [class_function]
 js  Linetype.isDeleted [property]
-js  Linetype.isModified [property]
-js  Linetype.isPatternLocked [property]
 js  Linetype.isReference [property]
 js  Linetype.isValidComponentName [class_function]
 js  Linetype.lineCapStyle [property]
@@ -1668,9 +1774,23 @@ js  ManifestTable.getEnumerator [function]
 js  ManifestTable.iterator [function]
 js  ManifestTable.longCount [property]
 js  ManifestTableIter.next [function]
+js  Markup.comments [property]
+js  Markup.componentType [property]
+js  Markup.computeMemoryEstimate [class_function]
+js  Markup.constructor<>
+js  Markup.constructor<const BND_Markup&>
+js  Markup.decode [class_function]
+js  Markup.isEraser [class_function]
+js  Markup.isPageView [property]
+js  Markup.isUnset [property]
+js  Markup.isValidComponentName [class_function]
+js  Markup.modelComponentTypeIgnoresCase [class_function]
+js  Markup.modelComponentTypeIncludesParent [class_function]
+js  Markup.modelComponentTypeRequiresUniqueName [class_function]
+js  Markup.namePathSeparator [class_function]
+js  Markup.viewport [property]
 js  Material.alphaTransparency [property]
 js  Material.ambientColor [property]
-js  Material.commitChanges [function]
 js  Material.compareAppearance [class_function]
 js  Material.componentType [property]
 js  Material.computeMemoryEstimate [class_function]
@@ -1953,6 +2073,7 @@ js  NurbsCurve.createFromArc [class_function]
 js  NurbsCurve.createFromCircle [class_function]
 js  NurbsCurve.createFromEllipse [class_function]
 js  NurbsCurve.createFromLine [class_function]
+js  NurbsCurve.createInterpolatedCurve [class_function]
 js  NurbsCurve.decode [class_function]
 js  NurbsCurve.grevilleParameter [function]
 js  NurbsCurve.grevilleParameters [function]
@@ -1990,6 +2111,8 @@ js  NurbsCurvePointList.pointSize [property]
 js  NurbsCurvePointList.set [function]
 js  NurbsCurvePointList.setPoint [function]
 js  NurbsCurvePointList.setWeight [function]
+js  NurbsSurface.changeClosedSurfaceSeam [function]
+js  NurbsSurface.collapseSide [function]
 js  NurbsSurface.computeMemoryEstimate [class_function]
 js  NurbsSurface.constructor<const BND_NurbsSurface&>
 js  NurbsSurface.constructor<int, bool, int, int, int, int>
@@ -2003,9 +2126,11 @@ js  NurbsSurface.createRuledSurface [class_function]
 js  NurbsSurface.decode [class_function]
 js  NurbsSurface.increaseDegreeU [function]
 js  NurbsSurface.increaseDegreeV [function]
+js  NurbsSurface.isClosable [function]
 js  NurbsSurface.isRational [property]
 js  NurbsSurface.knotsU [property]
 js  NurbsSurface.knotsV [property]
+js  NurbsSurface.makeClosed [function]
 js  NurbsSurface.makeNonRational [function]
 js  NurbsSurface.makeRational [function]
 js  NurbsSurface.orderU [property]
@@ -2053,6 +2178,7 @@ js  ObjectAttributes.duplicate [function]
 js  ObjectAttributes.enableCustomMeshingParameters [property]
 js  ObjectAttributes.file3dmMeshModifiers [property]
 js  ObjectAttributes.getCustomLinetype [function]
+js  ObjectAttributes.getCustomSectionStyle [function]
 js  ObjectAttributes.getDisplayModeOverride [function]
 js  ObjectAttributes.getGroupList [function]
 js  ObjectAttributes.getHideInDetailOverrides [function]
@@ -2076,6 +2202,7 @@ js  ObjectAttributes.layerIndex [property]
 js  ObjectAttributes.linetypeIndex [property]
 js  ObjectAttributes.linetypePatternScale [property]
 js  ObjectAttributes.linetypeSource [property]
+js  ObjectAttributes.markupId [property]
 js  ObjectAttributes.materialIndex [property]
 js  ObjectAttributes.materialSource [property]
 js  ObjectAttributes.mode [property]
@@ -2099,6 +2226,7 @@ js  ObjectAttributes.removeFromGroup [function]
 js  ObjectAttributes.removeHideInDetailOverride [function]
 js  ObjectAttributes.sectionAttributesSource [property]
 js  ObjectAttributes.setCustomLinetype [function]
+js  ObjectAttributes.setCustomSectionStyle [function]
 js  ObjectAttributes.setObjectFrame [function]
 js  ObjectAttributes.setUserString [function]
 js  ObjectAttributes.space [property]
@@ -2192,6 +2320,7 @@ js  PlaneSurface.computeMemoryEstimate [class_function]
 js  PlaneSurface.constructor<>
 js  PlaneSurface.constructor<BND_Plane, BND_Interval, BND_Interval>
 js  PlaneSurface.constructor<BND_Plane>
+js  PlaneSurface.createPseudoInfinitePlane [class_function]
 js  PlaneSurface.createThroughBox [class_function]
 js  PlaneSurface.decode [class_function]
 js  PlaneSurface.getExtents [function]
@@ -2364,16 +2493,25 @@ js  PointCloudItem.y [property]
 js  PointCloudItem.z [property]
 js  PolyCurve.append [function]
 js  PolyCurve.appendSegment [function]
+js  PolyCurve.closeGap [function]
+js  PolyCurve.closeGaps [function]
 js  PolyCurve.computeMemoryEstimate [class_function]
 js  PolyCurve.constructor<>
 js  PolyCurve.createControlPointCurve [class_function]
+js  PolyCurve.createInterpolatedCurve [class_function]
 js  PolyCurve.decode [class_function]
 js  PolyCurve.duplicatePolyCurve [function]
 js  PolyCurve.explode [function]
+js  PolyCurve.findNextGap [function]
 js  PolyCurve.hasGap [property]
+js  PolyCurve.hasGapAt [function]
+js  PolyCurve.insertSegment [function]
 js  PolyCurve.isNested [property]
 js  PolyCurve.polyCurveParameter [function]
+js  PolyCurve.prepend [function]
+js  PolyCurve.prependSegment [function]
 js  PolyCurve.removeNesting [function]
+js  PolyCurve.removeSegment [function]
 js  PolyCurve.segmentCount [property]
 js  PolyCurve.segmentCurve [function]
 js  PolyCurve.segmentCurveParameter [function]
@@ -2390,17 +2528,21 @@ js  Polyline.createCircumscribedPolygon [class_function]
 js  Polyline.createInscribedPolygon [class_function]
 js  Polyline.createStarPolygon [class_function]
 js  Polyline.deleteShortSegments [function]
+js  Polyline.derivativeAt [function]
 js  Polyline.duplicate [function]
 js  Polyline.getSegments [function]
 js  Polyline.isClosed [property]
 js  Polyline.isClosedWithinTolerance [function]
 js  Polyline.isConvexLoop [function]
 js  Polyline.isValid [property]
+js  Polyline.isValidWithinTolerance [function]
 js  Polyline.length [property]
 js  Polyline.pointAt [function]
 js  Polyline.reduceSegments [function]
 js  Polyline.segmentAt [function]
 js  Polyline.segmentCount [property]
+js  Polyline.segmentDirection [function]
+js  Polyline.segmentTangent [function]
 js  Polyline.smooth [function]
 js  Polyline.tangentAt [function]
 js  Polyline.toNurbsCurve [function]
@@ -2410,6 +2552,7 @@ js  PolylineCurve.computeMemoryEstimate [class_function]
 js  PolylineCurve.constructor(dispatched)
 js  PolylineCurve.constructor<>
 js  PolylineCurve.createControlPointCurve [class_function]
+js  PolylineCurve.createInterpolatedCurve [class_function]
 js  PolylineCurve.decode [class_function]
 js  PolylineCurve.parameter [function]
 js  PolylineCurve.point [function]
@@ -2518,6 +2661,7 @@ js  RevSurface.createFromTorus [class_function]
 js  RevSurface.decode [class_function]
 js  RevSurface.interval [property]
 js  RevSurface.isTransposed [property]
+js  RevSurface.isoArc [function]
 js  RhinoMath.clamp [class_function]
 js  RhinoMath.defaultAngleTolerance [class_function]
 js  RhinoMath.defaultDistanceToleranceMillimeters [class_function]
@@ -2555,6 +2699,36 @@ js  SafeFrame.titleFrameLinked [property]
 js  SafeFrame.titleFrameOn [property]
 js  SafeFrame.titleFrameXScale [property]
 js  SafeFrame.titleFrameYScale [property]
+js  SectionStyle.backgroundFillColor [property]
+js  SectionStyle.backgroundFillMode [property]
+js  SectionStyle.backgroundFillPrintColor [property]
+js  SectionStyle.boundaryColor [property]
+js  SectionStyle.boundaryLinetypeIndex [property]
+js  SectionStyle.boundaryPlotWeightMillimeters [property]
+js  SectionStyle.boundaryPrintColor [property]
+js  SectionStyle.boundaryVisible [property]
+js  SectionStyle.boundaryWidthScale [property]
+js  SectionStyle.componentType [property]
+js  SectionStyle.computeMemoryEstimate [class_function]
+js  SectionStyle.constructor<>
+js  SectionStyle.constructor<const BND_SectionStyle&>
+js  SectionStyle.decode [class_function]
+js  SectionStyle.getBoundaryLinetype [function]
+js  SectionStyle.hatchIndex [property]
+js  SectionStyle.hatchPatternColor [property]
+js  SectionStyle.hatchPatternPlotWeightMillimeters [property]
+js  SectionStyle.hatchPatternPrintColor [property]
+js  SectionStyle.hatchRotationRadians [property]
+js  SectionStyle.hatchScale [property]
+js  SectionStyle.isUnset [property]
+js  SectionStyle.isValidComponentName [class_function]
+js  SectionStyle.modelComponentTypeIgnoresCase [class_function]
+js  SectionStyle.modelComponentTypeIncludesParent [class_function]
+js  SectionStyle.modelComponentTypeRequiresUniqueName [class_function]
+js  SectionStyle.namePathSeparator [class_function]
+js  SectionStyle.removeBoundaryLinetype [function]
+js  SectionStyle.sectionFillRule [property]
+js  SectionStyle.setBoundaryLinetype [function]
 js  Skylight.constructor<>
 js  Skylight.constructor<const BND_Skylight&>
 js  Skylight.customEnvironment [property]
@@ -2914,6 +3088,8 @@ js  Transform.isLinear [class_function]
 js  Transform.isRigid [class_function]
 js  Transform.isRotation [class_function]
 js  Transform.isSimilarity [class_function]
+js  Transform.isTranslation [class_function]
+js  Transform.isTranslationWithTolerance [class_function]
 js  Transform.isUniformlyScaled [class_function]
 js  Transform.isValid [class_function]
 js  Transform.isZero [class_function]
@@ -3217,6 +3393,7 @@ py  Arc.Center [property rw]
 py  Arc.Circumference [property ro]
 py  Arc.ClosestParameter(testPoint)
 py  Arc.ClosestPoint(testPoint)
+py  Arc.DerivativeAt(derivative, t)
 py  Arc.Diameter [property rw]
 py  Arc.EndAngle [property rw]
 py  Arc.EndAngleDegrees [property rw]
@@ -3224,19 +3401,31 @@ py  Arc.EndPoint [property ro]
 py  Arc.EpsilonEquals(other, epsilon)
 py  Arc.Equals(other)
 py  Arc.IsCircle [property ro]
+py  Arc.IsInPlane(plane, tolerance)
+py  Arc.IsLinear(tolerance)
 py  Arc.IsValid [property ro]
 py  Arc.Length [property ro]
 py  Arc.MidPoint [property ro]
+py  Arc.Normal [property ro]
 py  Arc.Plane [property rw]
 py  Arc.PointAt(t)
 py  Arc.Radius [property rw]
 py  Arc.Reverse()
+py  Arc.Rotate(angle, axis)
+py  Arc.Rotate(angle, axis, point)
+py  Arc.Rotate(sinAngle, cosAngle, axis)
+py  Arc.Rotate(sinAngle, cosAngle, axis, point)
+py  Arc.SectorArea [property ro]
+py  Arc.SectorAreaCentroid [property ro]
+py  Arc.SegmentArea [property ro]
+py  Arc.SegmentAreaCentroid [property ro]
 py  Arc.StartAngle [property rw]
 py  Arc.StartAngleDegrees [property rw]
 py  Arc.StartPoint [property ro]
 py  Arc.TangentAt(t)
 py  Arc.ToNurbsCurve()
 py  Arc.Transform(xform)
+py  Arc.Translate(delta)
 py  Arc.Trim(domain)
 py  Arc.Unset [property ro static]
 py  Arc.__eq__()
@@ -3365,6 +3554,7 @@ py  Brep.AddSurface(surface)
 py  Brep.AddTrimCurve(curve)
 py  Brep.Append(other)
 py  Brep.Compact()
+py  Brep.CreateExtrusion(pathCurve, cap)
 py  Brep.CreateFromBox(box) [static]
 py  Brep.CreateFromBox(corners) [static]
 py  Brep.CreateFromCone(cone, capBottom) [static]
@@ -3434,6 +3624,7 @@ py  BrepFace.AdjacentEdges()
 py  BrepFace.AdjacentFaces()
 py  BrepFace.ClearMaterialChannelIndex()
 py  BrepFace.CreateExtrusion(pathCurve, cap)
+py  BrepFace.CreateExtrusionToPoint(apexPoint)
 py  BrepFace.DuplicateFace(duplicateMeshes)
 py  BrepFace.DuplicateSurface()
 py  BrepFace.FaceIndex [property ro]
@@ -3465,6 +3656,7 @@ py  BrepFaceList.StandardizeFaceSurface(faceIndex)
 py  BrepFaceList.StandardizeFaceSurfaces()
 py  BrepFaceList.__getitem__()
 py  BrepFaceList.__len__()
+py  BrepLoop.CreateExtrusion(pathCurve, cap)
 py  BrepLoop.Face [property ro]
 py  BrepLoop.IsSurfaceBoundary [property ro]
 py  BrepLoop.LoopIndex [property ro]
@@ -3518,6 +3710,7 @@ py  CachedTextureCoordinates.Count [property ro]
 py  CachedTextureCoordinates.Dim [property ro]
 py  CachedTextureCoordinates.IndexOf(item)
 py  CachedTextureCoordinates.IsReadOnly [property ro]
+py  CachedTextureCoordinates.IsValid [property ro]
 py  CachedTextureCoordinates.MappingId [property ro]
 py  CachedTextureCoordinates.TryGetAt(index)
 py  CachedTextureCoordinates.__getitem__()
@@ -3661,6 +3854,7 @@ py  Curve.ClosedCurveOrientation(upDirection)
 py  Curve.ClosedCurveOrientation(xform)
 py  Curve.CreateControlPointCurve(points) [static]
 py  Curve.CreateControlPointCurve(points, degree) [static]
+py  Curve.CreateInterpolatedCurve(points, degree) [static]
 py  Curve.CurvatureAt(t)
 py  Curve.Degree [property ro]
 py  Curve.DerivativeAt(t, derivativeCount)
@@ -3749,6 +3943,7 @@ py  Cylinder.__init__(BND_Circle)
 py  Cylinder.__init__(BND_Circle, double)
 py  Cylinder.__repr__()
 py  Decal.CRC [property ro]
+py  Decal.Create(createParams) [static]
 py  Decal.DecalMapping [property ro]
 py  Decal.DecalProjection [property ro]
 py  Decal.GetTextureMapping()
@@ -3770,6 +3965,25 @@ py  Decal.UVBounds()
 py  Decal.VectorAcross [property rw]
 py  Decal.VectorUp [property rw]
 py  Decal.VertSweep()
+py  DecalCreateParams.DecalMapping [property rw]
+py  DecalCreateParams.DecalProjection [property rw]
+py  DecalCreateParams.EndLatitude [property rw]
+py  DecalCreateParams.EndLongitude [property rw]
+py  DecalCreateParams.Height [property rw]
+py  DecalCreateParams.MapToInside [property rw]
+py  DecalCreateParams.MaxU [property rw]
+py  DecalCreateParams.MaxV [property rw]
+py  DecalCreateParams.MinU [property rw]
+py  DecalCreateParams.MinV [property rw]
+py  DecalCreateParams.Origin [property rw]
+py  DecalCreateParams.Radius [property rw]
+py  DecalCreateParams.StartLatitude [property rw]
+py  DecalCreateParams.StartLongitude [property rw]
+py  DecalCreateParams.Transparency [property rw]
+py  DecalCreateParams.VectorAcross [property rw]
+py  DecalCreateParams.VectorUp [property rw]
+py  DecalCreateParams.__init__()
+py  Decals.Add(decal)
 py  Decals.Clear()
 py  Decals.Remove(decal)
 py  Decals.RemoveAllDecals()
@@ -3777,10 +3991,13 @@ py  Decals.__iter__()
 py  Decals.__len__()
 py  DecalsIter.__iter__()
 py  DecalsIter.__next__()
+py  DetailView.Boundary [property rw]
 py  DetailView.IsParallelProjection [property rw]
 py  DetailView.IsPerspectiveProjection [property rw]
 py  DetailView.IsProjectionLocked [property rw]
 py  DetailView.PageToModelRatio [property ro]
+py  DetailView.SetScale(modelLength, modelUnits, pageLength, pageUnits)
+py  DetailView.Viewport [property ro]
 py  Dimension.AltLengthFactor [property rw]
 py  Dimension.AltLengthResolution [property rw]
 py  Dimension.AltLengthRoundoff [property rw]
@@ -3988,6 +4205,7 @@ py  EarthAnchorPoint.EarthLocationIsSet()
 py  EarthAnchorPoint.GetEarthAnchorPlane()
 py  EarthAnchorPoint.GetModelCompass()
 py  EarthAnchorPoint.GetModelToEarthTransform(modelUnitSystem)
+py  EarthAnchorPoint.GetModelToEarthTransform(modelUnits)
 py  EarthAnchorPoint.KMLOrientationHeadingAngleDegrees [property ro]
 py  EarthAnchorPoint.KMLOrientationHeadingAngleRadians [property ro]
 py  EarthAnchorPoint.KMLOrientationRollAngleDegrees [property ro]
@@ -4054,10 +4272,13 @@ py  File3dm.AllGroups [property ro]
 py  File3dm.AllHatchPatterns [property ro]
 py  File3dm.AllInstanceDefinitions [property ro]
 py  File3dm.AllLayers [property ro]
+py  File3dm.AllLights [property ro]
 py  File3dm.AllLinetypes [property ro]
+py  File3dm.AllMarkups [property ro]
 py  File3dm.AllMaterials [property ro]
 py  File3dm.AllNamedConstructionPlanes [property ro]
 py  File3dm.AllNamedViews [property ro]
+py  File3dm.AllSectionStyles [property ro]
 py  File3dm.AllViews [property ro]
 py  File3dm.ApplicationDetails [property rw]
 py  File3dm.ApplicationName [property rw]
@@ -4228,6 +4449,7 @@ py  File3dmInstanceDefinitionTable.Dump()
 py  File3dmInstanceDefinitionTable.FindId(id)
 py  File3dmInstanceDefinitionTable.FindIndex(index)
 py  File3dmInstanceDefinitionTable.FindName(name)
+py  File3dmInstanceDefinitionTable.ModifySourceArchive(idefIndex, sourceArchive, updateType, layerStyle)
 py  File3dmInstanceDefinitionTable.__getitem__(index)
 py  File3dmInstanceDefinitionTable.__iter__()
 py  File3dmInstanceDefinitionTable.__len__()
@@ -4250,6 +4472,21 @@ py  File3dmLayerTable.__iter__()
 py  File3dmLayerTable.__len__()
 py  File3dmLayerTableIter.__iter__()
 py  File3dmLayerTableIter.__next__()
+py  File3dmLightTable.Add(item)
+py  File3dmLightTable.Add(light)
+py  File3dmLightTable.Add(light, attributes)
+py  File3dmLightTable.ComponentType [property ro]
+py  File3dmLightTable.Count [property ro]
+py  File3dmLightTable.Delete(index)
+py  File3dmLightTable.Delete(item)
+py  File3dmLightTable.Dump()
+py  File3dmLightTable.FindId(id)
+py  File3dmLightTable.FindIndex(index)
+py  File3dmLightTable.__getitem__(index)
+py  File3dmLightTable.__iter__()
+py  File3dmLightTable.__len__()
+py  File3dmLightTableIter.__iter__()
+py  File3dmLightTableIter.__next__()
 py  File3dmLinetypeTable.Add(item)
 py  File3dmLinetypeTable.ComponentType [property ro]
 py  File3dmLinetypeTable.Count [property ro]
@@ -4266,6 +4503,20 @@ py  File3dmLinetypeTable.__iter__()
 py  File3dmLinetypeTable.__len__()
 py  File3dmLinetypeTableIter.__iter__()
 py  File3dmLinetypeTableIter.__next__()
+py  File3dmMarkupTable.Add(item)
+py  File3dmMarkupTable.ComponentType [property ro]
+py  File3dmMarkupTable.Count [property ro]
+py  File3dmMarkupTable.Delete(index)
+py  File3dmMarkupTable.Delete(item)
+py  File3dmMarkupTable.Dump()
+py  File3dmMarkupTable.FindId(id)
+py  File3dmMarkupTable.FindIndex(index)
+py  File3dmMarkupTable.FindName(name)
+py  File3dmMarkupTable.__getitem__(index)
+py  File3dmMarkupTable.__iter__()
+py  File3dmMarkupTable.__len__()
+py  File3dmMarkupTableIter.__iter__()
+py  File3dmMarkupTableIter.__next__()
 py  File3dmMaterialTable.Add(item)
 py  File3dmMaterialTable.AddMaterial(material)
 py  File3dmMaterialTable.ComponentType [property ro]
@@ -4314,6 +4565,8 @@ py  File3dmObjectTable.AddArc(arc)
 py  File3dmObjectTable.AddArc(arc, attributes)
 py  File3dmObjectTable.AddBrep(brep)
 py  File3dmObjectTable.AddBrep(brep, attributes)
+py  File3dmObjectTable.AddCentermark(centermark)
+py  File3dmObjectTable.AddCentermark(centermark, attributes)
 py  File3dmObjectTable.AddCircle(circle)
 py  File3dmObjectTable.AddCircle(circle, attributes)
 py  File3dmObjectTable.AddCurve(curve)
@@ -4328,6 +4581,8 @@ py  File3dmObjectTable.AddInstanceObject(instanceDefinitionIndex, instanceXform)
 py  File3dmObjectTable.AddInstanceObject(instanceDefinitionIndex, instanceXform, attributes)
 py  File3dmObjectTable.AddInstanceObject(instanceReference)
 py  File3dmObjectTable.AddInstanceObject(instanceReference, attributes)
+py  File3dmObjectTable.AddLeader(leader)
+py  File3dmObjectTable.AddLeader(leader, attributes)
 py  File3dmObjectTable.AddLeader(text, plane, points)
 py  File3dmObjectTable.AddLeader(text, plane, points, attributes)
 py  File3dmObjectTable.AddLine(from, to)
@@ -4357,6 +4612,8 @@ py  File3dmObjectTable.AddSubD(subd)
 py  File3dmObjectTable.AddSubD(subd, attributes)
 py  File3dmObjectTable.AddSurface(surface)
 py  File3dmObjectTable.AddSurface(surface, attributes)
+py  File3dmObjectTable.AddText(text)
+py  File3dmObjectTable.AddText(text, attributes)
 py  File3dmObjectTable.AddText(text, plane, height, fontName, bold, italic, justification)
 py  File3dmObjectTable.AddText(text, plane, height, fontName, bold, italic, justification, attributes)
 py  File3dmObjectTable.AddTextDot(dot)
@@ -4431,6 +4688,20 @@ py  File3dmRenderTextures.Find(g)
 py  File3dmRenderTextures.__iter__()
 py  File3dmRenderTexturesIter.__iter__()
 py  File3dmRenderTexturesIter.__next__()
+py  File3dmSectionStyleTable.Add(item)
+py  File3dmSectionStyleTable.ComponentType [property ro]
+py  File3dmSectionStyleTable.Count [property ro]
+py  File3dmSectionStyleTable.Delete(index)
+py  File3dmSectionStyleTable.Delete(item)
+py  File3dmSectionStyleTable.Dump()
+py  File3dmSectionStyleTable.FindId(id)
+py  File3dmSectionStyleTable.FindIndex(index)
+py  File3dmSectionStyleTable.FindName(name)
+py  File3dmSectionStyleTable.__getitem__(index)
+py  File3dmSectionStyleTable.__iter__()
+py  File3dmSectionStyleTable.__len__()
+py  File3dmSectionStyleTableIter.__iter__()
+py  File3dmSectionStyleTableIter.__next__()
 py  File3dmSettings.ActiveViewId [property rw]
 py  File3dmSettings.CurrentColor [property rw]
 py  File3dmSettings.CurrentDimensionStyleId [property rw]
@@ -4452,6 +4723,7 @@ py  File3dmSettings.ModelBasepoint [property rw]
 py  File3dmSettings.ModelDistanceDisplayPrecision [property rw]
 py  File3dmSettings.ModelRelativeTolerance [property rw]
 py  File3dmSettings.ModelUnitSystem [property rw]
+py  File3dmSettings.ModelUnits [property rw]
 py  File3dmSettings.ModelUrl [property rw]
 py  File3dmSettings.PageAbsoluteTolerance [property rw]
 py  File3dmSettings.PageAngleToleranceDegrees [property rw]
@@ -4459,6 +4731,7 @@ py  File3dmSettings.PageAngleToleranceRadians [property rw]
 py  File3dmSettings.PageDistanceDisplayPrecision [property rw]
 py  File3dmSettings.PageRelativeTolerance [property rw]
 py  File3dmSettings.PageUnitSystem [property rw]
+py  File3dmSettings.PageUnits [property rw]
 py  File3dmSettings.RenderSettings [property ro]
 py  File3dmSettings.SaveTextureBitmapsInFile [property rw]
 py  File3dmShutLining.AddCurve()
@@ -4710,6 +4983,7 @@ py  Layer.DeletePlotColor()
 py  Layer.Description [property rw]
 py  Layer.Equals(other)
 py  Layer.FullPath [property ro]
+py  Layer.GetCustomSectionStyle()
 py  Layer.GetPersistentLocking()
 py  Layer.GetPersistentVisibility()
 py  Layer.GetUserString(key)
@@ -4739,6 +5013,7 @@ py  Layer.PlotColor [property rw]
 py  Layer.PlotWeight [property rw]
 py  Layer.RemoveCustomSectionStyle()
 py  Layer.RenderMaterialIndex [property rw]
+py  Layer.SetCustomSectionStyle(sectionStyle)
 py  Layer.SetPerViewportColor(viewportId, color)
 py  Layer.SetPerViewportPersistentVisibility(viewportId, persistentVisibility)
 py  Layer.SetPerViewportPlotColor(viewportId, color)
@@ -4747,7 +5022,6 @@ py  Layer.SetPerViewportVisible(viewportId, visible)
 py  Layer.SetPersistentLocking(persistentLocking)
 py  Layer.SetPersistentVisibility(persistentVisibility)
 py  Layer.SetUserString(key, value)
-py  Layer.SortIndex [property ro]
 py  Layer.ToString()
 py  Layer.UnsetModelPersistentVisibility()
 py  Layer.UnsetPerViewportPersistentVisibility(viewportId)
@@ -4771,6 +5045,30 @@ py  Leader.LeaderTextVerticalAlignment [property rw]
 py  Leader.Points2D [property rw]
 py  Leader.Points3D [property rw]
 py  Leader.__init__()
+py  LengthUnit.Centimeters [property ro static]
+py  LengthUnit.CompareTo(other)
+py  LengthUnit.Equals(other)
+py  LengthUnit.Feet [property ro static]
+py  LengthUnit.FromCustomUnitSystem(name, customUnitSize, knownUnitSystem) [static]
+py  LengthUnit.FromKnownUnitSystem(knownUnitSystem) [static]
+py  LengthUnit.Inches [property ro static]
+py  LengthUnit.IsCustom(unit) [static]
+py  LengthUnit.IsKnownLengthUnit(unitSystem) [static]
+py  LengthUnit.IsKnownUnitSystem()
+py  LengthUnit.IsNone(unit) [static]
+py  LengthUnit.IsUnset(unit) [static]
+py  LengthUnit.Kilometers [property ro static]
+py  LengthUnit.Meters [property ro static]
+py  LengthUnit.Miles [property ro static]
+py  LengthUnit.Millimeters [property ro static]
+py  LengthUnit.Name [property ro]
+py  LengthUnit.None_ [property ro static]
+py  LengthUnit.Scale(from, to) [static]
+py  LengthUnit.Size(unit)
+py  LengthUnit.ToUnitSystem()
+py  LengthUnit.Unset [property ro static]
+py  LengthUnit.Yards [property ro static]
+py  LengthUnit.__init__()
 py  Light.Ambient [property rw]
 py  Light.AttenuationVector [property rw]
 py  Light.CoordinateSystem [property ro]
@@ -4819,8 +5117,11 @@ py  Line.From [property rw]
 py  Line.FromX [property rw]
 py  Line.FromY [property rw]
 py  Line.FromZ [property rw]
+py  Line.IsFartherThan(distance, testLine)
+py  Line.IsFartherThan(distance, testPoint)
 py  Line.IsValid [property ro]
 py  Line.Length [property rw]
+py  Line.MaximumCoordinate [property ro]
 py  Line.MaximumDistanceTo(testLine)
 py  Line.MaximumDistanceTo(testPoint)
 py  Line.MinimumDistanceTo(testLine)
@@ -4834,6 +5135,7 @@ py  Line.ToY [property rw]
 py  Line.ToZ [property rw]
 py  Line.Transform(xform)
 py  Line.TryGetPlane()
+py  Line.TryGetPlane(tolerance)
 py  Line.UnitTangent [property ro]
 py  Line.Unset [property ro static]
 py  Line.__eq__()
@@ -4863,6 +5165,7 @@ py  LinearDimension.ExtensionLine1End [property rw]
 py  LinearDimension.ExtensionLine2End [property rw]
 py  LinearDimension.Get3dPoints()
 py  LinearDimension.GetDisplayLines(style, scale)
+py  LinearDimension.GetDistanceDisplayText(units, style)
 py  LinearDimension.GetDistanceDisplayText(unitsystem, style)
 py  LinearDimension.GetTextRectangle()
 py  LinearDimension.SetLocations(extensionLine1End, extensionLine2End, pointOnDimensionLine)
@@ -4888,7 +5191,6 @@ py  Linetype.ByLayer [property ro static]
 py  Linetype.ByParent [property ro static]
 py  Linetype.Center [property ro static]
 py  Linetype.ClearPattern()
-py  Linetype.CommitChanges()
 py  Linetype.ComponentType [property ro]
 py  Linetype.Continuous [property ro static]
 py  Linetype.DashDot [property ro static]
@@ -4904,8 +5206,6 @@ py  Linetype.GetUserStrings()
 py  Linetype.HasShapes [property ro]
 py  Linetype.Hidden [property ro static]
 py  Linetype.IsDeleted [property ro]
-py  Linetype.IsModified [property ro]
-py  Linetype.IsPatternLocked [property ro]
 py  Linetype.IsReference [property ro]
 py  Linetype.LineCapStyle [property rw]
 py  Linetype.LineJoinStyle [property rw]
@@ -4943,9 +5243,16 @@ py  ManifestTable.__iter__()
 py  ManifestTable.__len__()
 py  ManifestTableIter.__iter__()
 py  ManifestTableIter.__next__()
+py  Markup.Comments [property ro]
+py  Markup.ComponentType [property ro]
+py  Markup.IsEraser(attributes) [static]
+py  Markup.IsPageView [property ro]
+py  Markup.IsUnset [property ro]
+py  Markup.Viewport [property ro]
+py  Markup.__init__()
+py  Markup.__init__(const BND_Markup&)
 py  Material.AlphaTransparency [property rw]
 py  Material.AmbientColor [property rw]
-py  Material.CommitChanges()
 py  Material.CompareAppearance(material1, material2) [static]
 py  Material.ComponentType [property ro]
 py  Material.CopyFrom(other)
@@ -5298,6 +5605,8 @@ py  NurbsCurvePointList.SetWeight(index, weight)
 py  NurbsCurvePointList.__getitem__()
 py  NurbsCurvePointList.__len__()
 py  NurbsCurvePointList.__setitem__()
+py  NurbsSurface.ChangeClosedSurfaceSeam(direction, t)
+py  NurbsSurface.CollapseSide(side, point)
 py  NurbsSurface.CopyFrom(other)
 py  NurbsSurface.Create(dimension, isRational, order0, order1, controlPointCount0, controlPointCount1) [static]
 py  NurbsSurface.CreateFromCone(cone) [static]
@@ -5307,9 +5616,12 @@ py  NurbsSurface.CreateFromTorus(torus) [static]
 py  NurbsSurface.CreateRuledSurface(curveA, curveB) [static]
 py  NurbsSurface.IncreaseDegreeU(desiredDegree)
 py  NurbsSurface.IncreaseDegreeV(desiredDegree)
+py  NurbsSurface.IsClosable(direction, tolerance)
+py  NurbsSurface.IsClosable(direction, tolerance, minimumAbsoluteSize, minimumRelativeSize)
 py  NurbsSurface.IsRational [property ro]
 py  NurbsSurface.KnotsU [property ro]
 py  NurbsSurface.KnotsV [property ro]
+py  NurbsSurface.MakeClosed(direction, tolerance)
 py  NurbsSurface.MakeNonRational()
 py  NurbsSurface.MakeRational()
 py  NurbsSurface.OrderU [property ro]
@@ -5363,6 +5675,7 @@ py  ObjectAttributes.Duplicate()
 py  ObjectAttributes.EnableCustomMeshingParameters [property rw]
 py  ObjectAttributes.File3dmMeshModifiers [property ro]
 py  ObjectAttributes.GetCustomLinetype()
+py  ObjectAttributes.GetCustomSectionStyle()
 py  ObjectAttributes.GetDisplayModeOverride(viewportId)
 py  ObjectAttributes.GetGroupList()
 py  ObjectAttributes.GetHideInDetailOverrides()
@@ -5386,6 +5699,7 @@ py  ObjectAttributes.LayerIndex [property rw]
 py  ObjectAttributes.LinetypeIndex [property rw]
 py  ObjectAttributes.LinetypePatternScale [property rw]
 py  ObjectAttributes.LinetypeSource [property rw]
+py  ObjectAttributes.MarkupId [property ro]
 py  ObjectAttributes.MaterialIndex [property rw]
 py  ObjectAttributes.MaterialSource [property rw]
 py  ObjectAttributes.Mode [property rw]
@@ -5410,6 +5724,7 @@ py  ObjectAttributes.RemoveFromGroup(groupIndex)
 py  ObjectAttributes.RemoveHideInDetailOverride(detailId)
 py  ObjectAttributes.SectionAttributesSource [property rw]
 py  ObjectAttributes.SetCustomLinetype(linetype)
+py  ObjectAttributes.SetCustomSectionStyle(sectionStyle)
 py  ObjectAttributes.SetObjectFrame(plane)
 py  ObjectAttributes.SetObjectFrame(xform)
 py  ObjectAttributes.SetUserString(key, value)
@@ -5427,6 +5742,7 @@ py  OrdinateDimension.DefPoint [property rw]
 py  OrdinateDimension.Direction [property rw]
 py  OrdinateDimension.Get3dPoints()
 py  OrdinateDimension.GetDisplayLines(style, scale)
+py  OrdinateDimension.GetDistanceDisplayText(units, style)
 py  OrdinateDimension.GetDistanceDisplayText(unitsystem, style)
 py  OrdinateDimension.GetTextRectangle()
 py  OrdinateDimension.KinkOffset1 [property rw]
@@ -5517,6 +5833,8 @@ py  Plane.__init__(double, double, double, double)
 py  Plane.__ne__()
 py  Plane.__repr__()
 py  Plane.__str__()
+py  PlaneSurface.CreatePseudoInfinitePlane(plane, box, padding) [static]
+py  PlaneSurface.CreatePseudoInfinitePlane(plane, points, padding) [static]
 py  PlaneSurface.CreateThroughBox(lineInPlane, vectorInPlane, box) [static]
 py  PlaneSurface.CreateThroughBox(plane, box) [static]
 py  PlaneSurface.GetExtents(direction)
@@ -5820,12 +6138,20 @@ py  PolyCurve.Append(arc)
 py  PolyCurve.Append(curve)
 py  PolyCurve.Append(line)
 py  PolyCurve.AppendSegment(curve)
+py  PolyCurve.CloseGap(gapIndex)
+py  PolyCurve.CloseGaps()
 py  PolyCurve.DuplicatePolyCurve()
 py  PolyCurve.Explode()
+py  PolyCurve.FindNextGap(segmentIndex)
 py  PolyCurve.HasGap [property ro]
+py  PolyCurve.HasGapAt(segmentIndex)
+py  PolyCurve.InsertSegment(index, curve)
 py  PolyCurve.IsNested [property ro]
 py  PolyCurve.PolyCurveParameter(segmentIndex, segmentCurveParameter)
+py  PolyCurve.Prepend(curve)
+py  PolyCurve.PrependSegment(curve)
 py  PolyCurve.RemoveNesting()
+py  PolyCurve.RemoveSegment(index)
 py  PolyCurve.SegmentCount [property ro]
 py  PolyCurve.SegmentCurve(index)
 py  PolyCurve.SegmentCurveParameter(polycurveParameter)
@@ -5835,23 +6161,28 @@ py  PolyCurve.SegmentIndexes(subdomain)
 py  PolyCurve.__init__()
 py  Polyline.CenterPoint()
 py  Polyline.ClosestParameter(testPoint)
+py  Polyline.ClosestParameter(testPoint, startSegmentIndex, endSegmentIndex)
 py  Polyline.ClosestPoint(testPoint)
 py  Polyline.CollapseShortSegments(tolerance)
 py  Polyline.CreateCircumscribedPolygon(circle, sideCount) [static]
 py  Polyline.CreateInscribedPolygon(circle, sideCount) [static]
 py  Polyline.CreateStarPolygon(circle, radius, cornerCount) [static]
 py  Polyline.DeleteShortSegments(tolerance)
+py  Polyline.DerivativeAt(t)
 py  Polyline.Duplicate()
 py  Polyline.GetSegments()
 py  Polyline.IsClosed [property ro]
 py  Polyline.IsClosedWithinTolerance(tolerance)
 py  Polyline.IsConvexLoop(strictlyConvex)
 py  Polyline.IsValid [property ro]
+py  Polyline.IsValidWithinTolerance(tolerance)
 py  Polyline.Length [property ro]
 py  Polyline.PointAt(t)
 py  Polyline.ReduceSegments(tolerance)
 py  Polyline.SegmentAt(index)
 py  Polyline.SegmentCount [property ro]
+py  Polyline.SegmentDirection(index)
+py  Polyline.SegmentTangent(index)
 py  Polyline.Smooth(amount)
 py  Polyline.TangentAt(t)
 py  Polyline.ToNurbsCurve()
@@ -5894,6 +6225,7 @@ py  RadialDimension.Create(dimStyle, dimtype, plane, centerpoint, radiuspoint, d
 py  RadialDimension.DimlinePoint [property rw]
 py  RadialDimension.Get3dPoints()
 py  RadialDimension.GetDisplayLines(style, scale)
+py  RadialDimension.GetDistanceDisplayText(units, style)
 py  RadialDimension.GetDistanceDisplayText(unitsystem, style)
 py  RadialDimension.GetTextRectangle()
 py  RadialDimension.IsDiameterDimension [property ro]
@@ -5967,6 +6299,7 @@ py  RevSurface.CreateFromSphere(sphere) [static]
 py  RevSurface.CreateFromTorus(torus) [static]
 py  RevSurface.Interval [property ro]
 py  RevSurface.IsTransposed [property ro]
+py  RevSurface.IsoArc(curveParameter)
 py  RhinoMath.Clamp(value, bound1, bound2) [static]
 py  RhinoMath.DefaultAngleTolerance [property ro static]
 py  RhinoMath.DefaultDistanceToleranceMillimeters [property ro static]
@@ -6005,6 +6338,29 @@ py  SafeFrame.TitleFrameXScale [property rw]
 py  SafeFrame.TitleFrameYScale [property rw]
 py  SafeFrame.__init__()
 py  SafeFrame.__init__(const BND_SafeFrame&)
+py  SectionStyle.BackgroundFillColor [property rw]
+py  SectionStyle.BackgroundFillMode [property rw]
+py  SectionStyle.BackgroundFillPrintColor [property rw]
+py  SectionStyle.BoundaryColor [property rw]
+py  SectionStyle.BoundaryLinetypeIndex [property rw]
+py  SectionStyle.BoundaryPlotWeightMillimeters [property rw]
+py  SectionStyle.BoundaryPrintColor [property rw]
+py  SectionStyle.BoundaryVisible [property rw]
+py  SectionStyle.BoundaryWidthScale [property rw]
+py  SectionStyle.ComponentType [property ro]
+py  SectionStyle.GetBoundaryLinetype()
+py  SectionStyle.HatchIndex [property rw]
+py  SectionStyle.HatchPatternColor [property rw]
+py  SectionStyle.HatchPatternPlotWeightMillimeters [property rw]
+py  SectionStyle.HatchPatternPrintColor [property rw]
+py  SectionStyle.HatchRotationRadians [property rw]
+py  SectionStyle.HatchScale [property rw]
+py  SectionStyle.IsUnset [property ro]
+py  SectionStyle.RemoveBoundaryLinetype()
+py  SectionStyle.SectionFillRule [property rw]
+py  SectionStyle.SetBoundaryLinetype(linetype)
+py  SectionStyle.__init__()
+py  SectionStyle.__init__(const BND_SectionStyle&)
 py  Skylight.CustomEnvironment [property rw]
 py  Skylight.CustomEnvironmentOn [property rw]
 py  Skylight.Enabled [property rw]
@@ -6403,6 +6759,8 @@ py  Transform.IsLinear [property ro]
 py  Transform.IsRigid(tolerance)
 py  Transform.IsRotation [property ro]
 py  Transform.IsSimilarity(tolerance)
+py  Transform.IsTranslation [property ro]
+py  Transform.IsTranslationWithTolerance(zeroTolerance)
 py  Transform.IsUniformlyScaled()
 py  Transform.IsValid [property ro]
 py  Transform.IsZero [property ro]

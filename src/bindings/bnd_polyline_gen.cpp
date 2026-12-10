@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -26,6 +27,7 @@
 #include "bnd_transform_gen.h"
 #include "bnd_vector2d_gen.h"
 #include "bnd_vector3d_gen.h"
+#include "bnd_decalcreateparams_gen.h"
 #include "bnd_plane_gen.h"
 #include "bnd_arc_gen.h"
 #include "bnd_box_gen.h"
@@ -72,33 +74,32 @@ BND_Polyline* BND_Polyline::PolyLineFromNativeArray(RH3DM_Points& pts)
 
 bool BND_Polyline::IsValid() const
 {
-  if (m_size < 2)
-  {
-    return false;
-  }
-  if (!(m_items[0]).IsValid())
+  return IsValidWithinTolerance(0.0);
+}
+
+bool BND_Polyline::IsValidWithinTolerance(double tolerance) const
+{
+  if (m_size < 2 || !(m_items[0]).IsValid())
   {
     return false;
   }
   for (int i = 1; i < m_size; i++)
   {
-    if (!(m_items[i]).IsValid())
-    {
-      return false;
-    }
-    if (m_items[i] == m_items[i - 1])
+    if (!(m_items[i]).IsValid() || PointsCoincide(m_items[i - 1], m_items[i], tolerance))
     {
       return false;
     }
   }
-  if (m_size < 4)
+  if (m_size < 4 && PointsCoincide(m_items[0], m_items[m_size - 1], tolerance))
   {
-    if (IsClosed())
-    {
-      return false;
-    }
+    return false;
   }
   return true;
+}
+
+bool BND_Polyline::PointsCoincide(BND_Point3d a, BND_Point3d b, double tolerance)
+{
+  return (tolerance > 0.0 ? (a).DistanceTo(b) <= tolerance : a == b);
 }
 
 int BND_Polyline::SegmentCount() const
@@ -198,8 +199,14 @@ BND_Point3d BND_Polyline::PointAt(double t) const
 
 BND_Vector3d BND_Polyline::TangentAt(double t) const
 {
-  int count = Count();
-  if (count < 2)
+  BND_Vector3d tangent = DerivativeAt(t);
+  (tangent).Unitize();
+  return tangent;
+}
+
+BND_Vector3d BND_Polyline::DerivativeAt(double t) const
+{
+  if (m_size < 2)
   {
     return BND_Vector3d::Zero();
   }
@@ -210,12 +217,26 @@ BND_Vector3d BND_Polyline::TangentAt(double t) const
   }
   else
   {
-    if (segment_index > count - 2)
+    if (segment_index > m_size - 2)
     {
-      segment_index = count - 2;
+      segment_index = m_size - 2;
     }
   }
-  BND_Vector3d tangent = m_items[segment_index + 1] - m_items[segment_index];
+  return SegmentDirection(segment_index);
+}
+
+BND_Vector3d BND_Polyline::SegmentDirection(int index) const
+{
+  if (index < 0 || index >= m_size - 1)
+  {
+    return BND_Vector3d::Zero();
+  }
+  return m_items[index + 1] - m_items[index];
+}
+
+BND_Vector3d BND_Polyline::SegmentTangent(int index) const
+{
+  BND_Vector3d tangent = SegmentDirection(index);
   (tangent).Unitize();
   return tangent;
 }
@@ -292,15 +313,31 @@ BND_Point3d BND_Polyline::ClosestPoint(BND_Point3d testPoint) const
 
 double BND_Polyline::ClosestParameter(BND_Point3d testPoint) const
 {
-  int count = Count();
-  if (count < 2)
+  if (Count() < 2)
   {
     return 0.0;
   }
-  int s_min = 0;
+  return ClosestParameter(testPoint, 0, SegmentCount());
+}
+
+double BND_Polyline::ClosestParameter(BND_Point3d testPoint, int startSegmentIndex, int endSegmentIndex) const
+{
+  if (startSegmentIndex < 0)
+  {
+    startSegmentIndex = 0;
+  }
+  if (endSegmentIndex > SegmentCount())
+  {
+    endSegmentIndex = SegmentCount();
+  }
+  if (startSegmentIndex >= endSegmentIndex)
+  {
+    return RH3DM_RhinoMath::UnsetValue;
+  }
+  int s_min = startSegmentIndex;
   double t_min = 0.0;
   double d_min = (std::numeric_limits<double>::max)();
-  for (int i = 0; i < count - 1; i++)
+  for (int i = startSegmentIndex; i < endSegmentIndex; i++)
   {
     BND_Line seg = BND_Line(get_Item(i), get_Item(i + 1));
     double d;
@@ -667,6 +704,7 @@ void initGenPolyline(rh3dmpymodule& m)
       .def(py::init<int>(), py::arg("initialCapacity"))
       .def(py::init<const std::vector<BND_Point3d>&>(), py::arg("collection"))
       .def_prop_ro("IsValid", [](const BND_Polyline& s) { return s.IsValid(); })
+      .def("IsValidWithinTolerance", [](BND_Polyline& s, double tolerance) { return s.IsValidWithinTolerance(tolerance); }, py::arg("tolerance"))
       .def_prop_ro("SegmentCount", [](const BND_Polyline& s) { return s.SegmentCount(); })
       .def_prop_ro("IsClosed", [](const BND_Polyline& s) { return s.IsClosed(); })
       .def("IsClosedWithinTolerance", [](BND_Polyline& s, double tolerance) { return s.IsClosedWithinTolerance(tolerance); }, py::arg("tolerance"))
@@ -675,9 +713,13 @@ void initGenPolyline(rh3dmpymodule& m)
       .def("SegmentAt", [](BND_Polyline& s, int index) { return s.SegmentAt(index); }, py::arg("index"))
       .def("PointAt", [](BND_Polyline& s, double t) { return s.PointAt(t); }, py::arg("t"))
       .def("TangentAt", [](BND_Polyline& s, double t) { return s.TangentAt(t); }, py::arg("t"))
+      .def("DerivativeAt", [](BND_Polyline& s, double t) { return s.DerivativeAt(t); }, py::arg("t"))
+      .def("SegmentDirection", [](BND_Polyline& s, int index) { return s.SegmentDirection(index); }, py::arg("index"))
+      .def("SegmentTangent", [](BND_Polyline& s, int index) { return s.SegmentTangent(index); }, py::arg("index"))
       .def("Trim", [](BND_Polyline& s, BND_Interval domain) { return s.Trim(domain); }, py::arg("domain"), py::rv_policy::take_ownership)
       .def("ClosestPoint", [](BND_Polyline& s, BND_Point3d testPoint) { return s.ClosestPoint(testPoint); }, py::arg("testPoint"))
       .def("ClosestParameter", [](BND_Polyline& s, BND_Point3d testPoint) { return s.ClosestParameter(testPoint); }, py::arg("testPoint"))
+      .def("ClosestParameter", [](BND_Polyline& s, BND_Point3d testPoint, int startSegmentIndex, int endSegmentIndex) { return s.ClosestParameter(testPoint, startSegmentIndex, endSegmentIndex); }, py::arg("testPoint"), py::arg("startSegmentIndex"), py::arg("endSegmentIndex"))
       .def("GetSegments", [](BND_Polyline& s) { return RH3DM_NoneIfEmpty(s.GetSegments()); })
       .def("ToNurbsCurve", [](BND_Polyline& s) { return s.ToNurbsCurve(); }, py::rv_policy::take_ownership)
       .def("ToPolylineCurve", [](BND_Polyline& s) { return s.ToPolylineCurve(); }, py::rv_policy::take_ownership)
@@ -705,6 +747,7 @@ void initGenPolyline(void)
         if ((RH3DM_JsIsSeq(v0) && (RH3DM_JsSeqFirst(v0).isUndefined() || RH3DM_JsHasFields(RH3DM_JsSeqFirst(v0), "Z#")))) return new BND_Polyline(RH3DM_JsSeq<BND_Point3d>(v0));
         throw std::invalid_argument("Polyline: no constructor matches the arguments"); }), allow_raw_pointers())
       .property("isValid", &BND_Polyline::IsValid)
+      .function("isValidWithinTolerance", optional_override([](BND_Polyline& s, double tolerance) { return s.IsValidWithinTolerance(tolerance); }))
       .property("segmentCount", &BND_Polyline::SegmentCount)
       .property("isClosed", &BND_Polyline::IsClosed)
       .function("isClosedWithinTolerance", optional_override([](BND_Polyline& s, double tolerance) { return s.IsClosedWithinTolerance(tolerance); }))
@@ -713,9 +756,13 @@ void initGenPolyline(void)
       .function("segmentAt", optional_override([](BND_Polyline& s, int index) { return s.SegmentAt(index); }))
       .function("pointAt", optional_override([](BND_Polyline& s, double t) { return s.PointAt(t); }))
       .function("tangentAt", optional_override([](BND_Polyline& s, double t) { return s.TangentAt(t); }))
+      .function("derivativeAt", optional_override([](BND_Polyline& s, double t) { return s.DerivativeAt(t); }))
+      .function("segmentDirection", optional_override([](BND_Polyline& s, int index) { return s.SegmentDirection(index); }))
+      .function("segmentTangent", optional_override([](BND_Polyline& s, int index) { return s.SegmentTangent(index); }))
       .function("trim", optional_override([](BND_Polyline& s, BND_Interval domain) { return s.Trim(domain); }), allow_raw_pointers())
       .function("closestPoint", optional_override([](BND_Polyline& s, BND_Point3d testPoint) { return s.ClosestPoint(testPoint); }))
       .function("closestParameter", optional_override([](BND_Polyline& s, BND_Point3d testPoint) { return s.ClosestParameter(testPoint); }))
+      .function("closestParameter", optional_override([](BND_Polyline& s, BND_Point3d testPoint, int startSegmentIndex, int endSegmentIndex) { return s.ClosestParameter(testPoint, startSegmentIndex, endSegmentIndex); }))
       .function("getSegments", optional_override([](BND_Polyline& s) { return RH3DM_JsArrayOrNull(s.GetSegments()); }))
       .function("toNurbsCurve", optional_override([](BND_Polyline& s) { return s.ToNurbsCurve(); }), allow_raw_pointers())
       .function("toPolylineCurve", optional_override([](BND_Polyline& s) { return s.ToPolylineCurve(); }), allow_raw_pointers())

@@ -31,6 +31,7 @@ public:
   double Gen_DistanceBetweenArrowTips() const;
   BND_TUPLE Gen_GetDisplayLines(const BND_DimensionStyle& style, double scale) const;
   bool Gen_GetDisplayLines_out(const BND_DimensionStyle& style, double scale, std::vector<BND_Line>& lines) const;
+  std::wstring Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const;
   BND_TUPLE Gen_GetTextRectangle() const;
   bool Gen_GetTextRectangle_out(std::vector<BND_Point3d>& corners) const;
   void Gen_SetLocations(BND_Point2d extensionLine1End, BND_Point2d extensionLine2End, BND_Point2d pointOnDimensionLine);

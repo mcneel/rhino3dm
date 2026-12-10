@@ -66,6 +66,7 @@ struct BND_SubDEdgeSharpness
   static bool EqualEndSharpness(BND_SubDEdgeSharpness s0, BND_SubDEdgeSharpness s1);
   static bool EqualTrend(BND_SubDEdgeSharpness s0, BND_SubDEdgeSharpness s1);
   static bool EqualDelta(BND_SubDEdgeSharpness s0, BND_SubDEdgeSharpness s1);
+  static double VertexSharpness(RH3DM_SubDVertexTag vertexTag, double interiorCreaseVertexSharpness, unsigned int sharpEdgeEndCount, double maximumEdgeEndSharpness);
   bool Equals(BND_SubDEdgeSharpness other) const;
   bool GetBool(int which, bool creaseResult) const;
 };

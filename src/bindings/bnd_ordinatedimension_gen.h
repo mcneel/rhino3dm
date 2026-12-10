@@ -32,6 +32,7 @@ public:
   static BND_OrdinateDimension* Gen_Create(const BND_DimensionStyle& dimStyle, BND_Plane plane, RH3DM_OrdinateDimension_MeasuredDirection direction, BND_Point3d basepoint, BND_Point3d defpoint, BND_Point3d leaderpoint, double kinkoffset1, double kinkoffset2);
   BND_TUPLE Gen_GetDisplayLines(const BND_DimensionStyle& style, double scale) const;
   bool Gen_GetDisplayLines_out(const BND_DimensionStyle& style, double scale, std::vector<BND_Line>& lines) const;
+  std::wstring Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const;
   BND_TUPLE Gen_GetTextRectangle() const;
   bool Gen_GetTextRectangle_out(std::vector<BND_Point3d>& corners) const;
 };

@@ -241,3 +241,47 @@ test('curveToNurbsCurveOverASubDomain', () => {
   const e = half.pointAtEnd
   expect([e.X, e.Y, e.Z].map(x => +x.toFixed(9))).toEqual([-5, 0, 0])
 })
+
+// the sample points of Dale's TestCreateInterpolatedCurve.cs (RH-100495): a helix
+function helixPoints(count) {
+  const pts = []
+  for (let i = 0; i < count; i++) pts.push(new rhino.Point3d(10 * Math.cos(0.6 * i), 10 * Math.sin(0.6 * i), 2 * i))
+  return pts
+}
+
+const near = (a, b) => Math.hypot(a.X - b.X, a.Y - b.Y, a.Z - b.Z)
+
+// the largest distance from a point to the curve (Curve.closestPoint is Rhino-only):
+// the nearest of 4000 samples, refined by a ternary search between its neighbours
+function maxMiss(crv, pts) {
+  const dist = (t, p) => near(crv.pointAt(t), p)
+  const t0 = crv.domain.T0, t1 = crv.domain.T1
+  const n = 4000
+  let worst = 0
+  for (const p of pts) {
+    let best = 0
+    for (let k = 1; k <= n; k++) if (dist(t0 + (t1 - t0) * k / n, p) < dist(t0 + (t1 - t0) * best / n, p)) best = k
+    let a = t0 + (t1 - t0) * Math.max(best - 1, 0) / n, b = t0 + (t1 - t0) * Math.min(best + 1, n) / n
+    for (let i = 0; i < 100; i++) {
+      const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3
+      if (dist(m1, p) < dist(m2, p)) b = m2; else a = m1
+    }
+    worst = Math.max(worst, dist((a + b) / 2, p))
+  }
+  return worst
+}
+
+test('createInterpolatedCurve', () => {
+  // createInterpolatedCurve(points, degree) (RH-100495): a valid degree-3 NURBS curve through every point,
+  // from the first point to the last; two points give a LineCurve, degree 1 a PolylineCurve
+  const pts = helixPoints(12)
+  const crv = rhino.Curve.createInterpolatedCurve(pts, 3)
+  expect(crv).toBeInstanceOf(rhino.NurbsCurve)
+  expect(crv.isValid).toBe(true)
+  expect(crv.degree).toBe(3)
+  expect(maxMiss(crv, pts)).toBeLessThan(1e-8)
+  expect(near(crv.pointAtStart, pts[0])).toBeLessThan(1e-12)
+  expect(near(crv.pointAtEnd, pts[11])).toBeLessThan(1e-12)
+  expect(rhino.Curve.createInterpolatedCurve(pts.slice(0, 2), 3)).toBeInstanceOf(rhino.LineCurve)
+  expect(rhino.Curve.createInterpolatedCurve(pts, 1)).toBeInstanceOf(rhino.PolylineCurve)
+})

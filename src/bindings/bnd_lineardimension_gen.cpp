@@ -144,6 +144,20 @@ bool BND_LinearDimension::Gen_GetDisplayLines_out(const BND_DimensionStyle& styl
   return rc;
 }
 
+std::wstring BND_LinearDimension::Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const {
+  {
+    ON_wString sw;
+    auto strptr = ((void*)&sw);
+    void* dimptr = ((void*)(static_cast<ON_DimLinear*>(RH3DM_Const())));
+    void* styleptr = ([](const BND_DimensionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&style);
+    double metersPerUnit;
+    auto rh3dm_a0 = RH3DM_IP(dimptr);
+    auto rh3dm_a1 = RH3DM_EnumArg((int)((units).ToUnitSystem(metersPerUnit)));
+    ON_V6_DimLinear_GetDisplayText(rh3dm_a0, rh3dm_a1, metersPerUnit, RH3DM_IP(styleptr), RH3DM_IP(strptr));
+    return std::wstring(static_cast<const wchar_t*>(sw));
+  }
+}
+
 BND_TUPLE BND_LinearDimension::Gen_GetTextRectangle() const {
   std::vector<BND_Point3d> corners;
   bool rh3dm_r = Gen_GetTextRectangle_out(corners);
@@ -189,6 +203,7 @@ void initGenLinearDimension(rh3dmpymodule& m)
       .def_static("Create", &BND_LinearDimension::Gen_Create, py::keep_alive<0, 2>(), py::arg("dimtype").noconvert(), py::arg("dimStyle"), py::arg("plane"), py::arg("horizontal"), py::arg("defpoint1"), py::arg("defpoint2"), py::arg("dimlinepoint"), py::arg("rotationInPlane"))
       .def_prop_ro("DistanceBetweenArrowTips", &BND_LinearDimension::Gen_DistanceBetweenArrowTips)
       .def("GetDisplayLines", &BND_LinearDimension::Gen_GetDisplayLines, py::arg("style"), py::arg("scale"))
+      .def("GetDistanceDisplayText", &BND_LinearDimension::Gen_GetDistanceDisplayText_2, py::arg("units"), py::arg("style"))
       .def("GetTextRectangle", &BND_LinearDimension::Gen_GetTextRectangle)
       .def("SetLocations", &BND_LinearDimension::Gen_SetLocations, py::arg("extensionLine1End"), py::arg("extensionLine2End"), py::arg("pointOnDimensionLine"));
 }
@@ -209,7 +224,10 @@ void initGenLinearDimension(void)
       .property("aligned", &BND_LinearDimension::Gen_Aligned, &BND_LinearDimension::Gen_set_Aligned)
       .property("distanceBetweenArrowTips", &BND_LinearDimension::Gen_DistanceBetweenArrowTips)
       .function("get3dPoints", &BND_LinearDimension::Gen_Get3dPoints)
-      .function("getDistanceDisplayText", &BND_LinearDimension::Gen_GetDistanceDisplayText)
+      .function("getDistanceDisplayText", optional_override([](BND_LinearDimension& self, emscripten::val v0, emscripten::val v1) -> std::wstring {
+        if (v0.instanceof(emscripten::val::module_property("UnitSystem")) && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText(v0.as<RH3DM_UnitSystem>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        if (true && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText_2(v0.as<BND_LengthUnit>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        throw std::invalid_argument("LinearDimension.getDistanceDisplayText: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("create", &BND_LinearDimension::Gen_Create, allow_raw_pointers())
       .function("getDisplayLines", &BND_LinearDimension::Gen_GetDisplayLines)
       .function("getTextRectangle", &BND_LinearDimension::Gen_GetTextRectangle)
