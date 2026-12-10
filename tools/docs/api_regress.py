@@ -246,7 +246,8 @@ def git_show(ref, path):
 
 
 def main():
-    cfg = tomllib.load(open(REMOVALS, 'rb'))
+    with open(REMOVALS, 'rb') as f:
+        cfg = tomllib.load(f)
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('--baseline', default=cfg['baseline'])
     args = p.parse_args()
@@ -257,7 +258,8 @@ def main():
     bad, used = [], set()
     for lang, path, parse, accepts in (('py', PYI, parse_pyi, py_accepts), ('js', DTS, parse_dts, js_accepts)):
         base = parse(git_show(args.baseline, path))
-        cur = parse(open(os.path.join(ROOT, path)).read())
+        with open(os.path.join(ROOT, path)) as f:
+            cur = parse(f.read())
         for key, problem in compare(base, cur, accepts):
             n = name(key)
             # a removed class lists once; its members are covered by it
