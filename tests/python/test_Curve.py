@@ -3,6 +3,32 @@ import unittest
 import os
 import sys
 import helpers
+import math
+
+
+def _helix_points(count):
+    """the sample points of Dale's TestCreateInterpolatedCurve.cs (RH-100495): a helix"""
+    return [rhino3dm.Point3d(10.0 * math.cos(0.6 * i), 10.0 * math.sin(0.6 * i), 2.0 * i) for i in range(count)]
+
+
+def _max_miss(crv, pts):
+    """the largest distance from a point to the curve (Curve.ClosestPoint is Rhino-only):
+    the nearest of 4000 samples, refined by a ternary search between its neighbours"""
+    t0, t1 = crv.Domain.T0, crv.Domain.T1
+    n = 4000
+    ts = [t0 + (t1 - t0) * i / n for i in range(n + 1)]
+    worst = 0.0
+    for p in pts:
+        i = min(range(n + 1), key=lambda k: crv.PointAt(ts[k]).DistanceTo(p))
+        a, b = ts[max(i - 1, 0)], ts[min(i + 1, n)]
+        for _ in range(100):
+            m1, m2 = a + (b - a) / 3, b - (b - a) / 3
+            if crv.PointAt(m1).DistanceTo(p) < crv.PointAt(m2).DistanceTo(p):
+                b = m2
+            else:
+                a = m1
+        worst = max(worst, crv.PointAt((a + b) / 2).DistanceTo(p))
+    return worst
 
 
 def _curve_circle_and_line():
@@ -167,6 +193,20 @@ class TestCurve(unittest.TestCase):
         ok, pl = rhino3dm.ArcCurve(rhino3dm.Circle(P(0, 0, 0), 1.0)).TryGetPolyline()
         self.assertFalse(ok)
         self.assertIsNone(pl)
+
+    def test_createInterpolatedCurve(self):
+        """CreateInterpolatedCurve(points, degree) (RH-100495): a valid degree-3 NURBS curve through every point,
+        from the first point to the last; two points give a LineCurve, degree 1 a PolylineCurve."""
+        pts = _helix_points(12)
+        crv = rhino3dm.Curve.CreateInterpolatedCurve(pts, 3)
+        self.assertIsInstance(crv, rhino3dm.NurbsCurve)
+        self.assertTrue(crv.IsValid)
+        self.assertEqual(crv.Degree, 3)
+        self.assertLess(_max_miss(crv, pts), 1e-8)
+        self.assertLess(crv.PointAtStart.DistanceTo(pts[0]), 1e-12)
+        self.assertLess(crv.PointAtEnd.DistanceTo(pts[-1]), 1e-12)
+        self.assertIsInstance(rhino3dm.Curve.CreateInterpolatedCurve(pts[:2], 3), rhino3dm.LineCurve)
+        self.assertIsInstance(rhino3dm.Curve.CreateInterpolatedCurve(pts, 1), rhino3dm.PolylineCurve)
 
 if __name__ == '__main__':
     print("running tests")

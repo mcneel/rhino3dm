@@ -31,11 +31,11 @@ class TestLinetype(unittest.TestCase):
         del lt
         gc.collect()
 
-    def test_linetypeIsNotModifiedOrPatternLocked(self):
-        """A new Linetype reports IsModified and IsPatternLocked as False, as RhinoCommon does outside Rhino."""
+    def test_linetypeHasNoDocumentTableMembers(self):
+        """IsModified, IsPatternLocked and CommitChanges are Rhino-only (document linetype table) and not bound, as in Rhino3dm.dll (RH-100682)."""
         lt = rhino3dm.Linetype()
-        self.assertIs(lt.IsModified, False)
-        self.assertIs(lt.IsPatternLocked, False)
+        for name in ('IsModified', 'IsPatternLocked', 'CommitChanges'):
+            self.assertFalse(hasattr(lt, name), name)
 
     def test_linetypeBuiltIns(self):
         """The built-in linetypes have their names, negative indices, ids, segment counts and pattern lengths."""

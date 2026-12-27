@@ -1,0 +1,92 @@
+rhino3dm.DecalCreateParams
+==========================
+
+.. py:class:: rhino3dm.DecalCreateParams
+
+   Used by Rhino.Render.Decal.Create() to create a new decal.
+
+
+   .. py:property:: DecalMapping
+      :type: DecalMapping
+
+
+
+   .. py:property:: DecalProjection
+      :type: DecalProjection
+
+
+
+   .. py:property:: EndLatitude
+      :type: float
+
+
+
+   .. py:property:: EndLongitude
+      :type: float
+
+
+
+   .. py:property:: Height
+      :type: float
+
+
+
+   .. py:property:: MapToInside
+      :type: bool
+
+
+
+   .. py:property:: MaxU
+      :type: float
+
+
+
+   .. py:property:: MaxV
+      :type: float
+
+
+
+   .. py:property:: MinU
+      :type: float
+
+
+
+   .. py:property:: MinV
+      :type: float
+
+
+
+   .. py:property:: Origin
+      :type: Point3d
+
+
+
+   .. py:property:: Radius
+      :type: float
+
+
+
+   .. py:property:: StartLatitude
+      :type: float
+
+
+
+   .. py:property:: StartLongitude
+      :type: float
+
+
+
+   .. py:property:: Transparency
+      :type: float
+
+
+
+   .. py:property:: VectorAcross
+      :type: Vector3d
+
+
+
+   .. py:property:: VectorUp
+      :type: Vector3d
+
+

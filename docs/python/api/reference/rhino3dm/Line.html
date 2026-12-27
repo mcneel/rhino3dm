@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rhino3dm.Line &mdash; rhino3dm.py 9.2.0</title>
+  <title>rhino3dm.Line &mdash; rhino3dm.py 9.3.0-beta.0</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -14,7 +14,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=e8b940be"></script>
+      <script src="../../_static/documentation_options.js?v=79504c29"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -64,6 +64,7 @@
 <li class="toctree-l4"><a class="reference internal" href="BasepointZero.html">rhino3dm.BasepointZero</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BezierCurve.html">rhino3dm.BezierCurve</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Bitmap.html">rhino3dm.Bitmap</a></li>
+<li class="toctree-l4"><a class="reference internal" href="BlendContinuity.html">rhino3dm.BlendContinuity</a></li>
 <li class="toctree-l4"><a class="reference internal" href="BoundingBox.html">rhino3dm.BoundingBox</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Box.html">rhino3dm.Box</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Brep.html">rhino3dm.Brep</a></li>
@@ -103,6 +104,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Cylinder.html">rhino3dm.Cylinder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DateTimeKind.html">rhino3dm.DateTimeKind</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decal.html">rhino3dm.Decal</a></li>
+<li class="toctree-l4"><a class="reference internal" href="DecalCreateParams.html">rhino3dm.DecalCreateParams</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalMapping.html">rhino3dm.DecalMapping</a></li>
 <li class="toctree-l4"><a class="reference internal" href="DecalProjection.html">rhino3dm.DecalProjection</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Decals.html">rhino3dm.Decals</a></li>
@@ -139,8 +141,12 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmInstanceDefinitionTableIter.html">rhino3dm.File3dmInstanceDefinitionTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTable.html">rhino3dm.File3dmLayerTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLayerTableIter.html">rhino3dm.File3dmLayerTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTable.html">rhino3dm.File3dmLightTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmLightTableIter.html">rhino3dm.File3dmLightTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTable.html">rhino3dm.File3dmLinetypeTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmLinetypeTableIter.html">rhino3dm.File3dmLinetypeTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTable.html">rhino3dm.File3dmMarkupTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmMarkupTableIter.html">rhino3dm.File3dmMarkupTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTable.html">rhino3dm.File3dmMaterialTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMaterialTableIter.html">rhino3dm.File3dmMaterialTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmMeshModifiers.html">rhino3dm.File3dmMeshModifiers</a></li>
@@ -161,6 +167,8 @@
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexture.html">rhino3dm.File3dmRenderTexture</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTextures.html">rhino3dm.File3dmRenderTextures</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmRenderTexturesIter.html">rhino3dm.File3dmRenderTexturesIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTable.html">rhino3dm.File3dmSectionStyleTable</a></li>
+<li class="toctree-l4"><a class="reference internal" href="File3dmSectionStyleTableIter.html">rhino3dm.File3dmSectionStyleTableIter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmSettings.html">rhino3dm.File3dmSettings</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmShutLining.html">rhino3dm.File3dmShutLining</a></li>
 <li class="toctree-l4"><a class="reference internal" href="File3dmStringTable.html">rhino3dm.File3dmStringTable</a></li>
@@ -187,6 +195,7 @@
 <li class="toctree-l4"><a class="reference internal" href="KnotStyle.html">rhino3dm.KnotStyle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Layer.html">rhino3dm.Layer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Leader.html">rhino3dm.Leader</a></li>
+<li class="toctree-l4"><a class="reference internal" href="LengthUnit.html">rhino3dm.LengthUnit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Light.html">rhino3dm.Light</a></li>
 <li class="toctree-l4"><a class="reference internal" href="LightStyle.html">rhino3dm.LightStyle</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">rhino3dm.Line</a></li>
@@ -201,6 +210,7 @@
 <li class="toctree-l4"><a class="reference internal" href="Linetype.html">rhino3dm.Linetype</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTable.html">rhino3dm.ManifestTable</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ManifestTableIter.html">rhino3dm.ManifestTableIter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Markup.html">rhino3dm.Markup</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Material.html">rhino3dm.Material</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Mesh.html">rhino3dm.Mesh</a></li>
 <li class="toctree-l4"><a class="reference internal" href="MeshFace.html">rhino3dm.MeshFace</a></li>
@@ -230,6 +240,7 @@
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotColorSource.html">rhino3dm.ObjectPlotColorSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectPlotWeightSource.html">rhino3dm.ObjectPlotWeightSource</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectSectionAttributesSource.html">rhino3dm.ObjectSectionAttributesSource</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ObjectSectionFillRule.html">rhino3dm.ObjectSectionFillRule</a></li>
 <li class="toctree-l4"><a class="reference internal" href="ObjectType.html">rhino3dm.ObjectType</a></li>
 <li class="toctree-l4"><a class="reference internal" href="OrdinateDimension.html">rhino3dm.OrdinateDimension</a></li>
 <li class="toctree-l4"><a class="reference internal" href="PageSettings.html">rhino3dm.PageSettings</a></li>
@@ -261,7 +272,11 @@
 <li class="toctree-l4"><a class="reference internal" href="RevSurface.html">rhino3dm.RevSurface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="RhinoMath.html">rhino3dm.RhinoMath</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SafeFrame.html">rhino3dm.SafeFrame</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionBackgroundFillMode.html">rhino3dm.SectionBackgroundFillMode</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SectionLabelStyle.html">rhino3dm.SectionLabelStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="SectionStyle.html">rhino3dm.SectionStyle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Shapes.html">rhino3dm.Shapes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Sizes.html">rhino3dm.Sizes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Skylight.html">rhino3dm.Skylight</a></li>
 <li class="toctree-l4"><a class="reference internal" href="Sphere.html">rhino3dm.Sphere</a></li>
 <li class="toctree-l4"><a class="reference internal" href="SphereSphereIntersection.html">rhino3dm.SphereSphereIntersection</a></li>
@@ -478,6 +493,25 @@
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="Line.IsFartherThan">
+<span class="sig-name descname"><span class="pre">IsFartherThan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">testPoint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#Line.IsFartherThan" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">IsFartherThan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">testLine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#Line" title="Line"><span class="pre">Line</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span></dt>
+<dd><p>Quickly determines if the shortest distance from this line as a finite segment to another finite segment is greater than a given distance. This is faster than comparing the result of <code class="docutils literal notranslate"><span class="pre">MinimumDistanceTo</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>distance</strong> – The distance to test against. Must be greater than zero.</p></li>
+<li><p><strong>testLine</strong> – A line to test.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the shortest distance from this line to testLine is greater than distance.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="Line.MaximumDistanceTo">
 <span class="sig-name descname"><span class="pre">MaximumDistanceTo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">testPoint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="Point3d.html#Point3d" title="Point3d"><span class="pre">Point3d</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#Line.MaximumDistanceTo" title="Link to this definition"></a></dt>
 <dt class="sig sig-object py">
@@ -566,10 +600,15 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="Line.TryGetPlane">
 <span class="sig-name descname"><span class="pre">TryGetPlane</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="Plane.html#Plane" title="Plane"><span class="pre">Plane</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#Line.TryGetPlane" title="Link to this definition"></a></dt>
-<dd><p>Gets a plane that contains the line. The origin of the plane is at the start of the line. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.</p>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">TryGetPlane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="Plane.html#Plane" title="Plane"><span class="pre">Plane</span></a><span class="p"><span class="pre">]</span></span></span></span></dt>
+<dd><p>Gets a plane that contains the line. The origin of the plane is at the start of the line. The distance from the end of the line to the plane is less than or equal to tolerance. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>true on success.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tolerance</strong> – Direction vector coordinates with an absolute value less than or equal to tolerance are treated as zero when choosing a world-aligned plane.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if a coordinate of the line’s direction vector is larger than tolerance.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -620,6 +659,12 @@
 <dt class="sig sig-object py" id="Line.Length">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Length</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#Line.Length" title="Link to this definition"></a></dt>
 <dd><p>Gets or sets the length of this line segment. Note that a negative length will invert the line segment without making the actual length negative. The line From point will remain fixed when a new Length is set.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="Line.MaximumCoordinate">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">MaximumCoordinate</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#Line.MaximumCoordinate" title="Link to this definition"></a></dt>
+<dd><p>Gets the largest absolute value of any valid coordinate of the From and To points, or <code class="docutils literal notranslate"><span class="pre">RhinoMath.UnsetValue</span></code> if no coordinate is valid.</p>
 </dd></dl>
 
 <dl class="py property">

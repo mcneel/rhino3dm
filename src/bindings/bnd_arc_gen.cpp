@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -26,6 +27,7 @@
 #include "bnd_transform_gen.h"
 #include "bnd_vector2d_gen.h"
 #include "bnd_vector3d_gen.h"
+#include "bnd_decalcreateparams_gen.h"
 #include "bnd_plane_gen.h"
 #include "bnd_arc_gen.h"
 #include "bnd_box_gen.h"
@@ -169,6 +171,11 @@ void BND_Arc::set_Center(BND_Point3d value)
   (m_plane).set_Origin(value);
 }
 
+BND_Vector3d BND_Arc::Normal() const
+{
+  return (m_plane).ZAxis();
+}
+
 double BND_Arc::Circumference() const
 {
   return std::abs(2.0 * 3.14159265358979323846 * m_radius);
@@ -192,6 +199,30 @@ BND_Point3d BND_Arc::MidPoint() const
 BND_Point3d BND_Arc::EndPoint() const
 {
   return PointAt(m_angle.get_Item(1));
+}
+
+double BND_Arc::SectorArea()
+{
+  return ON_Arc_SectorArea(RH3DM_Ptr(this));
+}
+
+BND_Point3d BND_Arc::SectorAreaCentroid()
+{
+  BND_Point3d rc = BND_Point3d::Unset();
+  ON_Arc_SectorAreaCentroid(RH3DM_Ptr(this), RH3DM_Ptr(&rc));
+  return rc;
+}
+
+double BND_Arc::SegmentArea()
+{
+  return ON_Arc_SegmentArea(RH3DM_Ptr(this));
+}
+
+BND_Point3d BND_Arc::SegmentAreaCentroid()
+{
+  BND_Point3d rc = BND_Point3d::Unset();
+  ON_Arc_SegmentAreaCentroid(RH3DM_Ptr(this), RH3DM_Ptr(&rc));
+  return rc;
 }
 
 BND_Interval BND_Arc::AngleDomain() const
@@ -316,6 +347,12 @@ BND_Vector3d BND_Arc::TangentAt(double t) const
   return (circ).TangentAt(t);
 }
 
+BND_Vector3d BND_Arc::DerivativeAt(int derivative, double t) const
+{
+  BND_Circle circle = BND_Circle(m_plane, m_radius);
+  return (circle).DerivativeAt(derivative, t);
+}
+
 double BND_Arc::ClosestParameter(BND_Point3d testPoint)
 {
   double t = 0;
@@ -328,6 +365,17 @@ BND_Point3d BND_Arc::ClosestPoint(BND_Point3d testPoint)
   return (RH3DM_RhinoMath::IsValidDouble(t) ? PointAt(t) : BND_Point3d::Unset());
 }
 
+bool BND_Arc::IsLinear(double tolerance)
+{
+  return ON_Arc_IsLinear(RH3DM_Ptr(this), tolerance);
+}
+
+bool BND_Arc::IsInPlane(BND_Plane plane, double tolerance) const
+{
+  BND_Circle circle = BND_Circle(m_plane, m_radius);
+  return (circle).IsInPlane(plane, tolerance);
+}
+
 void BND_Arc::Reverse()
 {
   (m_angle).Reverse();
@@ -338,6 +386,31 @@ void BND_Arc::Reverse()
 bool BND_Arc::Transform(BND_Transform xform)
 {
   return ON_Arc_Transform(RH3DM_Ptr(this), RH3DM_Ptr(&xform));
+}
+
+bool BND_Arc::Rotate(double sinAngle, double cosAngle, BND_Vector3d axis)
+{
+  return (m_plane).Rotate(sinAngle, cosAngle, axis);
+}
+
+bool BND_Arc::Rotate(double sinAngle, double cosAngle, BND_Vector3d axis, BND_Point3d point)
+{
+  return (m_plane).Rotate(sinAngle, cosAngle, axis, point);
+}
+
+bool BND_Arc::Rotate(double angle, BND_Vector3d axis)
+{
+  return (m_plane).Rotate(angle, axis);
+}
+
+bool BND_Arc::Rotate(double angle, BND_Vector3d axis, BND_Point3d point)
+{
+  return (m_plane).Rotate(angle, axis, point);
+}
+
+bool BND_Arc::Translate(BND_Vector3d delta)
+{
+  return (m_plane).Translate(delta);
 }
 
 bool BND_Arc::EpsilonEquals(BND_Arc other, double epsilon) const
@@ -367,11 +440,16 @@ void initGenArc(rh3dmpymodule& m)
       .def_prop_rw("Radius", [](BND_Arc& s) { return s.Radius(); }, [](BND_Arc& s, double v) { s.set_Radius(v); })
       .def_prop_rw("Diameter", [](BND_Arc& s) { return s.Diameter(); }, [](BND_Arc& s, double v) { s.set_Diameter(v); })
       .def_prop_rw("Center", [](BND_Arc& s) { return s.Center(); }, [](BND_Arc& s, BND_Point3d v) { s.set_Center(v); })
+      .def_prop_ro("Normal", [](BND_Arc& s) { return s.Normal(); })
       .def_prop_ro("Circumference", [](BND_Arc& s) { return s.Circumference(); })
       .def_prop_ro("Length", [](BND_Arc& s) { return s.Length(); })
       .def_prop_ro("StartPoint", [](BND_Arc& s) { return s.StartPoint(); })
       .def_prop_ro("MidPoint", [](BND_Arc& s) { return s.MidPoint(); })
       .def_prop_ro("EndPoint", [](BND_Arc& s) { return s.EndPoint(); })
+      .def_prop_ro("SectorArea", [](BND_Arc& s) { return s.SectorArea(); })
+      .def_prop_ro("SectorAreaCentroid", [](BND_Arc& s) { return s.SectorAreaCentroid(); })
+      .def_prop_ro("SegmentArea", [](BND_Arc& s) { return s.SegmentArea(); })
+      .def_prop_ro("SegmentAreaCentroid", [](BND_Arc& s) { return s.SegmentAreaCentroid(); })
       .def_prop_rw("AngleDomain", [](BND_Arc& s) { return s.AngleDomain(); }, [](BND_Arc& s, BND_Interval v) { s.set_AngleDomain(v); })
       .def_prop_rw("StartAngle", [](BND_Arc& s) { return s.StartAngle(); }, [](BND_Arc& s, double v) { s.set_StartAngle(v); })
       .def_prop_rw("EndAngle", [](BND_Arc& s) { return s.EndAngle(); }, [](BND_Arc& s, double v) { s.set_EndAngle(v); })
@@ -386,10 +464,18 @@ void initGenArc(rh3dmpymodule& m)
       .def("BoundingBox", [](BND_Arc& self) { return self.BoundingBox(); })
       .def("PointAt", [](BND_Arc& self, double t) { return self.PointAt(t); }, py::arg("t"))
       .def("TangentAt", [](BND_Arc& self, double t) { return self.TangentAt(t); }, py::arg("t"))
+      .def("DerivativeAt", [](BND_Arc& self, int derivative, double t) { return self.DerivativeAt(derivative, t); }, py::arg("derivative"), py::arg("t"))
       .def("ClosestParameter", [](BND_Arc& self, BND_Point3d testPoint) { return self.ClosestParameter(testPoint); }, py::arg("testPoint"))
       .def("ClosestPoint", [](BND_Arc& self, BND_Point3d testPoint) { return self.ClosestPoint(testPoint); }, py::arg("testPoint"))
+      .def("IsLinear", [](BND_Arc& self, double tolerance) { return self.IsLinear(tolerance); }, py::arg("tolerance"))
+      .def("IsInPlane", [](BND_Arc& self, BND_Plane plane, double tolerance) { return self.IsInPlane(plane, tolerance); }, py::arg("plane"), py::arg("tolerance"))
       .def("Reverse", [](BND_Arc& self) { return self.Reverse(); })
       .def("Transform", [](BND_Arc& self, BND_Transform xform) { return self.Transform(xform); }, py::arg("xform"))
+      .def("Rotate", [](BND_Arc& self, double sinAngle, double cosAngle, BND_Vector3d axis) { return self.Rotate(sinAngle, cosAngle, axis); }, py::arg("sinAngle"), py::arg("cosAngle"), py::arg("axis"))
+      .def("Rotate", [](BND_Arc& self, double sinAngle, double cosAngle, BND_Vector3d axis, BND_Point3d point) { return self.Rotate(sinAngle, cosAngle, axis, point); }, py::arg("sinAngle"), py::arg("cosAngle"), py::arg("axis"), py::arg("point"))
+      .def("Rotate", [](BND_Arc& self, double angle, BND_Vector3d axis) { return self.Rotate(angle, axis); }, py::arg("angle"), py::arg("axis"))
+      .def("Rotate", [](BND_Arc& self, double angle, BND_Vector3d axis, BND_Point3d point) { return self.Rotate(angle, axis, point); }, py::arg("angle"), py::arg("axis"), py::arg("point"))
+      .def("Translate", [](BND_Arc& self, BND_Vector3d delta) { return self.Translate(delta); }, py::arg("delta"))
       .def("EpsilonEquals", [](BND_Arc& self, BND_Arc other, double epsilon) { return self.EpsilonEquals(other, epsilon); }, py::arg("other"), py::arg("epsilon"))
       .def("ToNurbsCurve", [](BND_Arc& self) { return BND_NurbsCurve::Gen_CreateFromArc(self); })
       .def("__repr__", [](const BND_Arc& v) { return py::str("Arc({}, {}, {})").format(v.m_plane, v.m_radius, v.m_angle); });
@@ -424,11 +510,16 @@ void initGenArc(void)
       .class_function("isCircle", optional_override([](BND_Arc a0) { return a0.IsCircle(); }))
       .class_function("diameter", optional_override([](BND_Arc a0) { return a0.Diameter(); }))
       .class_function("center", optional_override([](BND_Arc a0) { return a0.Center(); }))
+      .class_function("normal", optional_override([](BND_Arc a0) { return a0.Normal(); }))
       .class_function("circumference", optional_override([](BND_Arc a0) { return a0.Circumference(); }))
       .class_function("Length", optional_override([](BND_Arc a0) { return a0.Length(); }))
       .class_function("startPoint", optional_override([](BND_Arc a0) { return a0.StartPoint(); }))
       .class_function("midPoint", optional_override([](BND_Arc a0) { return a0.MidPoint(); }))
       .class_function("endPoint", optional_override([](BND_Arc a0) { return a0.EndPoint(); }))
+      .class_function("sectorArea", optional_override([](BND_Arc a0) { return a0.SectorArea(); }))
+      .class_function("sectorAreaCentroid", optional_override([](BND_Arc a0) { return a0.SectorAreaCentroid(); }))
+      .class_function("segmentArea", optional_override([](BND_Arc a0) { return a0.SegmentArea(); }))
+      .class_function("segmentAreaCentroid", optional_override([](BND_Arc a0) { return a0.SegmentAreaCentroid(); }))
       .class_function("startAngle", optional_override([](BND_Arc a0) { return a0.StartAngle(); }))
       .class_function("endAngle", optional_override([](BND_Arc a0) { return a0.EndAngle(); }))
       .class_function("angle", optional_override([](BND_Arc a0) { return a0.Angle(); }))
@@ -440,10 +531,20 @@ void initGenArc(void)
       .class_function("boundingBox", optional_override([](BND_Arc a0) { return a0.BoundingBox(); }))
       .class_function("pointAt", optional_override([](BND_Arc a0, double a1) { return a0.PointAt(a1); }))
       .class_function("tangentAt", optional_override([](BND_Arc a0, double a1) { return a0.TangentAt(a1); }))
+      .class_function("derivativeAt", optional_override([](BND_Arc a0, int a1, double a2) { return a0.DerivativeAt(a1, a2); }))
       .class_function("closestParameter", optional_override([](BND_Arc a0, BND_Point3d a1) { return a0.ClosestParameter(a1); }))
       .class_function("closestPoint", optional_override([](BND_Arc a0, BND_Point3d a1) { return a0.ClosestPoint(a1); }))
+      .class_function("isLinear", optional_override([](BND_Arc a0, double a1) { return a0.IsLinear(a1); }))
+      .class_function("isInPlane", optional_override([](BND_Arc a0, BND_Plane a1, double a2) { return a0.IsInPlane(a1, a2); }))
       .class_function("reverse", optional_override([](emscripten::val v0) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); a0.Reverse(); RH3DM_JsAssign(v0, a0); return emscripten::val::undefined(); }))
       .class_function("transform", optional_override([](BND_Arc a0, BND_Transform a1) { return a0.Transform(a1); }))
+      .class_function("rotate", optional_override([](emscripten::val v0, emscripten::val v1, emscripten::val v2, emscripten::val v3) -> emscripten::val {
+        if (RH3DM_JsHasFields(v0, "Plane,Radius,AngleDomain") && v1.isNumber() && v2.isNumber() && RH3DM_JsHasFields(v3, "Z#")) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); double a1 = RH3DM_JsAs<double>(v1); double a2 = RH3DM_JsAs<double>(v2); BND_Vector3d a3 = RH3DM_JsAs<BND_Vector3d>(v3); return RH3DM_JsVal([&]() { auto r = a0.Rotate(a1, a2, a3); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }()); }
+        if (RH3DM_JsHasFields(v0, "Plane,Radius,AngleDomain") && v1.isNumber() && RH3DM_JsHasFields(v2, "Z#") && RH3DM_JsHasFields(v3, "Z#")) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); double a1 = RH3DM_JsAs<double>(v1); BND_Vector3d a2 = RH3DM_JsAs<BND_Vector3d>(v2); BND_Point3d a3 = RH3DM_JsAs<BND_Point3d>(v3); return RH3DM_JsVal([&]() { auto r = a0.Rotate(a1, a2, a3); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }()); }
+        throw std::invalid_argument("Arc.rotate: no overload matches the arguments"); }))
+      .class_function("rotate", optional_override([](emscripten::val v0, double a1, double a2, BND_Vector3d a3, BND_Point3d a4) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); auto r = a0.Rotate(a1, a2, a3, a4); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }))
+      .class_function("rotate", optional_override([](emscripten::val v0, double a1, BND_Vector3d a2) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); auto r = a0.Rotate(a1, a2); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }))
+      .class_function("translate", optional_override([](emscripten::val v0, BND_Vector3d a1) { BND_Arc a0 = RH3DM_JsAs<BND_Arc>(v0); auto r = a0.Translate(a1); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }))
       .class_function("epsilonEquals", optional_override([](BND_Arc a0, BND_Arc a1, double a2) { return a0.EpsilonEquals(a1, a2); }))
       .class_function("toNurbsCurve", optional_override([](BND_Arc a0) { return BND_NurbsCurve::Gen_CreateFromArc(a0); }), allow_raw_pointers());
 }

@@ -1,0 +1,31 @@
+rhino3dm.SectionBackgroundFillMode
+==================================
+
+.. py:class:: rhino3dm.SectionBackgroundFillMode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Defines how a background fill is applied to a section
+
+
+   .. py:attribute:: None_
+      :value: 0
+
+
+      RhinoCommon's ``None`` (``SectionBackgroundFillMode.None`` is not Python syntax; ``SectionBackgroundFillMode['None']`` is the same member). Do not fill in the background of a section
+
+
+   .. py:attribute:: SolidColor
+      :value: 2
+
+
+      Use a solid color for a background fill. If BackgroundFillColor is set on this section style, then that color will be used. Otherwise, the item's color that this section style is associated will be used
+
+
+   .. py:attribute:: Viewport
+      :value: 1
+
+
+      Use the current display mode settings to determine how to apply a fill. Wireframe will not fill while shaded and rendered will fill using colors and materials matching how the object is drawn.
+

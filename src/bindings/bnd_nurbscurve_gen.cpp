@@ -226,6 +226,7 @@ void initGenNurbsCurve(void)
       .function("grevilleParameters", optional_override([](BND_NurbsCurve& self) -> emscripten::val { return RH3DM_JsArray(self.Gen_GrevilleParameters()); }), allow_raw_pointers())
       .function("grevillePoint", &BND_NurbsCurve::Gen_GrevillePoint)
       .class_function("createControlPointCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateControlPointCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
+      .class_function("createInterpolatedCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateInterpolatedCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);
 }

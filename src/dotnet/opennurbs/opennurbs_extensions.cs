@@ -115,8 +115,15 @@ namespace Rhino.FileIO
     File3dmLinetypeTable m_linetype_table;
     File3dmLayerTable m_layer_table;
     File3dmGroupTable m_group_table;
+    File3dmLightTable m_light_table;
     File3dmDimStyleTable m_dimstyle_table;
     File3dmHatchPatternTable m_hatchpattern_table;
+    File3dmSectionStyleTable m_sectionstyle_table;
+    File3dmMarkupTable m_markup_table;
+    File3dmBitmapTable m_bitmap_table;
+#if RHINO_SDK
+    File3dmPageViewGroupTable m_pageviewgroup_table;
+#endif
     File3dmInstanceDefinitionTable m_instance_definition_table;
     File3dmPlugInDataTable m_userdata_table;
     File3dmViewTable m_view_table;
@@ -619,7 +626,7 @@ namespace Rhino.FileIO
         bool rc = UnsafeNativeMethods.ONX_Model_WriteFile(
           ptr_const_this,
           path,
-          options.Version,
+          options.File3dmValidVersion,
           (uint)options.RenderMeshFlags,
           (uint)options.AnalysisMeshFlags,
           options.SaveUserData,
@@ -1091,6 +1098,15 @@ namespace Rhino.FileIO
     }
 
     /// <summary>
+    /// Lights in this file.
+    /// </summary>
+    /// <since>9.3</since>
+    public File3dmLightTable AllLights
+    {
+      get { return m_light_table ?? (m_light_table = new File3dmLightTable(this)); }
+    }
+
+    /// <summary>
     /// Dimension Styles in this file.
     /// </summary>
     /// <since>5.0</since>
@@ -1127,6 +1143,48 @@ namespace Rhino.FileIO
     {
       get { return m_hatchpattern_table ?? (m_hatchpattern_table = new File3dmHatchPatternTable(this)); }
     }
+
+    /// <summary>
+    /// Section styles in this file.
+    /// </summary>
+    /// <since>9.3</since>
+    public File3dmSectionStyleTable AllSectionStyles
+    {
+      get { return m_sectionstyle_table ?? (m_sectionstyle_table = new File3dmSectionStyleTable(this)); }
+    }
+
+    /// <summary>
+    /// Markups in this file. A markup's objects are in <see cref="Objects"/>, with
+    /// <see cref="ObjectAttributes.MarkupId"/> set to the markup's id.
+    /// </summary>
+    /// <example>
+    /// <code source='examples\cs\ex_readmarkups.cs' lang='cs'/>
+    /// </example>
+    /// <since>9.3</since>
+    public File3dmMarkupTable AllMarkups
+    {
+      get { return m_markup_table ?? (m_markup_table = new File3dmMarkupTable(this)); }
+    }
+
+    /// <summary>
+    /// Bitmaps (embedded image files) in this file.
+    /// </summary>
+    /// <since>9.3</since>
+    public File3dmBitmapTable AllBitmaps
+    {
+      get { return m_bitmap_table ?? (m_bitmap_table = new File3dmBitmapTable(this)); }
+    }
+
+#if RHINO_SDK
+    /// <summary>
+    /// PageView groups in this file.
+    /// </summary>
+    /// <since>9.3</since>
+    public File3dmPageViewGroupTable AllPageViewGroups
+    {
+      get { return m_pageviewgroup_table ?? (m_pageviewgroup_table = new File3dmPageViewGroupTable(this)); }
+    }
+#endif
 
     /// <summary>
     /// Instance definitions in this file.
@@ -1480,10 +1538,12 @@ namespace Rhino.FileIO
     public File3dmWriteOptions()
     {
 #if RHINO_SDK
-      Version = RhinoApp.ExeVersion;
       // It's OK not to specify a version. If it is 0,
       // then ON_BinaryArchive::CurrentArchiveVersion() is used.
       // This is here just so that previous behavior is kept unchanged in Rhino.
+      // RH-99881: early in a WIP cycle, Rhino N may still write Rhino N-1 files
+      // (OPENNURBS_CURRENT_ARCHIVE_VERSION), so never default past what openNURBS can write.
+      Version = Math.Min(RhinoApp.ExeVersion, SerializationOptions.MaxRhinoVersion);
 #endif
       SaveUserData = true;
     }
@@ -2363,13 +2423,13 @@ namespace Rhino.FileIO
       if (typeof(T) == typeof(SectionStyle))
         return ModelComponentType.SectionStyle;
 
+      if (typeof(T) == typeof(Markup))
+        return ModelComponentType.Markup;
+
 #if RHINO_SDK
       // PageViewGroup is backed by ON_PageViewGroup, which is not part of public opennurbs.
       if (typeof(T) == typeof(PageViewGroup))
         return ModelComponentType.PageViewGroup;
-
-      if (typeof(T) == typeof(Markup))
-        return ModelComponentType.Markup;
 
       if (typeof(T) == typeof(LightObject))
         return ModelComponentType.RenderLight;
@@ -2584,7 +2644,7 @@ namespace Rhino.FileIO
         throw new NotImplementedException("ModelComponentType must be a concrete type.");
 
       case ModelComponentType.Image:
-        return new BitmapEntry(index, parent);
+        return new BitmapEntry(id, parent);
 
       case ModelComponentType.RenderMaterial:
         return new Material(id, parent);
@@ -2609,6 +2669,17 @@ namespace Rhino.FileIO
 
       case ModelComponentType.HatchPattern:
         return new HatchPattern(id, parent);
+
+      case ModelComponentType.SectionStyle:
+        return new SectionStyle(id, parent);
+
+      case ModelComponentType.Markup:
+        return new Markup(id, parent);
+
+#if RHINO_SDK
+      case ModelComponentType.PageViewGroup:
+        return new PageViewGroup(id, parent);
+#endif
 
       case ModelComponentType.InstanceDefinition:
         return new InstanceDefinitionGeometry(id, parent);
@@ -2722,6 +2793,18 @@ namespace Rhino.FileIO
 #region methods
 
     /// <summary>
+    /// Finds an object, including a light, given its id. Deleted objects cannot be found by id.
+    /// </summary>
+    /// <param name="id">The id of the object to search for.</param>
+    /// <returns>The object, or null if no such object could be found.</returns>
+    /// <since>9.3</since>
+    public override File3dmObject FindId(Guid id)
+    {
+      // 23-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-87476
+      return base.FindId(id) ?? m_parent.AllLights.FindId(id);
+    }
+
+    /// <summary>
     /// Finds all File3dmObject that are in a given layer.
     /// </summary>
     /// <param name="layer">Layer to search.</param>
@@ -2776,7 +2859,9 @@ namespace Rhino.FileIO
       var list = new List<File3dmObject>();
       foreach (var obj in m_parent.Objects)
       {
-        if (obj.Attributes.GetGroupList().Contains(group_index))
+        // RH-100859 GetGroupList returns null for an object in no group
+        var groups = obj.Attributes.GetGroupList();
+        if (groups != null && groups.Contains(group_index))
           list.Add(obj);
       }
       return list.Count > 0 ? list.ToArray() : new File3dmObject[0];
@@ -2830,6 +2915,11 @@ namespace Rhino.FileIO
         case ObjectType.Annotation:
           if (item is AngularDimension ad) return AddAngularDimension(ad, attributes);
           else if (item is LinearDimension ld) return AddLinearDimension(ld, attributes);
+          else if (item is OrdinateDimension od) return AddOrdinateDimension(od, attributes);
+          else if (item is RadialDimension rd) return AddRadialDimension(rd, attributes);
+          else if (item is Centermark cm) return AddCentermark(cm, attributes);
+          else if (item is TextEntity te) return AddText(te, attributes);
+          else if (item is Leader le) return AddLeader(le, attributes);
           break;
         case ObjectType.Brep:
           return AddBrep((Brep)item, attributes);
@@ -2841,6 +2931,13 @@ namespace Rhino.FileIO
           return AddHatch((Hatch)item, attributes);
         case ObjectType.InstanceReference:
           return AddInstanceObject((InstanceReferenceGeometry)item, attributes);
+        case ObjectType.Light:
+          {
+            // 23-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-87476
+            int light_index = m_parent.AllLights.Add((Light)item, attributes);
+            File3dmObject light_object = (light_index < 0) ? null : m_parent.AllLights.FindIndex(light_index);
+            return (light_object == null) ? Guid.Empty : light_object.Id;
+          }
         case ObjectType.Mesh:
           return AddMesh((Mesh)item, attributes);
         case ObjectType.Point:
@@ -3228,6 +3325,36 @@ namespace Rhino.FileIO
       return rc;
     }
 
+    /// <summary>
+    /// Adds a centermark object to the 3dm file object table.
+    /// </summary>
+    /// <param name="centermark">Centermark object to add.</param>
+    /// <returns>A unique identifier for the object.</returns>
+    /// <since>9.3</since>
+    public Guid AddCentermark(Centermark centermark)
+    {
+      return AddCentermark(centermark, null);
+    }
+
+    /// <summary>
+    /// Adds a centermark object to the 3dm file object table.
+    /// </summary>
+    /// <param name="centermark">Centermark object to add.</param>
+    /// <param name="attributes">Attributes to apply to centermark.</param>
+    /// <returns>A unique identifier for the object.</returns>
+    /// <since>9.3</since>
+    public Guid AddCentermark(Centermark centermark, ObjectAttributes attributes)
+    {
+      IntPtr ptr_const_centermark = centermark.ConstPointer();
+      IntPtr ptr_const_atts = (null == attributes) ? IntPtr.Zero : attributes.ConstPointer();
+      IntPtr ptr_this = m_parent.NonConstPointer();
+      Guid rc = UnsafeNativeMethods.ONX_Model_ObjectTable_AddCentermark(ptr_this, ptr_const_centermark, ptr_const_atts);
+      GC.KeepAlive(centermark);
+      GC.KeepAlive(attributes);
+      GC.KeepAlive(m_parent);
+      return rc;
+    }
+
     /// <summary>Adds a line object to Rhino.</summary>
     /// <param name="from">A line start point.</param>
     /// <param name="to">A line end point.</param>
@@ -3582,6 +3709,36 @@ namespace Rhino.FileIO
     /// <summary>
     /// Adds an annotation text object to the table.
     /// </summary>
+    /// <param name="text">The text object to add.</param>
+    /// <returns>A unique identifier for the object; or <see cref="Guid.Empty"/> on failure.</returns>
+    /// <since>9.3</since>
+    public Guid AddText(TextEntity text)
+    {
+      return AddText(text, null);
+    }
+
+    /// <summary>
+    /// Adds an annotation text object to the table.
+    /// </summary>
+    /// <param name="text">The text object to add.</param>
+    /// <param name="attributes">Attributes to apply to text.</param>
+    /// <returns>A unique identifier for the object; or <see cref="Guid.Empty"/> on failure.</returns>
+    /// <since>9.3</since>
+    public Guid AddText(TextEntity text, ObjectAttributes attributes)
+    {
+      IntPtr ptr_const_text = text.ConstPointer();
+      IntPtr ptr_const_atts = (null == attributes) ? IntPtr.Zero : attributes.ConstPointer();
+      IntPtr ptr_this = m_parent.NonConstPointer();
+      Guid rc = UnsafeNativeMethods.ONX_Model_ObjectTable_AddText2(ptr_this, ptr_const_text, ptr_const_atts);
+      GC.KeepAlive(text);
+      GC.KeepAlive(attributes);
+      GC.KeepAlive(m_parent);
+      return rc;
+    }
+
+    /// <summary>
+    /// Adds an annotation text object to the table.
+    /// </summary>
     /// <param name="text">Text string.</param>
     /// <param name="plane">Plane of text.</param>
     /// <param name="height">Height of text.</param>
@@ -3756,6 +3913,36 @@ namespace Rhino.FileIO
       GC.KeepAlive(attributes);
       GC.KeepAlive(m_parent);
       GC.KeepAlive(brep);
+      return rc;
+    }
+
+    /// <summary>
+    /// Adds an annotation leader to the table.
+    /// </summary>
+    /// <param name="leader">The leader object to add.</param>
+    /// <returns>A unique identifier for the object; or <see cref="Guid.Empty"/> on failure.</returns>
+    /// <since>9.3</since>
+    public Guid AddLeader(Leader leader)
+    {
+      return AddLeader(leader, null);
+    }
+
+    /// <summary>
+    /// Adds an annotation leader to the table.
+    /// </summary>
+    /// <param name="leader">The leader object to add.</param>
+    /// <param name="attributes">Attributes to apply to leader.</param>
+    /// <returns>A unique identifier for the object; or <see cref="Guid.Empty"/> on failure.</returns>
+    /// <since>9.3</since>
+    public Guid AddLeader(Leader leader, ObjectAttributes attributes)
+    {
+      IntPtr ptr_const_leader = leader.ConstPointer();
+      IntPtr ptr_const_atts = (null == attributes) ? IntPtr.Zero : attributes.ConstPointer();
+      IntPtr ptr_this = m_parent.NonConstPointer();
+      Guid rc = UnsafeNativeMethods.ONX_Model_ObjectTable_AddLeader2(ptr_this, ptr_const_leader, ptr_const_atts);
+      GC.KeepAlive(leader);
+      GC.KeepAlive(attributes);
+      GC.KeepAlive(m_parent);
       return rc;
     }
 
@@ -3945,6 +4132,20 @@ namespace Rhino.FileIO
       bool rc = UnsafeNativeMethods.ONX_Model_ObjectTable_Delete(pThis, objectId);
       GC.KeepAlive(m_parent);
       return rc;
+    }
+
+    /// <summary>
+    /// Deletes an object, including a light, from the table.
+    /// </summary>
+    /// <param name="item">The object to delete.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.3</since>
+    public override bool Delete(File3dmObject item)
+    {
+      // 3-Dec-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-87476
+      if (item == null)
+        return false;
+      return Delete(item.Id);
     }
     /// <summary>
     /// Deletes a collection of objects from the table.
@@ -4481,7 +4682,9 @@ namespace Rhino.FileIO
       var list = new List<File3dmObject>();
       foreach (var obj in m_parent.Objects)
       {
-        if (obj.Attributes.GetGroupList().Contains(groupIndex))
+        // RH-100859 GetGroupList returns null for an object in no group
+        var groups = obj.Attributes.GetGroupList();
+        if (groups != null && groups.Contains(groupIndex))
         {
           list.Add(obj);
         }
@@ -4501,6 +4704,89 @@ namespace Rhino.FileIO
       GC.KeepAlive(m_parent);
       return index;
 
+    }
+  }
+
+  /// <summary>
+  /// Provides access to lights in the 3dm file.
+  /// </summary>
+  public class File3dmLightTable :
+    File3dmCommonComponentTable<File3dmObject>,
+    IList<File3dmObject>
+  {
+    internal File3dmLightTable(File3dm parent) : base(parent) { }
+
+    /// <summary>
+    /// Returns <see cref="ModelComponentType.RenderLight"/>.
+    /// </summary>
+    /// <since>9.3</since>
+    public override ModelComponentType ComponentType
+    {
+      get { return ModelComponentType.RenderLight; }
+    }
+
+    /// <summary>
+    /// Returns an enumerator that yields all lights in this table.
+    /// </summary>
+    /// <returns>An enumerator that yields all lights.</returns>
+    /// <since>9.3</since>
+    public override IEnumerator<File3dmObject> GetEnumerator()
+    {
+      // File3dmObject maps to ModelGeometry in ManifestTable.GetEnumerator<T>, so enumerate by type.
+      IEnumerator<ModelComponent> light_enum = m_manifest.GetEnumerator(ModelComponentType.RenderLight);
+      while (light_enum.MoveNext())
+      {
+        yield return (File3dmObject)light_enum.Current;
+      }
+    }
+
+    /// <summary>
+    /// Retrieves a light based on an index. This search type of search is discouraged.
+    /// We are moving towards using only IDs for all tables.
+    /// </summary>
+    /// <param name="index">The index to search for.</param>
+    /// <returns>A File3dmObject whose geometry is a <see cref="Light"/>, or null if none was found.</returns>
+    /// <since>9.3</since>
+    public File3dmObject FindIndex(int index)
+    {
+      return __FindIndexInternal(index);
+    }
+
+    /// <summary>
+    /// Adds a light to the light table.
+    /// </summary>
+    /// <param name="light">The light to add.</param>
+    /// <returns>
+    /// The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+    /// </returns>
+    /// <since>9.3</since>
+    public int Add(Light light)
+    {
+      return Add(light, null);
+    }
+
+    /// <summary>
+    /// Adds a light to the light table.
+    /// </summary>
+    /// <param name="light">The light to add.</param>
+    /// <param name="attributes">The attributes to link with the light, or null for default attributes.</param>
+    /// <returns>
+    /// The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+    /// </returns>
+    /// <since>9.3</since>
+    public int Add(Light light, ObjectAttributes attributes)
+    {
+      if (light == null)
+        throw new ArgumentNullException(nameof(light));
+
+      IntPtr ptr_const_light = light.ConstPointer();
+      IntPtr ptr_const_attributes = (attributes == null) ? IntPtr.Zero : attributes.ConstPointer();
+      IntPtr ptr_file3dm = m_parent.NonConstPointer();
+      int index = UnsafeNativeMethods.ONX_Model_LightTable_Add(ptr_file3dm, ptr_const_light, ptr_const_attributes);
+      GC.KeepAlive(light);
+      GC.KeepAlive(attributes);
+      GC.KeepAlive(m_parent);
+      return index;
     }
   }
 
@@ -4618,6 +4904,210 @@ namespace Rhino.FileIO
   }
 
   /// <summary>
+  /// Provides access to section style definitions in the 3dm file.
+  /// </summary>
+  public class File3dmSectionStyleTable :
+    File3dmCommonComponentTable<SectionStyle>,
+    IList<SectionStyle>
+  {
+    internal File3dmSectionStyleTable(File3dm parent) : base(parent) {}
+
+    /// <summary>
+    /// Returns <see cref="ModelComponentType.SectionStyle"/>.
+    /// </summary>
+    /// <since>9.3</since>
+    public override ModelComponentType ComponentType
+    {
+      get
+      {
+        return ModelComponentType.SectionStyle;
+      }
+    }
+
+    /// <summary>
+    /// Finds a SectionStyle given its name.
+    /// </summary>
+    /// <param name="name">The name of the SectionStyle to be searched.</param>
+    /// <returns>A SectionStyle, or null on error.</returns>
+    /// <since>9.3</since>
+    public SectionStyle FindName(string name)
+    {
+      return m_manifest.FindName<SectionStyle>(name, Guid.Empty);
+    }
+
+    /// <summary>
+    /// Finds a SectionStyle given its name hash.
+    /// </summary>
+    /// <param name="nameHash">The name hash of the SectionStyle to be searched.</param>
+    /// <returns>A SectionStyle, or null on error.</returns>
+    /// <since>9.3</since>
+    public SectionStyle FindNameHash(NameHash nameHash)
+    {
+      return m_manifest.FindNameHash<SectionStyle>(nameHash);
+    }
+
+    /// <summary>
+    /// Retrieves a SectionStyle object based on Index. This search type of search is discouraged.
+    /// We are moving towards using only IDs for all tables.
+    /// </summary>
+    /// <param name="index">The index to search for.</param>
+    /// <returns>A SectionStyle object, or null if none was found.</returns>
+    /// <since>9.3</since>
+    public SectionStyle FindIndex(int index)
+    {
+      return __FindIndexInternal(index);
+    }
+  }
+
+  /// <summary>
+  /// Provides access to bitmaps (embedded image files) in the 3dm file.
+  /// </summary>
+  public class File3dmBitmapTable :
+    File3dmCommonComponentTable<BitmapEntry>,
+    IList<BitmapEntry>
+  {
+    internal File3dmBitmapTable(File3dm parent) : base(parent) {}
+
+    /// <summary>
+    /// Returns <see cref="ModelComponentType.Image"/>.
+    /// </summary>
+    /// <since>9.3</since>
+    public override ModelComponentType ComponentType
+    {
+      get
+      {
+        return ModelComponentType.Image;
+      }
+    }
+
+    /// <summary>
+    /// Retrieves a BitmapEntry object based on Index. This search type of search is discouraged.
+    /// We are moving towards using only IDs for all tables.
+    /// </summary>
+    /// <param name="index">The index to search for.</param>
+    /// <returns>A BitmapEntry object, or null if none was found.</returns>
+    /// <since>9.3</since>
+    public BitmapEntry FindIndex(int index)
+    {
+      return __FindIndexInternal(index);
+    }
+  }
+
+#if RHINO_SDK
+  /// <summary>
+  /// Provides access to page view group definitions in the 3dm file.
+  /// </summary>
+  public class File3dmPageViewGroupTable :
+    File3dmCommonComponentTable<PageViewGroup>,
+    IList<PageViewGroup>
+  {
+    internal File3dmPageViewGroupTable(File3dm parent) : base(parent) {}
+
+    /// <summary>
+    /// Returns <see cref="ModelComponentType.PageViewGroup"/>.
+    /// </summary>
+    /// <since>9.3</since>
+    public override ModelComponentType ComponentType
+    {
+      get
+      {
+        return ModelComponentType.PageViewGroup;
+      }
+    }
+
+    /// <summary>
+    /// Finds a PageViewGroup given its name.
+    /// </summary>
+    /// <param name="name">The name of the PageViewGroup to be searched.</param>
+    /// <returns>A PageViewGroup, or null on error.</returns>
+    /// <since>9.3</since>
+    public PageViewGroup FindName(string name)
+    {
+      return m_manifest.FindName<PageViewGroup>(name, Guid.Empty);
+    }
+
+    /// <summary>
+    /// Finds a PageViewGroup given its name hash.
+    /// </summary>
+    /// <param name="nameHash">The name hash of the PageViewGroup to be searched.</param>
+    /// <returns>A PageViewGroup, or null on error.</returns>
+    /// <since>9.3</since>
+    public PageViewGroup FindNameHash(NameHash nameHash)
+    {
+      return m_manifest.FindNameHash<PageViewGroup>(nameHash);
+    }
+
+    /// <summary>
+    /// Retrieves a PageViewGroup object based on Index. This search type of search is discouraged.
+    /// We are moving towards using only IDs for all tables.
+    /// </summary>
+    /// <param name="index">The index to search for.</param>
+    /// <returns>A PageViewGroup object, or null if none was found.</returns>
+    /// <since>9.3</since>
+    public PageViewGroup FindIndex(int index)
+    {
+      return __FindIndexInternal(index);
+    }
+  }
+#endif
+
+  /// <summary>
+  /// Provides access to markups in the 3dm file.
+  /// </summary>
+  public class File3dmMarkupTable :
+    File3dmCommonComponentTable<Markup>,
+    IList<Markup>
+  {
+    internal File3dmMarkupTable(File3dm parent) : base(parent) {}
+
+    /// <summary>
+    /// Returns <see cref="ModelComponentType.Markup"/>.
+    /// </summary>
+    /// <since>9.3</since>
+    public override ModelComponentType ComponentType
+    {
+      get
+      {
+        return ModelComponentType.Markup;
+      }
+    }
+
+    /// <summary>
+    /// Finds a Markup given its name.
+    /// </summary>
+    /// <param name="name">The name of the Markup to be searched.</param>
+    /// <returns>A Markup, or null on error.</returns>
+    /// <since>9.3</since>
+    public Markup FindName(string name)
+    {
+      return m_manifest.FindName<Markup>(name, Guid.Empty);
+    }
+
+    /// <summary>
+    /// Finds a Markup given its name hash.
+    /// </summary>
+    /// <param name="nameHash">The name hash of the Markup to be searched.</param>
+    /// <returns>A Markup, or null on error.</returns>
+    /// <since>9.3</since>
+    public Markup FindNameHash(NameHash nameHash)
+    {
+      return m_manifest.FindNameHash<Markup>(nameHash);
+    }
+
+    /// <summary>
+    /// Retrieves a Markup object based on Index. This search type of search is discouraged.
+    /// We are moving towards using only IDs for all tables.
+    /// </summary>
+    /// <param name="index">The index to search for.</param>
+    /// <returns>A Markup object, or null if none was found.</returns>
+    /// <since>9.3</since>
+    public Markup FindIndex(int index)
+    {
+      return __FindIndexInternal(index);
+    }
+  }
+
+  /// <summary>
   /// Provides access to instance (block) definitions in the 3dm file.
   /// </summary>
   public class File3dmInstanceDefinitionTable :
@@ -4691,10 +5181,12 @@ namespace Rhino.FileIO
       using (SimpleArrayGeometryPointer g = new SimpleArrayGeometryPointer(geometry))
       {
         IntPtr ptr_array_attributes = UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_New();
+        var keep_alive_attributes = new List<ObjectAttributes>();
         if (attributes != null)
         {
           foreach (ObjectAttributes att in attributes)
           {
+            keep_alive_attributes.Add(att);
             IntPtr const_ptr_attributes = att.ConstPointer();
             UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Add(ptr_array_attributes, const_ptr_attributes);
           }
@@ -4705,7 +5197,7 @@ namespace Rhino.FileIO
 
         UnsafeNativeMethods.ON_SimpleArray_3dmObjectAttributes_Delete(ptr_array_attributes);
         GC.KeepAlive(geometry);
-        GC.KeepAlive(attributes);
+        GC.KeepAlive(keep_alive_attributes);
         GC.KeepAlive(m_parent);
         return rc;
       }
@@ -4774,6 +5266,52 @@ namespace Rhino.FileIO
     {
       IntPtr ptr_this = m_parent.NonConstPointer();
       int rc = UnsafeNativeMethods.ONX_Model_File3dmInstanceDefinitionTable_AddLinked(ptr_this, filename, name, description);
+      GC.KeepAlive(m_parent);
+      return rc;
+    }
+
+    /// <summary>
+    /// Modifies the source archive and update type of a linked instance definition.
+    /// The definition is modified in place, so its id, and the instance references
+    /// and nested definitions that refer to it, are preserved.
+    /// </summary>
+    /// <param name="idefIndex">The index of the instance definition to be modified.</param>
+    /// <param name="sourceArchive">The new source archive file.</param>
+    /// <param name="updateType">
+    /// Either <see cref="InstanceDefinitionUpdateType.Linked"/> or
+    /// <see cref="InstanceDefinitionUpdateType.LinkedAndEmbedded"/>. A
+    /// <see cref="InstanceDefinitionUpdateType.Linked"/> definition cannot be changed to
+    /// <see cref="InstanceDefinitionUpdateType.LinkedAndEmbedded"/>, because the file
+    /// contains no geometry to embed.
+    /// </param>
+    /// <param name="layerStyle">
+    /// The layer style to apply when <paramref name="updateType"/> is
+    /// <see cref="InstanceDefinitionUpdateType.Linked"/>. Pass
+    /// <see cref="InstanceDefinitionLayerStyle.None"/> to use the default layer style,
+    /// which is <see cref="InstanceDefinitionLayerStyle.Reference"/>.
+    /// This parameter is ignored for all other update types.
+    /// </param>
+    /// <returns>true if the definition was modified, false otherwise.</returns>
+    /// <remarks>
+    /// When a definition is changed to <see cref="InstanceDefinitionUpdateType.Linked"/>,
+    /// its embedded geometry is removed from the file, because Rhino does not save the
+    /// geometry of linked definitions. Nested linked definitions are separate entries in the
+    /// table, so modify them as well.
+    /// </remarks>
+    /// <since>9.3</since>
+    public bool ModifySourceArchive(int idefIndex, FileReference sourceArchive, InstanceDefinitionUpdateType updateType, InstanceDefinitionLayerStyle layerStyle)
+    {
+      if (sourceArchive == null)
+        throw new ArgumentNullException(nameof(sourceArchive));
+
+      IntPtr ptr_this = m_parent.NonConstPointer();
+      bool rc = UnsafeNativeMethods.ONX_Model_File3dmInstanceDefinitionTable_ModifySourceArchive(
+        ptr_this,
+        idefIndex,
+        sourceArchive.ConstPtr(),
+        (int)updateType,
+        (int)layerStyle);
+      GC.KeepAlive(sourceArchive);
       GC.KeepAlive(m_parent);
       return rc;
     }

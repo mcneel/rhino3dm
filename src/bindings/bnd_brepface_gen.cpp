@@ -39,6 +39,11 @@ class BND_Brep* BND_BrepFace::Gen_CreateExtrusion(const BND_Curve& pathCurve, bo
   return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
 }
 
+class BND_Brep* BND_BrepFace::Gen_CreateExtrusionToPoint(BND_Point3d apexPoint) const {
+  ON_Brep* rc = ON_BrepFace_BrepConeFace(RH3DM_Owner(), (int)RH3DM_Key(), RH3DM_Val(apexPoint));
+  return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
+}
+
 class BND_Brep* BND_BrepFace::Gen_DuplicateFace(bool duplicateMeshes) const {
   ON_Brep* rc = ON_Brep_DuplicateFace(RH3DM_Owner(), (int)RH3DM_Key(), duplicateMeshes);
   return rc ? RH3DM_Wrap_Brep(rc) : nullptr;
@@ -149,6 +154,7 @@ void initGenBrepFace(rh3dmpymodule& m)
       .def("AdjacentFaces", &BND_BrepFace::Gen_AdjacentFaces)
       .def("ClearMaterialChannelIndex", &BND_BrepFace::Gen_ClearMaterialChannelIndex)
       .def("CreateExtrusion", &BND_BrepFace::Gen_CreateExtrusion, py::arg("pathCurve"), py::arg("cap"))
+      .def("CreateExtrusionToPoint", &BND_BrepFace::Gen_CreateExtrusionToPoint, py::arg("apexPoint"))
       .def("DuplicateFace", &BND_BrepFace::Gen_DuplicateFace, py::arg("duplicateMeshes"))
       .def("DuplicateSurface", &BND_BrepFace::Gen_DuplicateSurface)
       .def("GetMesh", &BND_BrepFace::Gen_GetMesh, py::keep_alive<0, 1>(), py::arg("meshType").noconvert())
@@ -185,6 +191,7 @@ void initGenBrepFace(void)
       .function("adjacentFaces", &BND_BrepFace::Gen_AdjacentFaces)
       .function("clearMaterialChannelIndex", &BND_BrepFace::Gen_ClearMaterialChannelIndex)
       .function("createExtrusion", &BND_BrepFace::Gen_CreateExtrusion, allow_raw_pointers())
+      .function("createExtrusionToPoint", &BND_BrepFace::Gen_CreateExtrusionToPoint, allow_raw_pointers())
       .function("duplicateFace", &BND_BrepFace::Gen_DuplicateFace, allow_raw_pointers())
       .function("duplicateSurface", &BND_BrepFace::Gen_DuplicateSurface, allow_raw_pointers())
       .function("getMesh", &BND_BrepFace::Gen_GetMesh, allow_raw_pointers())

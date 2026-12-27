@@ -113,9 +113,7 @@ RH_C_FUNCTION void ON_V6_Annotation_GetTextString(const ON_Annotation* constAnno
         const ON_TextContent* text_content = constAnnotation->Text();
         if(nullptr != text_content)
           (*wstring) = text_content->PlatformRichTextFromRuns();
-        // Only Windows and Apple have a rich text style
-        // (ON::RichTextStyleFromCurrentPlatform), so elsewhere the runs give "";
-        // use the RTF stored with the annotation
+        // PlatformRichTextFromRuns is empty where the platform has no rich text style (Linux, WASM)
         if (wstring->IsEmpty())
           (*wstring) = constAnnotation->RichText().Array();
       }

@@ -275,9 +275,53 @@ double BND_File3dmSettings::Gen_ModelAngleToleranceDegrees() const {
   return rc;
 }
 
+BND_LengthUnit BND_File3dmSettings::Gen_ModelUnits() const {
+  BND_LengthUnit rc = BND_LengthUnit::Unset();
+  void* ptr_const_this = ((void*)(m_ptr));
+  {
+    CRhCmnStringHolder unitName;
+    RH3DM_UnitSystem unitSystem = (RH3DM_UnitSystem)255;
+    double metersPerUnit = std::numeric_limits<double>::quiet_NaN();
+    if (RH3DM_R(ON_3dmSettings_GetLengthUnits(RH3DM_IP(ptr_const_this), true, RH3DM_EnumRef(unitSystem), &metersPerUnit, RH3DM_IP(((void*)&unitName)))))
+    {
+      if (unitSystem == (RH3DM_UnitSystem)11)
+      {
+        rc = BND_LengthUnit::FromCustomUnitSystem(RH3DM_W(unitName), metersPerUnit);
+      }
+      else
+      {
+        rc = BND_LengthUnit::FromKnownUnitSystem(unitSystem);
+      }
+    }
+  }
+  return rc;
+}
+
 double BND_File3dmSettings::Gen_PageAngleToleranceDegrees() const {
   double rc = Gen_PageAngleToleranceRadians();
   rc = RH3DM_RhinoMath::ToDegrees(rc);
+  return rc;
+}
+
+BND_LengthUnit BND_File3dmSettings::Gen_PageUnits() const {
+  BND_LengthUnit rc = BND_LengthUnit::Unset();
+  void* ptr_const_this = ((void*)(m_ptr));
+  {
+    CRhCmnStringHolder unitName;
+    RH3DM_UnitSystem unitSystem = (RH3DM_UnitSystem)255;
+    double metersPerUnit = std::numeric_limits<double>::quiet_NaN();
+    if (RH3DM_R(ON_3dmSettings_GetLengthUnits(RH3DM_IP(ptr_const_this), false, RH3DM_EnumRef(unitSystem), &metersPerUnit, RH3DM_IP(((void*)&unitName)))))
+    {
+      if (unitSystem == (RH3DM_UnitSystem)11)
+      {
+        rc = BND_LengthUnit::FromCustomUnitSystem(RH3DM_W(unitName), metersPerUnit);
+      }
+      else
+      {
+        rc = BND_LengthUnit::FromKnownUnitSystem(unitSystem);
+      }
+    }
+  }
   return rc;
 }
 
@@ -286,9 +330,27 @@ void BND_File3dmSettings::Gen_set_ModelAngleToleranceDegrees(double value) {
   Gen_set_ModelAngleToleranceRadians(radians);
 }
 
+void BND_File3dmSettings::Gen_set_ModelUnits(BND_LengthUnit value) {
+  void* ptr_this = ((void*)(m_ptr));
+  double metersPerUnit;
+  auto rh3dm_a0 = RH3DM_IP(ptr_this);
+  auto rh3dm_a1 = true;
+  auto rh3dm_a2 = RH3DM_EnumArg((int)((value).ToUnitSystem(metersPerUnit)));
+  ON_3dmSettings_SetLengthUnits(rh3dm_a0, rh3dm_a1, rh3dm_a2, metersPerUnit, RH3DM_S((value).Name()).data());
+}
+
 void BND_File3dmSettings::Gen_set_PageAngleToleranceDegrees(double value) {
   double radians = RH3DM_RhinoMath::ToRadians(value);
   Gen_set_PageAngleToleranceRadians(radians);
+}
+
+void BND_File3dmSettings::Gen_set_PageUnits(BND_LengthUnit value) {
+  void* ptr_this = ((void*)(m_ptr));
+  double metersPerUnit;
+  auto rh3dm_a0 = RH3DM_IP(ptr_this);
+  auto rh3dm_a1 = false;
+  auto rh3dm_a2 = RH3DM_EnumArg((int)((value).ToUnitSystem(metersPerUnit)));
+  ON_3dmSettings_SetLengthUnits(rh3dm_a0, rh3dm_a1, rh3dm_a2, metersPerUnit, RH3DM_S((value).Name()).data());
 }
 
 #if defined(ON_PYTHON_COMPILE)
@@ -324,7 +386,9 @@ void initGenFile3dmSettings(rh3dmpymodule& m)
       .def_prop_rw("SaveTextureBitmapsInFile", &BND_File3dmSettings::Gen_SaveTextureBitmapsInFile, &BND_File3dmSettings::Gen_set_SaveTextureBitmapsInFile)
       .def_prop_ro("RenderSettings", &BND_File3dmSettings::Gen_RenderSettings, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_rw("ModelAngleToleranceDegrees", &BND_File3dmSettings::Gen_ModelAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_ModelAngleToleranceDegrees)
-      .def_prop_rw("PageAngleToleranceDegrees", &BND_File3dmSettings::Gen_PageAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_PageAngleToleranceDegrees);
+      .def_prop_rw("ModelUnits", &BND_File3dmSettings::Gen_ModelUnits, &BND_File3dmSettings::Gen_set_ModelUnits)
+      .def_prop_rw("PageAngleToleranceDegrees", &BND_File3dmSettings::Gen_PageAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_PageAngleToleranceDegrees)
+      .def_prop_rw("PageUnits", &BND_File3dmSettings::Gen_PageUnits, &BND_File3dmSettings::Gen_set_PageUnits);
 }
 #endif
 
@@ -362,6 +426,8 @@ void initGenFile3dmSettings(void)
       .property("saveTextureBitmapsInFile", &BND_File3dmSettings::Gen_SaveTextureBitmapsInFile, &BND_File3dmSettings::Gen_set_SaveTextureBitmapsInFile)
       .property("renderSettings", &BND_File3dmSettings::Gen_RenderSettings, allow_raw_pointers())
       .property("modelAngleToleranceDegrees", &BND_File3dmSettings::Gen_ModelAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_ModelAngleToleranceDegrees)
-      .property("pageAngleToleranceDegrees", &BND_File3dmSettings::Gen_PageAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_PageAngleToleranceDegrees);
+      .property("modelUnits", &BND_File3dmSettings::Gen_ModelUnits, &BND_File3dmSettings::Gen_set_ModelUnits)
+      .property("pageAngleToleranceDegrees", &BND_File3dmSettings::Gen_PageAngleToleranceDegrees, &BND_File3dmSettings::Gen_set_PageAngleToleranceDegrees)
+      .property("pageUnits", &BND_File3dmSettings::Gen_PageUnits, &BND_File3dmSettings::Gen_set_PageUnits);
 }
 #endif

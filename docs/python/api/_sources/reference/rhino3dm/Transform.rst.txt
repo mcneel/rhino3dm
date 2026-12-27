@@ -189,6 +189,17 @@ rhino3dm.Transform
 
 
 
+   .. py:method:: IsTranslationWithTolerance(zeroTolerance: float) -> bool
+
+      True if this transformation is a pure translation within tolerance.
+
+      :param zeroTolerance: An element x is "zero" if fabs(x) <= zeroTolerance, and "one" if fabs(x - 1) <= zeroTolerance.
+
+      :returns: 1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1 IsTranslation is the same as IsTranslationWithTolerance(0.0).
+      :rtype: True if the matrix is a translation
+
+
+
    .. py:method:: IsUniformlyScaled() -> bool
 
       Determines if this transform is uniformly scaled - that is, a similarity transformation that scales all directions equally and preserves angles, mapping circles to circles. This includes pure rotations, translations and mirroring.
@@ -500,6 +511,15 @@ rhino3dm.Transform
 
 
       Returns true if this is a proper rotation.
+
+
+   .. py:property:: IsTranslation
+      :type: bool
+
+
+      1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1
+
+      :type: True if this transformation is a pure translation
 
 
    .. py:property:: IsValid

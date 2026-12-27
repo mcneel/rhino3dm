@@ -23,14 +23,15 @@ test('commonObjectIsTheBaseOfGeometryAndAttributes', () => {
 })
 
 test('commonObjectMembersOfCachedTextureCoordinatesRaise', () => {
-  // CachedTextureCoordinates wraps no ON_Object, so its CommonObject members throw; its own members work
+  // CachedTextureCoordinates wraps no ON_Object: isValid checks its dimension (RH-100858), isValidWithLog and hasUserData throw
   const mesh = helpers.quadMesh(rhino)
   const I = rhino.Interval
   const tm = rhino.TextureMapping.createPlaneMapping(rhino.Plane.worldXY, new I(0, 1), new I(0, 1), new I(0, 1))
   mesh.setCachedTextureCoordinates(tm, rhino.Transform.identity)
   const tc = mesh.getCachedTextureCoordinates(tm.id)
   expect(tc.count).toBe(4)
-  for (const member of [() => tc.isValid, () => tc.isValidWithLog(), () => tc.hasUserData])
+  expect(tc.isValid).toBe(true)
+  for (const member of [() => tc.isValidWithLog(), () => tc.hasUserData])
     helpers.raises(rhino, member, /not an ON_Object/)
 })
 

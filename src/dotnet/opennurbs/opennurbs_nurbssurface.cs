@@ -133,8 +133,10 @@ namespace Rhino.Geometry
     /// <since>8.24</since>
     public bool MakeUniform(int direction)
     {
-      IntPtr ptr_const_this = ConstPointer();
-      return UnsafeNativeMethods.RHC_RhMakeNurbsSurfaceUniform(ptr_const_this, direction);
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.RHC_RhMakeNurbsSurfaceUniform(ptr_this, direction);
+      GC.KeepAlive(this);
+      return rc;
     }
 
     /// <summary>
@@ -755,6 +757,115 @@ namespace Rhino.Geometry
     {
       IntPtr ptr_this = NonConstPointer();
       bool rc = UnsafeNativeMethods.ON_NurbsSurface_IncreaseDegree(ptr_this, 1, desiredDegree);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// If this surface is closed in a direction, modifies it so that the seam is at a given parameter.
+    /// </summary>
+    /// <param name="direction">0 for the u direction, 1 for the v direction.</param>
+    /// <param name="t">
+    /// Parameter of the new seam. The surface's domain in this direction will start at t.
+    /// </param>
+    /// <returns>true on success, false if the surface is not closed in this direction or on failure.</returns>
+    /// <since>9.2</since>
+    public bool ChangeClosedSurfaceSeam(int direction, double t)
+    {
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.ON_NurbsSurface_ChangeSurfaceSeam(ptr_this, direction, t);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Moves all of the control points along one side of the surface to a single point,
+    /// collapsing that side. For a rational surface, set the weights of those control points first.
+    /// </summary>
+    /// <param name="side">
+    /// <see cref="IsoStatus.West"/>, <see cref="IsoStatus.South"/>, <see cref="IsoStatus.East"/> or <see cref="IsoStatus.North"/>.
+    /// </param>
+    /// <param name="point">
+    /// The point to collapse the side to. If <see cref="Point3d.Unset"/>, a corner is used:
+    /// south-west for South, south-east for East, north-east for North and north-west for West.
+    /// </param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool CollapseSide(IsoStatus side, Point3d point)
+    {
+      int side_index;
+      switch (side)
+      {
+        case IsoStatus.South: side_index = 0; break;
+        case IsoStatus.East: side_index = 1; break;
+        case IsoStatus.North: side_index = 2; break;
+        case IsoStatus.West: side_index = 3; break;
+        default: return false;
+      }
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.ON_NurbsSurface_CollapseSide(ptr_this, side_index, point);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Decides if it makes sense to close off this surface in a direction by moving its end
+    /// to its start, based on the start-end gap and the sizes of the isocurves.
+    /// </summary>
+    /// <param name="direction">0 for the u direction, 1 for the v direction.</param>
+    /// <param name="tolerance">
+    /// Maximum allowable distance between start and end.
+    /// If start - end gap is greater than tolerance, this function will return false.
+    /// </param>
+    /// <returns>true if the surface can be closed. Periodic and unclamped surfaces are not closable.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsClosable(int direction, double tolerance)
+    {
+      return IsClosable(direction, tolerance, 0.0, 10.0);
+    }
+
+    /// <summary>
+    /// Decides if it makes sense to close off this surface in a direction by moving its end
+    /// to its start, based on the start-end gap and the sizes of the isocurves.
+    /// </summary>
+    /// <param name="direction">0 for the u direction, 1 for the v direction.</param>
+    /// <param name="tolerance">
+    /// Maximum allowable distance between start and end.
+    /// If start - end gap is greater than tolerance, this function will return false.
+    /// </param>
+    /// <param name="minimumAbsoluteSize">
+    /// If greater than 0.0 and none of the interior sampled points of an isocurve are at
+    /// least minimumAbsoluteSize from its start, this function will return false.
+    /// </param>
+    /// <param name="minimumRelativeSize">
+    /// If greater than 1.0 and an isocurve's chord length is less than
+    /// minimumRelativeSize*gap, this function will return false.
+    /// </param>
+    /// <returns>true if the surface can be closed. Periodic and unclamped surfaces are not closable.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsClosable(int direction, double tolerance, double minimumAbsoluteSize, double minimumRelativeSize)
+    {
+      IntPtr const_ptr_this = ConstPointer();
+      bool rc = UnsafeNativeMethods.ON_NurbsSurface_IsClosable(const_ptr_this, direction, tolerance, minimumAbsoluteSize, minimumRelativeSize);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Closes this surface in a direction by moving the control points at its start and end
+    /// to their average, if they are all within tolerance of each other. The knots at both ends are clamped.
+    /// A surface that is already closed in this direction is left as is.
+    /// </summary>
+    /// <param name="direction">0 for the u direction, 1 for the v direction.</param>
+    /// <param name="tolerance">Maximum allowable distance between corresponding start and end control points.</param>
+    /// <returns>true if the surface is closed in this direction. On failure, the surface is unchanged.</returns>
+    /// <since>9.2</since>
+    public bool MakeClosed(int direction, double tolerance)
+    {
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.ON_NurbsSurface_MakeClosed(ptr_this, direction, tolerance);
       GC.KeepAlive(this);
       return rc;
     }
@@ -1568,7 +1679,7 @@ namespace Rhino.Geometry.Collections
     public bool SetPoint(int u, int v, Point3d point)
     {
       ValidateIndices(u, v);
-      IntPtr ptr_srf = m_surface.ConstPointer(); ;
+      IntPtr ptr_srf = m_surface.NonConstPointer();
       bool rc = UnsafeNativeMethods.ON_NurbsSurface_SetCV3(ptr_srf, u, v, ref point);
       GC.KeepAlive(m_surface);
       return rc;
@@ -1590,7 +1701,7 @@ namespace Rhino.Geometry.Collections
     public bool SetPoint(int u, int v, Point4d point)
     {
       ValidateIndices(u, v);
-      IntPtr ptr_srf = m_surface.ConstPointer();
+      IntPtr ptr_srf = m_surface.NonConstPointer();
       bool rc = UnsafeNativeMethods.ON_NurbsSurface_SetCV4(ptr_srf, u, v, ref point);
       GC.KeepAlive(m_surface);
       return rc;
@@ -2049,6 +2160,24 @@ namespace Rhino.Geometry.Collections
     {
       IntPtr ptr = m_surface.ConstPointer();
       int rc = UnsafeNativeMethods.ON_NurbsSurface_KnotMultiplicity(ptr, m_direction, index);
+      GC.KeepAlive(m_surface);
+      return rc;
+    }
+
+    /// <summary>
+    /// Clamp end knots. Does not modify control point locations.
+    /// </summary>
+    /// <param name="end">Surface end, in this knot list's direction, to clamp.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool ClampEnd(CurveEnd end)
+    {
+      IntPtr ptr = m_surface.NonConstPointer();
+      bool rc = true;
+      if (CurveEnd.Start == end || CurveEnd.Both == end)
+        rc = UnsafeNativeMethods.ON_NurbsSurface_GetBoolDir(ptr, NurbsSurface.idxClampStart, m_direction);
+      if (CurveEnd.End == end || CurveEnd.Both == end)
+        rc = rc && UnsafeNativeMethods.ON_NurbsSurface_GetBoolDir(ptr, NurbsSurface.idxClampEnd, m_direction);
       GC.KeepAlive(m_surface);
       return rc;
     }

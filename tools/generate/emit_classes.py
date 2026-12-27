@@ -580,7 +580,11 @@ def emit(p):
         L.append('  %sclass %s* %s(%s)%s {' % (st, target['gen'], name, sig, cq))
         L += guard_lines
         L += ['    %s' % x for x in p['locals']]
-        if p.get('wrap_cast'):
+        if p.get('wrap_copy'):
+            # `new ViewportInfo(p)`: the .NET constructor copies p (G159) -- the copy is owned
+            L.append('    const %s* rh3dm_src = %s;' % (target['on'], call))
+            L.append('    %s* rc = rh3dm_src ? (%s*)%s(rh3dm_src) : nullptr;' % (target['on'], target['on'], p['wrap_copy']))
+        elif p.get('wrap_cast'):
             # the C side returns a base pointer (ON_Object* from ON_Object_Duplicate): the
             # root's Cast, which is null for anything that is not one (G69)
             L.append('    %s* rc = %s::Cast(%s);' % (target['on'], target['on'], call))
@@ -1008,6 +1012,47 @@ def emit_class(cls, plans, has_default_ctor=False, arg_ctors=()):
     throw std::runtime_error("{cs_full}: no object");''') + '''
   }}
   {on}* RH3DM_NonConst() const {{ return RH3DM_Const(); }}{override}'''
+    elif cls['mode'] == 'pointer' and (cls.get('proxy') or {}).get('Owners'):
+        # `new ViewportInfo(viewInfo)` / `new ViewportInfo(detailView)` (G89, G159): an owned
+        # pointer, or a VIEW of one owner's sub-object resolved through that owner on every
+        # access. Writes: 'through' edits the owner (its own NonConstPointer first: a detail
+        # in a File3dmObject copies itself, as in .NET); 'cow' copies on the first write
+        pr = cls['proxy']
+        slots, ctors, const_r, nc_r, decls = [], [], [], [], []
+        for o in pr['Owners']:
+            own = BY_REG[o['Owner']]
+            oarg = C_BY_NAME[o['Resolver']]['params'][0]['type']
+            f = 'm_pv_%s' % o['Owner']
+            slots.append("  const class %s* %s = nullptr;   // a view: %s's sub-object (C# m_parent)" % (own['gen'], f, o['Parent']))
+            ctors.append('  explicit {gen}(const class %s* owner) : %s(owner) {{}}' % (own['gen'], f))
+            decls.append("  static %s RH3DM_PvOwner(const class %s* owner);   // the owner's const pointer (gen_*.cpp)" % (oarg, own['gen']))
+            const_r.append('    if (%s) p = ({on}*)%s(RH3DM_PvOwner(%s));' % (f, o['Resolver'], f))
+            if o['NonConst'] == 'through':
+                decls.append('  static %s RH3DM_PvOwnerNC(const class %s* owner);   // ... and its non-const one'
+                             % (oarg.replace('const ', ''), own['gen']))
+                nc_r.append('    if (%s) {{ {on}* p = ({on}*)%s(RH3DM_PvOwnerNC(%s)); if (p) return p; }}'
+                            % (f, o['Resolver'], f))
+        storage = ('\n'.join(['  mutable {on}* m_ptr = nullptr;'] + slots
+                             + ['  explicit {gen}({on}* owned) : m_ptr(owned) {{}}'] + ctors)
+                   + '{dctor}\n  ~{gen}() {{ delete {delete_expr}; }}{nocopy}\n'
+                   + '\n'.join(decls) + '\n'
+                   + '  // CommonObject.ConstPointer: a view whose object left its owner throws\n'
+                   + '  {on}* RH3DM_Const() const {{\n'
+                   + '    if (m_ptr) return m_ptr;\n'
+                   + '    {on}* p = nullptr;\n'
+                   + '\n'.join(const_r) + '\n'
+                   + '    if (!p) throw std::runtime_error("{cs_full}: the object is no longer in its owner");\n'
+                   + '    return p;\n'
+                   + '  }}\n'
+                   + ('  // NonConstPointer: through the owner (C# `IntPtr p = v.NonConst...Pointer(); if (p != 0) return p;`),\n'
+                      '  // else copy on write (base.NonConstPointer -> _InternalDuplicate)\n' if nc_r else
+                      '  // NonConstPointer: copy on write (NonConstOperation -> _InternalDuplicate)\n')
+                   + '  {on}* RH3DM_NonConst() const {{\n'
+                   + '    if (m_ptr) return m_ptr;\n'
+                   + ''.join(x + '\n' for x in nc_r)
+                   + '    m_ptr = ({on}*){dup}(({dup_arg}*)RH3DM_Const());   // a private copy, as in .NET\n'
+                   + '    return m_ptr;\n'
+                   + '  }}{override}')
     elif cls['mode'] == 'pointer' and (cls.get('proxy') or {}).get('Origin') == 'parent':
         # RhinoCommon `new Texture(index, material)` (G57): an owned pointer, or a VIEW
         # of (owner, index) resolved through the owner on every access; the first

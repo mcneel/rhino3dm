@@ -121,13 +121,93 @@ namespace Rhino.Render
       return IntPtr.Zero;
     }
 
+    // RH-100858 The pointer is an ON_TextureCoordinates, not an ON_Object: IsValid checks the
+    // dimension and the CommonObject members that would call ON_Object functions throw.
+
+    /// <summary>
+    /// Returns true if the coordinate dimension is 1, 2 (UV) or 3 (UVW).
+    /// </summary>
+    /// <since>9.3</since>
+    public override bool IsValid
+    {
+      get
+      {
+        int dim = Dim;
+        return dim >= 1 && dim <= 3;
+      }
+    }
+
+    /// <summary>
+    /// Cached texture coordinates cannot be serialized.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    [System.Security.Permissions.SecurityPermission(System.Security.Permissions.SecurityAction.LinkDemand, Flags = System.Security.Permissions.SecurityPermissionFlag.SerializationFormatter)]
+    public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+    {
+      throw new NotSupportedException("CachedTextureCoordinates cannot be serialized.");
+    }
+
+    /// <summary>
+    /// Not supported: cached texture coordinates cannot be serialized.
+    /// </summary>
+    /// <param name="options">Not used.</param>
+    /// <returns>Never returns.</returns>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    public new string ToJSON(FileIO.SerializationOptions options)
+    {
+      throw new NotSupportedException("CachedTextureCoordinates cannot be serialized.");
+    }
+
+    /// <summary>
+    /// Not supported: cached texture coordinates have no validity log.
+    /// </summary>
+    /// <param name="log">Not assigned.</param>
+    /// <returns>Never returns.</returns>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    public new bool IsValidWithLog(out string log)
+    {
+      throw new NotSupportedException("CachedTextureCoordinates has no validity log; use IsValid.");
+    }
+
+    /// <summary>
+    /// Not supported: cached texture coordinates cannot carry user data.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    public new bool HasUserData
+    {
+      get { throw new NotSupportedException("CachedTextureCoordinates cannot carry user data."); }
+    }
+
+    /// <summary>
+    /// Not supported: cached texture coordinates cannot carry user data.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    public new DocObjects.Custom.UserDataList UserData
+    {
+      get { throw new NotSupportedException("CachedTextureCoordinates cannot carry user data."); }
+    }
+
+#if RHINO_SDK
+    /// <summary>
+    /// Not supported: cached texture coordinates cannot carry user data.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <since>9.3</since>
+    public new Collections.ArchivableDictionary UserDictionary
+    {
+      get { throw new NotSupportedException("CachedTextureCoordinates cannot carry user data."); }
+    }
+#endif
+
     internal override IntPtr _InternalDuplicate(out bool applymempressure)
     {
-      applymempressure = false;
-      var const_pointer = ConstPointer();
-      IntPtr rc = UnsafeNativeMethods.ON_Object_Duplicate(const_pointer);
-      GC.KeepAlive(this);
-      return rc;
+      // ON_Object_Duplicate cannot copy an ON_TextureCoordinates (not an ON_Object)
+      throw new NotSupportedException("CachedTextureCoordinates cannot be duplicated.");
     }
 
     #region IList<Point3d> implementation
@@ -1298,6 +1378,17 @@ namespace Rhino.Geometry
   /// </summary>
   static class SerializableExtensions
   {
+    // SerializationInfo.GetValue throws for a missing key
+    public static bool HasKey(this SerializationInfo info, string key)
+    {
+      foreach (SerializationEntry entry in info)
+      {
+        if (entry.Name == key)
+          return true;
+      }
+      return false;
+    }
+
     public static bool GetBool(this SerializationInfo info, string key, bool defaultValue)
     {
       if (info.GetValue(key, typeof(bool)) is bool b)
@@ -1477,20 +1568,20 @@ namespace Rhino.Geometry
       info.AddValue(nameof(Tolerance), Tolerance, typeof(double));
       using (var subd = SubDDisplayParameters())
       {
-        // .NET 9+ has no BinaryFormatter (PlatformNotSupportedException, a NotSupportedException).
-        // An empty string makes the reader keep its default SubD settings.
+        // RH3DM-224 The SubD settings also go as plain values: the encoded string needs
+        // BinaryFormatter, which .NET 9+ only has with the compatibility package. Readers
+        // that predate the plain values still get the string, or "" (defaults) without it.
+        info.AddValue(SubDDisplayDensityIsAbsoluteKey, subd.DisplayDensityIsAbsolute, typeof(bool));
+        info.AddValue(SubDDisplayDensityKey, subd.DisplayDensity(SubD.Empty), typeof(uint));
         string encoded;
-        try
-        {
-          encoded = subd.ToEncodedString();
-        }
-        catch (NotSupportedException)
-        {
-          encoded = string.Empty;
-        }
+        try { encoded = subd.ToEncodedString(); }
+        catch (NotSupportedException) { encoded = string.Empty; }
         info.AddValue(nameof(SubDDisplayParameters), encoded, typeof(string));
       }
     }
+
+    const string SubDDisplayDensityIsAbsoluteKey = "SubDDisplayDensityIsAbsolute";
+    const string SubDDisplayDensityKey = "SubDDisplayDensity";
 
 
     /// <summary>
@@ -1522,10 +1613,26 @@ namespace Rhino.Geometry
       SimplePlanes = info.GetBool(nameof(SimplePlanes), SimplePlanes);
       TextureRange = (MeshingParameterTextureRange)info.GetInt(nameof(TextureRange), (int)TextureRange);
       Tolerance = info.GetDouble(nameof(Tolerance), Tolerance);
-      using (var subd = Geometry.SubDDisplayParameters.FromEncodedString(info.GetString(nameof(SubDDisplayParameters))))
+      // RH3DM-224 Prefer the plain SubD values; data from older writers only has the encoded string.
+      if (info.HasKey(SubDDisplayDensityKey) && info.HasKey(SubDDisplayDensityIsAbsoluteKey))
       {
-        if (subd != null)
+        using (var subd = new Geometry.SubDDisplayParameters())
+        {
+          uint density = info.GetUnsignedInt(SubDDisplayDensityKey, 0);
+          if (info.GetBool(SubDDisplayDensityIsAbsoluteKey, false))
+            subd.SetAbsoluteDisplayDensity(density);
+          else
+            subd.SetAdaptiveDisplayDensity(density);
           SetSubDDisplayParameters(subd);
+        }
+      }
+      else if (info.HasKey(nameof(SubDDisplayParameters)))
+      {
+        using (var subd = Geometry.SubDDisplayParameters.FromEncodedString(info.GetString(nameof(SubDDisplayParameters))))
+        {
+          if (subd != null)
+            SetSubDDisplayParameters(subd);
+        }
       }
     }
 
@@ -7581,30 +7688,39 @@ namespace Rhino.Geometry
         }
 
         IntPtr const_ptr_input_meshes = input_meshes.ConstPointer();
-        IntPtr ptr_terminator = IntPtr.Zero;
+        // ALB 2026.11.16 RH-85882 Disposes the terminator and its registration after the call.
+        ThreadTerminator terminator = null;
+        var registration = default(System.Threading.CancellationTokenRegistration);
         if (cancelToken != System.Threading.CancellationToken.None)
         {
-#pragma warning disable CA2000
-          ThreadTerminator terminator = new ThreadTerminator();
-#pragma warning restore CA2000
-          ptr_terminator = terminator.NonConstPointer();
-          cancelToken.Register(terminator.RequestCancel);
+          terminator = new ThreadTerminator();
+          registration = cancelToken.Register(terminator.RequestCancel);
         }
 
-        // David R: Because I don't know how many measurements C++ will generate, I need to make
-        //          an array big enough to contain them all. This is potentially very wasteful.
-        MeshThicknessMeasurement[] measurements = new MeshThicknessMeasurement[vertex_count];
-        // David R: Hmm, bit icky, but MethodGen translates /*ARRAY*/const ON_MESHTHICKNESS_STRUCT* into IntPtr.
-        GCHandle handle = GCHandle.Alloc(measurements, GCHandleType.Pinned);
-        IntPtr ptr_measurements = Marshal.UnsafeAddrOfPinnedArrayElement(measurements, 0);
-        int count = UnsafeNativeMethods.ON_Mesh_ThicknessProperties(const_ptr_input_meshes, ptr_terminator, maximumThickness, sharpAngle, vertex_count, ptr_measurements);
-        handle.Free();
-        if (count == 0)
-          return new MeshThicknessMeasurement[0];
+        try
+        {
+          IntPtr ptr_terminator = terminator?.NonConstPointer() ?? IntPtr.Zero;
 
-        Array.Resize(ref measurements, count);
-        GC.KeepAlive(meshes);
-        return measurements;
+          // David R: Because I don't know how many measurements C++ will generate, I need to make
+          //          an array big enough to contain them all. This is potentially very wasteful.
+          MeshThicknessMeasurement[] measurements = new MeshThicknessMeasurement[vertex_count];
+          // David R: Hmm, bit icky, but MethodGen translates /*ARRAY*/const ON_MESHTHICKNESS_STRUCT* into IntPtr.
+          GCHandle handle = GCHandle.Alloc(measurements, GCHandleType.Pinned);
+          IntPtr ptr_measurements = Marshal.UnsafeAddrOfPinnedArrayElement(measurements, 0);
+          int count = UnsafeNativeMethods.ON_Mesh_ThicknessProperties(const_ptr_input_meshes, ptr_terminator, maximumThickness, sharpAngle, vertex_count, ptr_measurements);
+          handle.Free();
+          if (count == 0)
+            return new MeshThicknessMeasurement[0];
+
+          Array.Resize(ref measurements, count);
+          GC.KeepAlive(meshes);
+          return measurements;
+        }
+        finally
+        {
+          registration.Dispose();
+          terminator?.Dispose();
+        }
       }
     }
 

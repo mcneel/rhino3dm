@@ -239,11 +239,25 @@ rhino3dm.File3dm
       Layers in this file.
 
 
+   .. py:property:: AllLights
+      :type: File3dmLightTable
+
+
+      Lights in this file.
+
+
    .. py:property:: AllLinetypes
       :type: File3dmLinetypeTable
 
 
       Linetypes in this file.
+
+
+   .. py:property:: AllMarkups
+      :type: File3dmMarkupTable
+
+
+      Markups in this file. A markup's objects are in ``Objects``, with ``ObjectAttributes.MarkupId`` set to the markup's id.
 
 
    .. py:property:: AllMaterials
@@ -265,6 +279,13 @@ rhino3dm.File3dm
 
 
       Named views in this file.
+
+
+   .. py:property:: AllSectionStyles
+      :type: File3dmSectionStyleTable
+
+
+      Section styles in this file.
 
 
    .. py:property:: AllViews

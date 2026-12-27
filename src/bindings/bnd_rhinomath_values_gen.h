@@ -25,6 +25,9 @@ struct RH3DM_RhinoMath
   static double ToDegrees(double radians);
   static bool IsValidDouble(double x);
   static bool IsValidSingle(float x);
+  static double UnitScale(RH3DM_UnitSystem from, RH3DM_UnitSystem to);
+  static double UnitScale(RH3DM_UnitSystem from, double fromMetersPerUnit, RH3DM_UnitSystem to, double toMetersPerUnit);
+  static double MetersPerUnit(RH3DM_UnitSystem units);
   static int Clamp(int value, int bound1, int bound2);
   static double Clamp(double value, double bound1, double bound2);
   static double Wrap(double value, double bound1, double bound2);

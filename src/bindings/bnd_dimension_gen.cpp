@@ -420,6 +420,16 @@ std::wstring BND_Dimension::Gen_Suffix() const {
   }
 }
 
+void BND_Dimension::Gen_UpdateDimensionText_2(const BND_DimensionStyle& style, BND_LengthUnit units) {
+  void* ptr_this = ((void*)(static_cast<ON_Dimension*>(RH3DM_NonConst())));
+  void* ptr_const_dimstyle = ([](const BND_DimensionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&style);
+  double metersPerUnit;
+  auto rh3dm_a0 = RH3DM_IP(ptr_this);
+  auto rh3dm_a1 = RH3DM_IP(ptr_const_dimstyle);
+  auto rh3dm_a2 = RH3DM_EnumArg((int)((units).ToUnitSystem(metersPerUnit)));
+  ON_V6_Dimension_UpdateDimensionText(rh3dm_a0, rh3dm_a1, rh3dm_a2, metersPerUnit);
+}
+
 void BND_Dimension::Gen_set_DimensionLineExtension(double value) {
   void* dimptr = ((void*)(static_cast<ON_Dimension*>(RH3DM_NonConst())));
   void* styleptr = (void*)RH3DM_MfPtr_m_parent_dimstyle();
@@ -525,7 +535,8 @@ void initGenDimension(rh3dmpymodule& m)
       .def_prop_rw("ForceDimensionLineBetweenExtensionLines", &BND_Dimension::Gen_ForceDimensionLineBetweenExtensionLines, &BND_Dimension::Gen_set_ForceDimensionLineBetweenExtensionLines)
       .def_prop_rw("ForceTextPosition", &BND_Dimension::Gen_ForceTextPosition, &BND_Dimension::Gen_set_ForceTextPosition, py::for_setter(py::arg("value").noconvert()))
       .def_prop_rw("Prefix", &BND_Dimension::Gen_Prefix, &BND_Dimension::Gen_set_Prefix)
-      .def_prop_rw("Suffix", &BND_Dimension::Gen_Suffix, &BND_Dimension::Gen_set_Suffix);
+      .def_prop_rw("Suffix", &BND_Dimension::Gen_Suffix, &BND_Dimension::Gen_set_Suffix)
+      .def("UpdateDimensionText", &BND_Dimension::Gen_UpdateDimensionText_2, py::arg("style"), py::arg("units"));
 }
 #endif
 
@@ -587,7 +598,10 @@ void initGenDimension(void)
       .property("prefix", &BND_Dimension::Gen_Prefix, &BND_Dimension::Gen_set_Prefix)
       .property("suffix", &BND_Dimension::Gen_Suffix, &BND_Dimension::Gen_set_Suffix)
       .function("getTextTransform", &BND_Dimension::Gen_GetTextTransform)
-      .function("updateDimensionText", &BND_Dimension::Gen_UpdateDimensionText)
+      .function("updateDimensionText", optional_override([](BND_Dimension& self, emscripten::val v0, emscripten::val v1) -> void {
+        if (v0.instanceof(emscripten::val::module_property("DimensionStyle")) && v1.instanceof(emscripten::val::module_property("UnitSystem"))) { self.Gen_UpdateDimensionText(*v0.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()), v1.as<RH3DM_UnitSystem>()); return; }
+        if (v0.instanceof(emscripten::val::module_property("DimensionStyle")) && true) { self.Gen_UpdateDimensionText_2(*v0.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()), v1.as<BND_LengthUnit>()); return; }
+        throw std::invalid_argument("Dimension.updateDimensionText: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("plainTextToRtf", &BND_AnnotationBase::Gen_PlainTextToRtf)
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);

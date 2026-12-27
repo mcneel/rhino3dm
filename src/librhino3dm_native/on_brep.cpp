@@ -297,6 +297,74 @@ RH_C_FUNCTION ON_Brep* ON_BrepFace_BrepExtrudeFace(const ON_Brep* pConstBrep, in
   return rc;
 }
 
+RH_C_FUNCTION ON_Brep* ON_Brep_BrepExtrude(const ON_Brep* pConstBrep, const ON_Curve* pConstCurve, bool bCap)
+{
+  ON_Brep* rc = nullptr;
+  if (pConstBrep && pConstCurve)
+  {
+    ON_Brep* pNewBrep = ON_Brep::New(*pConstBrep);
+    if (pNewBrep)
+    {
+      pNewBrep->DestroyMesh(ON::any_mesh);
+      if (ON_BrepExtrude(*pNewBrep, *pConstCurve, bCap))
+        rc = pNewBrep;
+      else
+        delete pNewBrep;
+    }
+  }
+  return rc;
+}
+
+RH_C_FUNCTION ON_Brep* ON_BrepLoop_BrepExtrudeLoop(const ON_Brep* pConstBrep, int loop_index, const ON_Curve* pConstCurve, bool bCap)
+{
+  ON_Brep* rc = nullptr;
+  if (pConstBrep && pConstCurve)
+  {
+    if (loop_index >= 0 && loop_index < pConstBrep->m_L.Count())
+    {
+      ON_Brep* pNewBrep = ON_Brep::New(*pConstBrep);
+      if (pNewBrep)
+      {
+        pNewBrep->DestroyMesh(ON::any_mesh);
+        int result = ON_BrepExtrudeLoop(*pNewBrep, loop_index, *pConstCurve, bCap);
+        // 0 == failure, 1 or 2 == success
+        if (0 == result)
+          delete pNewBrep;
+        else
+          rc = pNewBrep;
+      }
+    }
+  }
+  return rc;
+}
+
+RH_C_FUNCTION ON_Brep* ON_BrepFace_BrepConeFace(const ON_Brep* pConstBrep, int face_index, ON_3DPOINT_STRUCT apexPoint)
+{
+  ON_Brep* rc = nullptr;
+  if (pConstBrep)
+  {
+    if (face_index >= 0 && face_index < pConstBrep->m_F.Count())
+    {
+      ON_Brep* pNewBrep = ON_Brep::New(*pConstBrep);
+      if (pNewBrep)
+      {
+        pNewBrep->DestroyMesh(ON::any_mesh);
+        ON_3dPoint _apexPoint(apexPoint.val);
+        int result = ON_BrepConeFace(*pNewBrep, face_index, _apexPoint);
+        if (0 == result)
+          delete pNewBrep;
+        else
+        {
+          // A face with more than one loop leaves an unused apex vertex.
+          pNewBrep->Compact();
+          rc = pNewBrep;
+        }
+      }
+    }
+  }
+  return rc;
+}
+
 RH_C_FUNCTION int ON_BrepFace_SurfaceIndex(const ON_BrepFace* pConstBrepFace)
 {
   int rc = -1;

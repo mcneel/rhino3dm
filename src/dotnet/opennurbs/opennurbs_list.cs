@@ -2658,7 +2658,7 @@ namespace Rhino.Collections
     #endregion
   }
 
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // The list owns the curves it creates.
   /// <summary>
   /// Represents a list of curves.
   /// </summary>
@@ -2732,8 +2732,8 @@ namespace Rhino.Collections
     /// <since>5.0</since>
     public void Add(IEnumerable<Point3d> polyline)
     {
-      if (polyline == null) base.Add(null);
-      base.Add(new PolylineCurve(polyline));
+      // ALB 2026.11.16 RH-100378 Adds one null entry for a null polyline.
+      base.Add(polyline == null ? null : new PolylineCurve(polyline));
     }
 
     /// <summary>
@@ -2792,8 +2792,8 @@ namespace Rhino.Collections
     /// <since>5.0</since>
     public void Insert(int index, IEnumerable<Point3d> polyline)
     {
-      if (polyline == null) base.Add(null);
-      base.Add(new PolylineCurve(polyline));
+      // ALB 2026.11.16 RH-100378 Inserts at index, and only one null entry for a null polyline.
+      base.Insert(index, polyline == null ? null : new PolylineCurve(polyline));
     }
 
     /// <summary>
@@ -2804,7 +2804,8 @@ namespace Rhino.Collections
     /// <since>5.0</since>
     public void Insert(int index, Ellipse ellipse)
     {
-      base.Add(NurbsCurve.CreateFromEllipse(ellipse));
+      // ALB 2026.11.16 RH-100378 Inserts at index instead of adding at the end.
+      base.Insert(index, NurbsCurve.CreateFromEllipse(ellipse));
     }
     #endregion
 

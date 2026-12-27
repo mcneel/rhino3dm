@@ -31,6 +31,24 @@ rhino3dm.PolyCurve
 
 
 
+   .. py:method:: CloseGap(gapIndex: int) -> bool
+
+      Modifies the end of the segment before a gap, the start of the segment after it, or both, so they meet. Arc segments that need modifying are replaced with NURBS curves.
+
+      :param gapIndex: Index of the segment that starts at the gap, where 1 <= gapIndex < SegmentCount. ``FindNextGap`` returns a suitable value.
+
+      :returns: true if a modification was made and the gap is closed.
+
+
+
+   .. py:method:: CloseGaps() -> int
+
+      Finds and closes all gaps between segments. Arc segments that need modifying are replaced with NURBS curves.
+
+      :returns: The number of gaps that were closed.
+
+
+
    .. py:method:: DuplicatePolyCurve() -> PolyCurve
 
       Duplicates this polycurve.
@@ -49,6 +67,37 @@ rhino3dm.PolyCurve
 
 
 
+   .. py:method:: FindNextGap(segmentIndex: int) -> int
+
+      Searches for a gap between segments, starting after a given segment.
+
+      :param segmentIndex: The search starts by comparing the end of this segment with the start of the next segment.
+
+      :returns: The index of the segment that starts at the first gap found, or 0 if no gap was found.
+
+
+
+   .. py:method:: HasGapAt(segmentIndex: int) -> bool
+
+      Determines if there is a gap between the end of a segment and the start of the next segment.
+
+      :param segmentIndex: Index of the segment.
+
+      :returns: true if segmentIndex is valid and there is a gap after the segment.
+
+
+
+   .. py:method:: InsertSegment(index: int, curve: Curve | None) -> bool
+
+      Inserts a copy of the curve into the polycurve without changing the new segment's geometry. The polycurve's domain grows by the length of the new segment's domain.
+
+      :param index: Index the new segment will have, where 0 <= index <= SegmentCount.
+      :param curve: Segment to insert.
+
+      :returns: true on success, false on failure.
+
+
+
    .. py:method:: PolyCurveParameter(segmentIndex: int, segmentCurveParameter: float) -> float
 
       Converts a segment curve parameter to a polycurve parameter.
@@ -60,11 +109,41 @@ rhino3dm.PolyCurve
 
 
 
+   .. py:method:: Prepend(curve: Curve | None) -> bool
+
+      Prepends a copy of the curve and matches its end to the start of the polycurve. If the end of the new segment cannot be moved, the start of the polycurve is moved instead.
+
+      :param curve: Segment to prepend.
+
+      :returns: true on success, false on failure.
+
+
+
+   .. py:method:: PrependSegment(curve: Curve | None) -> bool
+
+      Prepends a copy of the curve to the polycurve without changing the new segment's geometry.
+
+      :param curve: Segment to prepend.
+
+      :returns: true on success, false on failure.
+
+
+
    .. py:method:: RemoveNesting() -> bool
 
       Explodes nested polycurve segments and reconstructs this curve from the shattered remains. The result will have not have any PolyCurves as segments but it will have identical locus and parameterization.
 
       :returns: true if any nested PolyCurve was found and absorbed, false if no PolyCurve segments could be found.
+
+
+
+   .. py:method:: RemoveSegment(index: int) -> bool
+
+      Removes a segment from the polycurve. The polycurve's domain shrinks by the length of the removed segment's domain.
+
+      :param index: Index of the segment to remove.
+
+      :returns: true on success, false if index is out of range.
 
 
 

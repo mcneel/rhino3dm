@@ -149,6 +149,11 @@ namespace Rhino.Display
     /// <since>8.0</since>
     public static bool SendToPrinter(string printerName, ViewCaptureSettings[] settings, int copies)
     {
+      return SendToPrinter(printerName, settings, copies, null);
+    }
+
+    internal static bool SendToPrinter(string printerName, ViewCaptureSettings[] settings, int copies, string outputFile)
+    {
       if (copies < 1)
         return false;
 
@@ -158,7 +163,7 @@ namespace Rhino.Display
         IntPtr ptrSetting = setting.ConstPointer();
         UnsafeNativeMethods.CRhinoPrintInfoArray_AddItem(pPrintInfoArray, ptrSetting);
       }
-      bool success = UnsafeNativeMethods.CRhinoPrintInfo_Print(printerName, pPrintInfoArray, copies);
+      bool success = UnsafeNativeMethods.CRhinoPrintInfo_Print(printerName, pPrintInfoArray, copies, outputFile);
       UnsafeNativeMethods.CRhinoPrintInfoArray_Delete(pPrintInfoArray);
       GC.KeepAlive(settings);
       return success;
@@ -743,6 +748,12 @@ namespace Rhino.Display
       double width = sourcePageView.PageWidth;
       double height = sourcePageView.PageHeight;
       var units = sourcePageView.Document.PageUnitSystem;
+      // 23 Nov 2026 S. Baer (RH-100586)
+      // Page sizes are stored in millimeters and reported unscaled when the page
+      // unit system is None. Treating None as inches made a 216x279mm layout
+      // 216x279 inches, which failed to print/preview.
+      if (UnitSystem.None == units)
+        units = UnitSystem.Millimeters;
       double scale = RhinoMath.UnitScale(units, UnitSystem.Inches);
       int width_dots = (int)(width * scale * dpi + 0.5);
       int height_dots = (int)(height * scale * dpi + 0.5);
@@ -859,6 +870,13 @@ namespace Rhino.Display
       set
       {
         _doc = value;
+        // RH-101004: a raster capture (ViewCapture.CaptureToBitmap) takes its document from
+        // the native print info, which falls back to the active document when it has none.
+        // A headless document (RhinoCore, Rhino.Inside, Rhino.Compute, RhinoDoc.CreateHeadless)
+        // is never the active document, so pass those down. Other documents keep the behavior
+        // they had.
+        if (value == null || value.IsHeadless)
+          UnsafeNativeMethods.CRhinoPrintInfo_SetDoc(_ptrPrintInfo, value != null ? value.RuntimeSerialNumber : 0);
       }
     }
 

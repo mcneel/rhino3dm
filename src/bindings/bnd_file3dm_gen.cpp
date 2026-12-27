@@ -9,7 +9,9 @@
 #include "bnd_file3dmhatchpatterntable_gen.h"
 #include "bnd_file3dminstancedefinitiontable_gen.h"
 #include "bnd_file3dmlayertable_gen.h"
+#include "bnd_file3dmlighttable_gen.h"
 #include "bnd_file3dmlinetypetable_gen.h"
+#include "bnd_file3dmmarkuptable_gen.h"
 #include "bnd_file3dmmaterialtable_gen.h"
 #include "bnd_file3dmnamedconstructionplanes_gen.h"
 #include "bnd_file3dmnotes_gen.h"
@@ -18,6 +20,7 @@
 #include "bnd_file3dmrenderenvironments_gen.h"
 #include "bnd_file3dmrendermaterials_gen.h"
 #include "bnd_file3dmrendertextures_gen.h"
+#include "bnd_file3dmsectionstyletable_gen.h"
 #include "bnd_file3dmsettings_gen.h"
 #include "bnd_file3dmstringtable_gen.h"
 #include "bnd_file3dmviewtable_gen.h"
@@ -145,7 +148,7 @@ bool BND_File3dm::Gen_Write(std::wstring path, const BND_File3dmWriteOptions* op
 BND_TUPLE BND_File3dm::Gen_WriteWithLog(std::wstring path, const BND_File3dmWriteOptions* options) const {
   const BND_File3dmWriteOptions& rh3dm_options = options ? *options : BND_File3dmWriteOptions();
   CRhCmnStringHolder holder_out;
-  bool success = ONX_Model_WriteFile(m_ptr, RH3DM_S(path).data(), rh3dm_options.Version(), (unsigned int)(rh3dm_options.RenderMeshFlags), (unsigned int)(rh3dm_options.AnalysisMeshFlags), rh3dm_options.SaveUserData(), &holder_out);
+  bool success = ONX_Model_WriteFile(m_ptr, RH3DM_S(path).data(), rh3dm_options.File3dmValidVersion(), (unsigned int)(rh3dm_options.RenderMeshFlags), (unsigned int)(rh3dm_options.AnalysisMeshFlags), rh3dm_options.SaveUserData(), &holder_out);
   BND_TUPLE rc = CreateTuple(2);
   SetTuple(rc, 0, success);
   SetTuple(rc, 1, RH3DM_W(holder_out));
@@ -172,8 +175,16 @@ BND_File3dmLayerTable* BND_File3dm::Gen_AllLayers() const {
   return new BND_File3dmLayerTable(m_ptr);
 }
 
+BND_File3dmLightTable* BND_File3dm::Gen_AllLights() const {
+  return new BND_File3dmLightTable(m_ptr);
+}
+
 BND_File3dmLinetypeTable* BND_File3dm::Gen_AllLinetypes() const {
   return new BND_File3dmLinetypeTable(m_ptr);
+}
+
+BND_File3dmMarkupTable* BND_File3dm::Gen_AllMarkups() const {
+  return new BND_File3dmMarkupTable(m_ptr);
 }
 
 BND_File3dmMaterialTable* BND_File3dm::Gen_AllMaterials() const {
@@ -186,6 +197,10 @@ BND_File3dmNamedConstructionPlanes* BND_File3dm::Gen_AllNamedConstructionPlanes(
 
 BND_File3dmViewTable* BND_File3dm::Gen_AllNamedViews() const {
   return new BND_File3dmViewTable(m_ptr, true);
+}
+
+BND_File3dmSectionStyleTable* BND_File3dm::Gen_AllSectionStyles() const {
+  return new BND_File3dmSectionStyleTable(m_ptr);
 }
 
 BND_File3dmViewTable* BND_File3dm::Gen_AllViews() const {
@@ -438,10 +453,13 @@ void initGenFile3dm(rh3dmpymodule& m)
       .def_prop_ro("AllHatchPatterns", &BND_File3dm::Gen_AllHatchPatterns, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllInstanceDefinitions", &BND_File3dm::Gen_AllInstanceDefinitions, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllLayers", &BND_File3dm::Gen_AllLayers, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
+      .def_prop_ro("AllLights", &BND_File3dm::Gen_AllLights, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllLinetypes", &BND_File3dm::Gen_AllLinetypes, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
+      .def_prop_ro("AllMarkups", &BND_File3dm::Gen_AllMarkups, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllMaterials", &BND_File3dm::Gen_AllMaterials, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllNamedConstructionPlanes", &BND_File3dm::Gen_AllNamedConstructionPlanes, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllNamedViews", &BND_File3dm::Gen_AllNamedViews, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
+      .def_prop_ro("AllSectionStyles", &BND_File3dm::Gen_AllSectionStyles, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("AllViews", &BND_File3dm::Gen_AllViews, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("DimStyles", &BND_File3dm::Gen_DimStyles, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("EmbeddedFiles", &BND_File3dm::Gen_EmbeddedFiles, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
@@ -501,10 +519,13 @@ void initGenFile3dm(void)
       .property("allHatchPatterns", &BND_File3dm::Gen_AllHatchPatterns, allow_raw_pointers())
       .property("allInstanceDefinitions", &BND_File3dm::Gen_AllInstanceDefinitions, allow_raw_pointers())
       .property("allLayers", &BND_File3dm::Gen_AllLayers, allow_raw_pointers())
+      .property("allLights", &BND_File3dm::Gen_AllLights, allow_raw_pointers())
       .property("allLinetypes", &BND_File3dm::Gen_AllLinetypes, allow_raw_pointers())
+      .property("allMarkups", &BND_File3dm::Gen_AllMarkups, allow_raw_pointers())
       .property("allMaterials", &BND_File3dm::Gen_AllMaterials, allow_raw_pointers())
       .property("allNamedConstructionPlanes", &BND_File3dm::Gen_AllNamedConstructionPlanes, allow_raw_pointers())
       .property("allNamedViews", &BND_File3dm::Gen_AllNamedViews, allow_raw_pointers())
+      .property("allSectionStyles", &BND_File3dm::Gen_AllSectionStyles, allow_raw_pointers())
       .property("allViews", &BND_File3dm::Gen_AllViews, allow_raw_pointers())
       .property("dimStyles", &BND_File3dm::Gen_DimStyles, allow_raw_pointers())
       .property("embeddedFiles", &BND_File3dm::Gen_EmbeddedFiles, allow_raw_pointers())

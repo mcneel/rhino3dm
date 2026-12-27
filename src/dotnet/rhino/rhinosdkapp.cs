@@ -1624,14 +1624,26 @@ namespace Rhino
 
 
     /// <summary>
-    /// Display UI asking the user to enter a license for the product specified by licenseId.
+    /// Display UI asking the user to enter a license for the plug-in specified by pluginId.
+    /// Works for both C++ and RhinoCommon plug-ins.
     /// </summary>
     /// <param name="pluginId">Guid identifying the plug-in that is requesting a change of license key</param>
     /// <returns>true on success, false otherwise</returns>
     /// <since>6.0</since>
     public static bool ChangeLicenseKey(Guid pluginId)
     {
-      return UnsafeNativeMethods.CRhinoApp_ChangeLicenseKey(pluginId);
+      // RH-45617: RhinoCommon plug-ins get their license from ZooClient directly and register
+      // no native license validator, so the native call can't find them. If the plug-in has
+      // called GetLicense, ask with what it passed. Otherwise use the native call as before;
+      // it loads the plug-in, whose OnLoad may call GetLicense, so if it fails, try again.
+      if (Rhino.PlugIns.LicenseUtils.ChangePlugInLicenseKey(pluginId, out bool rc))
+        return rc;
+
+      bool native_rc = UnsafeNativeMethods.CRhinoApp_ChangeLicenseKey(pluginId);
+      if (!native_rc && Rhino.PlugIns.LicenseUtils.ChangePlugInLicenseKey(pluginId, out rc))
+        return rc;
+
+      return native_rc;
     }
 
     /// <summary>

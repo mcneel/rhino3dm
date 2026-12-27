@@ -62,9 +62,9 @@ test('layerNameKeepsAccentsAndCjk', () => {
   }
 })
 
-// skipped: a name with a character outside the basic plane comes back one UTF-16 unit short per
-// such character (the native string holder sizes its UTF-16 buffer by code points)
-test.skip('layerNameKeepsCharactersOutsideTheBasicPlane', () => {
+// a name with a character outside the basic plane comes back unchanged (RH-78759, 9.3: the native
+// string holder sized its UTF-16 buffer by code points before)
+test('layerNameKeepsCharactersOutsideTheBasicPlane', () => {
   const layer = new rhino.Layer()
   for (const name of ['pair 😀 inside', '😀']) {
     layer.name = name

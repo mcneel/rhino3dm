@@ -40,15 +40,34 @@ RH_C_FUNCTION bool ON_Line_Transform( ON_Line* pLine, const ON_Xform* xform )
   return rc;
 }
 
-RH_C_FUNCTION bool ON_Line_InPlane( const ON_Line* pConstLine, ON_PLANE_STRUCT* plane )
+RH_C_FUNCTION bool ON_Line_InPlane( const ON_Line* pConstLine, ON_PLANE_STRUCT* plane, double tolerance )
 {
   bool rc = false;
   if( pConstLine && plane )
   {
     ON_Plane temp;
-    rc = pConstLine->InPlane(temp);
+    rc = pConstLine->InPlane(temp, tolerance);
     CopyToPlaneStruct(*plane, temp);
   }
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_Line_IsFartherThanPoint( const ON_Line* pConstLine, double distance, ON_3DPOINT_STRUCT point )
+{
+  bool rc = false;
+  if( pConstLine )
+  {
+    const ON_3dPoint* _point = (const ON_3dPoint*)&point;
+    rc = pConstLine->IsFartherThan(distance, *_point);
+  }
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_Line_IsFartherThanLine( const ON_Line* pConstLine, double distance, const ON_Line* pConstOtherLine )
+{
+  bool rc = false;
+  if( pConstLine && pConstOtherLine )
+    rc = pConstLine->IsFartherThan(distance, *pConstOtherLine);
   return rc;
 }
 

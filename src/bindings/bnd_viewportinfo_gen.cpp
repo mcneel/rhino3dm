@@ -2,6 +2,7 @@
 // Shaped by RhinoCommon signatures, calling the flat C layer with
 // constants and guards baked from the C# call sites (api/manifest.json).
 #include "bnd_viewportinfo_gen.h"
+#include "bnd_detailview_gen.h"
 #include "bnd_geometrybase_gen.h"
 #include "bnd_viewinfo_gen.h"
 #include "bnd_commonobject.h"
@@ -12,9 +13,24 @@ BND_ViewportInfo::BND_ViewportInfo()
 BND_ViewportInfo::BND_ViewportInfo(const BND_ViewportInfo& other)
   : m_ptr(ON_Viewport_New((const ON_Viewport*)(other.RH3DM_Const()))) {}
 
+const ON_DetailView* BND_ViewportInfo::RH3DM_PvOwner(const BND_DetailView* owner)
+{
+  return (const ON_DetailView*)owner->RH3DM_Const();
+}
+
+ON_DetailView* BND_ViewportInfo::RH3DM_PvOwnerNC(const BND_DetailView* owner)
+{
+  return (ON_DetailView*)owner->RH3DM_NonConst();
+}
+
 const ON_3dmView* BND_ViewportInfo::RH3DM_PvOwner(const BND_ViewInfo* owner)
 {
   return (const ON_3dmView*)owner->RH3DM_Val();
+}
+
+ON_3dmView* BND_ViewportInfo::RH3DM_PvOwnerNC(const BND_ViewInfo* owner)
+{
+  return (ON_3dmView*)owner->RH3DM_Val();
 }
 
 double BND_ViewportInfo::Gen_Camera35mmLensLength() const {

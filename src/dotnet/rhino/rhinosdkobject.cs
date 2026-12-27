@@ -269,6 +269,13 @@ namespace Rhino.DocObjects
             newobj.m_rhinoobject_serial_number = newObjectSerialNumber;
             newobj.m_pRhinoObject = newObjectPointer;
             doc.Objects.AddCustomObjectForTracking(newObjectSerialNumber, newobj, newObjectPointer);
+            // ALB 2026.11.16 Lets OnRhinoObjectDeleted find a duplicate that never joins the document.
+            lock (g_custom_objects_lock)
+            {
+              if (g_custom_objects == null)
+                g_custom_objects = new System.Collections.Generic.List<RhinoObject>();
+              g_custom_objects.Add(newobj);
+            }
             try
             {
               // 7 March 2013 S. Baer (RH-16792)
@@ -285,6 +292,10 @@ namespace Rhino.DocObjects
     }
 
     static System.Collections.Generic.List<RhinoObject> g_custom_objects;
+    // 23 Nov 2026 S. Baer (RH-100407)
+    // OnRhinoObjectDeleted can run on the finalizer thread (a finalizer calls
+    // CRhinoObject_Delete, which runs ~CRhCmnCustomObject), so guard the list.
+    static readonly object g_custom_objects_lock = new object();
     static System.Collections.Generic.List<Type> g_custom_object_types;
     static void RegisterCustomObjectType(Type t)
     {
@@ -338,9 +349,14 @@ namespace Rhino.DocObjects
             rhobj.RegisterPerObjectCallbacks(add == 1, ptrObject);
             if (add == 1)
             {
-              if (g_custom_objects == null)
-                g_custom_objects = new System.Collections.Generic.List<RhinoObject>();
-              g_custom_objects.Add(rhobj);
+              lock (g_custom_objects_lock)
+              {
+                if (g_custom_objects == null)
+                  g_custom_objects = new System.Collections.Generic.List<RhinoObject>();
+                // ALB 2026.11.16 A duplicate is already in the list.
+                if (!g_custom_objects.Contains(rhobj))
+                  g_custom_objects.Add(rhobj);
+              }
               rhobj.OnAddToDocument(doc);
             }
             else
@@ -440,21 +456,28 @@ namespace Rhino.DocObjects
 
     static void OnRhinoObjectDeleted(uint serialNumber)
     {
-      if (g_custom_objects != null)
+      RhinoObject rhobj = null;
+      lock (g_custom_objects_lock)
       {
+        if (g_custom_objects == null)
+          return;
         for (var i = 0; i < g_custom_objects.Count; i++)
         {
-          var rhobj = g_custom_objects[i];
-          if (rhobj != null && rhobj.m_rhinoobject_serial_number == serialNumber)
+          var item = g_custom_objects[i];
+          if (item != null && item.m_rhinoobject_serial_number == serialNumber)
           {
-            rhobj.m_pRhinoObject = IntPtr.Zero;
-            rhobj.m_rhinoobject_serial_number = 0;
-            rhobj.RegisterPerObjectCallbacks(false, IntPtr.Zero);
-            GC.SuppressFinalize(rhobj);
+            rhobj = item;
             g_custom_objects.RemoveAt(i);
-            return;
+            break;
           }
         }
+      }
+      if (rhobj != null)
+      {
+        rhobj.m_pRhinoObject = IntPtr.Zero;
+        rhobj.m_rhinoobject_serial_number = 0;
+        rhobj.RegisterPerObjectCallbacks(false, IntPtr.Zero);
+        GC.SuppressFinalize(rhobj);
       }
     }
 
@@ -529,7 +552,7 @@ namespace Rhino.DocObjects
           return custom;
       }
 
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Returned to the caller.
       var type = UnsafeNativeMethods.CRhinoRhinoObject_GetRhinoObjectType(pRhinoObject);
       if (type < 0)
         return null;
@@ -1324,6 +1347,9 @@ namespace Rhino.DocObjects
         else
           return false;
       }
+
+      if (this is DetailViewObject detail && detail.CommitViewportChanges())
+        rc = true;
 
       if (null != m_edited_material)
       {

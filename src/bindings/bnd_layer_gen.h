@@ -48,6 +48,7 @@ public:
   void Gen_DeletePerViewportVisible(BND_UUID viewportId) const;
   void Gen_DeletePlotColor() const;
   std::wstring Gen_Description() const;
+  class BND_SectionStyle* Gen_GetCustomSectionStyle() const;
   bool Gen_GetPersistentLocking() const;
   bool Gen_GetPersistentVisibility() const;
   std::wstring Gen_GetUserString(std::wstring key) const;
@@ -113,8 +114,8 @@ public:
   bool Gen_IsReference() const;
   int Gen_LayerIndex() const;
   std::wstring Gen_Name() const;
+  void Gen_SetCustomSectionStyle(const BND_SectionStyle& sectionStyle);
   bool Gen_SetUserString(std::wstring key, std::wstring value) const;
-  int Gen_SortIndex() const;
   void Gen_set_LayerIndex(int value);
   void Gen_set_Name(std::wstring value);
   bool Gen_File3dm_GetLayerPathName(ONX_Model* file, int layerIndex, std::wstring& fullName) const;

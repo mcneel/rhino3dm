@@ -50,4 +50,40 @@ public class DetailViewTests
         d.IsPerspectiveProjection = true;
         Assert.That((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), Is.EqualTo((false, true, 0.0)));
     }
+
+    // SetScale sets a parallel detail's page-to-model ratio; a perspective detail refuses it.
+    [Test]
+    public void DetailViewSetScale()
+    {
+        var d = Details(Helpers.ReadModel("layouts.3dm"))[0].Detail;
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Meters, 10, Rhino.LengthUnit.Millimeters), Is.True);
+        Assert.That(d.PageToModelRatio, Is.EqualTo(0.01));
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Inches, 1, Rhino.LengthUnit.Inches), Is.True);
+        Assert.That(d.PageToModelRatio, Is.EqualTo(1.0));
+        d.IsPerspectiveProjection = true;
+        Assert.That(d.SetScale(1, Rhino.LengthUnit.Meters, 10, Rhino.LengthUnit.Millimeters), Is.False);
+    }
+
+    // Viewport (RH-100897) is the detail's camera: parallel like the detail, and it follows the detail's projection.
+    [Test]
+    public void DetailViewViewportReadsTheDetail()
+    {
+        var found = Details(Helpers.ReadModel("layouts.3dm")).Select(x => x.Detail).ToList();
+        Assert.That(found.All(d => d.Viewport.IsParallelProjection), Is.True);
+        var d = found[0];
+        d.IsPerspectiveProjection = true;
+        Assert.That(d.Viewport.IsPerspectiveProjection, Is.True);
+    }
+
+    // Edits made through Viewport change the detail (RH-100897).
+    [Test]
+    public void DetailViewViewportEditsTheDetail()
+    {
+        var d = Details(Helpers.ReadModel("layouts.3dm"))[0].Detail;
+        var vp = d.Viewport;
+        Assert.That(vp.ChangeToPerspectiveProjection(50, true, 35), Is.True);
+        Assert.That((d.IsParallelProjection, d.IsPerspectiveProjection, d.PageToModelRatio), Is.EqualTo((false, true, 0.0)));
+        Assert.That(vp.SetCameraLocation(new Point3d(1, 2, 3)), Is.True);
+        Assert.That(d.Viewport.CameraLocation, Is.EqualTo(new Point3d(1, 2, 3)));
+    }
 }

@@ -23,6 +23,7 @@ void initGenCurveProxy(void)
   class_<BND_CurveProxy, base<BND_Curve>>("CurveProxy")
       .property("proxyCurveIsReversed", &BND_CurveProxy::Gen_ProxyCurveIsReversed)
       .class_function("createControlPointCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateControlPointCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
+      .class_function("createInterpolatedCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateInterpolatedCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);
 }

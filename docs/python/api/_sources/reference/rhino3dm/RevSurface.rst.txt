@@ -85,6 +85,16 @@ rhino3dm.RevSurface
 
 
 
+   .. py:method:: IsoArc(curveParameter: float) -> Arc
+
+      Gets the arc swept by the point on the revolute curve at a given curve parameter.
+
+      :param curveParameter: A parameter on the revolute curve.
+
+      :returns: The arc, which has zero radius if the point is on the axis of revolution, or ``Arc.Unset`` on failure.
+
+
+
    .. py:property:: Angle
       :type: Interval
 

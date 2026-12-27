@@ -710,13 +710,17 @@ namespace Rhino.Geometry
     {
       get
       {
-        var ptr = m_owner.NonConstPointer();
-        var ptr_geometry = UnsafeNativeMethods.ON_HLD_Object_Geometry(ptr, m_index);
-        if (ptr_geometry != IntPtr.Zero)
-          return GeometryBase.CreateGeometryHelper(ptr_geometry, null);
-        GC.KeepAlive(m_owner);
-        return null;
+        // ALB 2026.11.16 RH-100377 Returns a read-only wrapper; the drawing owns the geometry.
+        return GeometryBase.CreateGeometryHelper(ConstGeometryPointer(), this);
       }
+    }
+
+    internal IntPtr ConstGeometryPointer()
+    {
+      var ptr = m_owner.ConstPointer();
+      var rc = UnsafeNativeMethods.ON_HLD_Object_Geometry(ptr, m_index);
+      GC.KeepAlive(m_owner);
+      return rc;
     }
 
     /// <summary>

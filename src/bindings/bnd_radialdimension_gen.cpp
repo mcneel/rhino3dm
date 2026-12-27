@@ -194,6 +194,20 @@ bool BND_RadialDimension::Gen_GetDisplayLines_out(const BND_DimensionStyle& styl
   return rc;
 }
 
+std::wstring BND_RadialDimension::Gen_GetDistanceDisplayText_2(BND_LengthUnit units, const BND_DimensionStyle& style) const {
+  {
+    ON_wString sw;
+    auto strptr = ((void*)&sw);
+    void* dimptr = ((void*)(static_cast<ON_DimRadial*>(RH3DM_Const())));
+    void* styleptr = ([](const BND_DimensionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&style);
+    double metersPerUnit;
+    auto rh3dm_a0 = RH3DM_IP(dimptr);
+    auto rh3dm_a1 = RH3DM_EnumArg((int)((units).ToUnitSystem(metersPerUnit)));
+    ON_V6_DimRadial_GetDisplayText(rh3dm_a0, rh3dm_a1, metersPerUnit, RH3DM_IP(styleptr), RH3DM_IP(strptr));
+    return std::wstring(static_cast<const wchar_t*>(sw));
+  }
+}
+
 BND_TUPLE BND_RadialDimension::Gen_GetTextRectangle() const {
   std::vector<BND_Point3d> corners;
   bool rh3dm_r = Gen_GetTextRectangle_out(corners);
@@ -237,6 +251,7 @@ void initGenRadialDimension(rh3dmpymodule& m)
       .def_prop_rw("TextOrientation", &BND_RadialDimension::Gen_TextOrientation, &BND_RadialDimension::Gen_set_TextOrientation, py::for_setter(py::arg("value").noconvert()))
       .def_static("Create", &BND_RadialDimension::Gen_Create, py::keep_alive<0, 1>(), py::arg("dimStyle"), py::arg("dimtype").noconvert(), py::arg("plane"), py::arg("centerpoint"), py::arg("radiuspoint"), py::arg("dimlinepoint"))
       .def("GetDisplayLines", &BND_RadialDimension::Gen_GetDisplayLines, py::arg("style"), py::arg("scale"))
+      .def("GetDistanceDisplayText", &BND_RadialDimension::Gen_GetDistanceDisplayText_2, py::arg("units"), py::arg("style"))
       .def("GetTextRectangle", &BND_RadialDimension::Gen_GetTextRectangle)
       .def_prop_ro("IsDiameterDimension", &BND_RadialDimension::Gen_IsDiameterDimension);
 }
@@ -265,7 +280,10 @@ void initGenRadialDimension(void)
       .property("isDiameterDimension", &BND_RadialDimension::Gen_IsDiameterDimension)
       .function("adjustFromPoints", &BND_RadialDimension::Gen_AdjustFromPoints)
       .function("get3dPoints", &BND_RadialDimension::Gen_Get3dPoints)
-      .function("getDistanceDisplayText", &BND_RadialDimension::Gen_GetDistanceDisplayText)
+      .function("getDistanceDisplayText", optional_override([](BND_RadialDimension& self, emscripten::val v0, emscripten::val v1) -> std::wstring {
+        if (v0.instanceof(emscripten::val::module_property("UnitSystem")) && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText(v0.as<RH3DM_UnitSystem>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        if (true && v1.instanceof(emscripten::val::module_property("DimensionStyle"))) return self.Gen_GetDistanceDisplayText_2(v0.as<BND_LengthUnit>(), *v1.as<BND_DimensionStyle*>(emscripten::allow_raw_pointers()));
+        throw std::invalid_argument("RadialDimension.getDistanceDisplayText: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("create", &BND_RadialDimension::Gen_Create, allow_raw_pointers())
       .function("getDisplayLines", &BND_RadialDimension::Gen_GetDisplayLines)
       .function("getTextRectangle", &BND_RadialDimension::Gen_GetTextRectangle)

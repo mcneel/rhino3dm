@@ -1630,6 +1630,21 @@ RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddRadialDimension(ONX_Model* pModel
   return Internal_ONX_Model_AddModelGeometry(pModel, pConstDimension, pConstAttributes);
 }
 
+RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddCentermark(ONX_Model* pModel, const ON_Centermark* pConstCentermark, const ON_3dmObjectAttributes* pConstAttributes)
+{
+  return Internal_ONX_Model_AddModelGeometry(pModel, pConstCentermark, pConstAttributes);
+}
+
+RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddText2(ONX_Model* pModel, const ON_Text* pConstText, const ON_3dmObjectAttributes* pConstAttributes)
+{
+  return Internal_ONX_Model_AddModelGeometry(pModel, pConstText, pConstAttributes);
+}
+
+RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddLeader2(ONX_Model* pModel, const ON_Leader* pConstLeader, const ON_3dmObjectAttributes* pConstAttributes)
+{
+  return Internal_ONX_Model_AddModelGeometry(pModel, pConstLeader, pConstAttributes);
+}
+
 
 RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddLine( ONX_Model* pModel, ON_3DPOINT_STRUCT pt0, ON_3DPOINT_STRUCT pt1, const ON_3dmObjectAttributes* pConstAttributes )
 {
@@ -1875,6 +1890,72 @@ RH_C_FUNCTION int ONX_Model_File3dmInstanceDefinitionTable_AddLinked(
   return rc;
 }
 
+// 22-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-96696
+RH_C_FUNCTION bool ONX_Model_File3dmInstanceDefinitionTable_ModifySourceArchive(
+  ONX_Model* pModel,
+  int idefIndex,
+  const ON_FileReference* pConstSourceArchive,
+  int updateType,
+  int layerStyle
+)
+{
+  if (nullptr == pModel || nullptr == pConstSourceArchive)
+    return false;
+
+  // An empty reference makes SetLinkedFileReference() clear the link and return true.
+  if (pConstSourceArchive->FullPath().IsEmpty() && pConstSourceArchive->RelativePath().IsEmpty())
+    return false;
+
+  // InstanceDefinitionUpdateType values. Static is not supported.
+  const int LINKEDANDEMBEDDED = 2;
+  const int LINKED = 3;
+  ON_InstanceDefinition::IDEF_UPDATE_TYPE idef_type = ON_InstanceDefinition::IDEF_UPDATE_TYPE::Unset;
+  if (LINKEDANDEMBEDDED == updateType)
+    idef_type = ON_InstanceDefinition::IDEF_UPDATE_TYPE::LinkedAndEmbedded;
+  else if (LINKED == updateType)
+    idef_type = ON_InstanceDefinition::IDEF_UPDATE_TYPE::Linked;
+  else
+    return false;
+
+  const ON_ModelComponentReference& idef_component_ref = pModel->ComponentFromIndex(ON_ModelComponent::Type::InstanceDefinition, idefIndex);
+  if (idef_component_ref.IsEmpty())
+    return false;
+
+  // Modify in place so the id, and every instance reference to it, is preserved.
+  ON_InstanceDefinition* idef = const_cast<ON_InstanceDefinition*>(ON_InstanceDefinition::Cast(idef_component_ref.ModelComponent()));
+  if (nullptr == idef)
+    return false;
+
+  const bool bWasLinked = (ON_InstanceDefinition::IDEF_UPDATE_TYPE::Linked == idef->InstanceDefinitionType());
+
+  // A Linked definition has no embedded geometry, and Rhino does not refill a
+  // LinkedAndEmbedded definition from its source archive on open.
+  if (bWasLinked && ON_InstanceDefinition::IDEF_UPDATE_TYPE::LinkedAndEmbedded == idef_type)
+    return false;
+
+  if (!idef->SetLinkedFileReference(idef_type, *pConstSourceArchive))
+    return false;
+
+  // SetLinkedFileReference() defaults the layer style to Reference. InstanceDefinitionLayerStyle
+  // and ON_InstanceDefinition::eLinkedComponentAppearance share the same values.
+  const ON_InstanceDefinition::eLinkedComponentAppearance appearance
+    = ON_InstanceDefinition::LinkedComponentAppearanceFromUnsigned((unsigned int)layerStyle);
+  if (ON_InstanceDefinition::IDEF_UPDATE_TYPE::Linked == idef_type
+    && ON_InstanceDefinition::eLinkedComponentAppearance::Unset != appearance)
+    idef->SetLinkedComponentAppearance(appearance);
+
+  // Rhino never saves the geometry of a Linked definition, so remove what was embedded.
+  if (ON_InstanceDefinition::IDEF_UPDATE_TYPE::Linked == idef_type && !bWasLinked)
+  {
+    const ON_SimpleArray<ON_UUID> geometry_ids(idef->InstanceGeometryIdList());
+    for (int i = 0; i < geometry_ids.Count(); i++)
+      pModel->RemoveModelComponent(ON_ModelComponent::Type::ModelGeometry, geometry_ids[i]);
+    idef->SetInstanceGeometryIdList(ON_SimpleArray<ON_UUID>());
+  }
+
+  return true;
+}
+
 RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddText(
   ONX_Model* pModel,
   const RHMONO_STRING* _text,
@@ -2008,6 +2089,17 @@ RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddSubD(ONX_Model* pModel, const ON_
   return Internal_ONX_Model_AddModelGeometry(pModel, pConstSubD, pConstAttributes);
 }
 
+// 23-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-87476
+RH_C_FUNCTION int ONX_Model_LightTable_Add(ONX_Model* pModel, const ON_Light* pConstLight, const ON_3dmObjectAttributes* pConstAttributes)
+{
+  if (nullptr == pModel || nullptr == pConstLight)
+    return ON_UNSET_INT_INDEX;
+
+  ON_ModelComponentReference model_component_reference = pModel->AddModelGeometryComponent(pConstLight, pConstAttributes);
+  const ON_ModelComponent* model_component = model_component_reference.ModelComponent();
+  return (nullptr != model_component) ? model_component->Index() : ON_UNSET_INT_INDEX;
+}
+
 RH_C_FUNCTION ON_UUID ONX_Model_ObjectTable_AddPolyLine(ONX_Model* pModel, int count, /*ARRAY*/const ON_3dPoint* points, const ON_3dmObjectAttributes* pConstAttributes)
 {
   if( pModel && points && count>1)
@@ -2096,6 +2188,54 @@ RH_C_FUNCTION const ON_Bitmap* ONX_Model_GetBitmapPointerFromId(ONX_Model* pMode
 {
   const ON_Bitmap* p = ON_Bitmap::Cast(Internal_ModelComponentFromId(pModel,ON_ModelComponent::Type::Image,id));
   return p;
+}
+
+// 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+RH_C_FUNCTION void ON_Bitmap_GetFileName(const ON_Bitmap* constBitmap, ON_wString* pString)
+{
+  if (nullptr != constBitmap && nullptr != pString)
+    *pString = constBitmap->FileReference().FullPath();
+}
+
+// 30-Nov-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-62432
+// Mirrors CRhinoBitmap::ExportToFile
+RH_C_FUNCTION bool ON_Bitmap_ExportToFile(const ON_Bitmap* constBitmap, const RHMONO_STRING* _fileName)
+{
+  if (nullptr == constBitmap)
+    return false;
+
+  INPUTSTRINGCOERCE(fileName, _fileName);
+  ON_wString path(fileName);
+  path.TrimLeftAndRight();
+  if (path.IsEmpty())
+    return false;
+
+  const ON_EmbeddedBitmap* embedded_bitmap = ON_EmbeddedBitmap::Cast(constBitmap);
+  if (nullptr != embedded_bitmap && nullptr != embedded_bitmap->m_buffer && embedded_bitmap->m_sizeof_buffer > 0)
+  {
+    bool rc = false;
+    FILE* fp = ON_FileStream::Open(static_cast<const wchar_t*>(path), L"wb");
+    if (nullptr != fp)
+    {
+      const ON__UINT64 sizeof_buffer = (ON__UINT64)embedded_bitmap->m_sizeof_buffer;
+      rc = (sizeof_buffer == ON_FileStream::Write(fp, sizeof_buffer, embedded_bitmap->m_buffer));
+      ON_FileStream::Close(fp);
+    }
+    return rc;
+  }
+
+#if defined(ON_RUNTIME_WIN) && !defined(RHINO3DM_BUILD)
+  // Legacy V3/V4 uncompressed bitmaps
+  const ON_WindowsBitmap* windows_bitmap = ON_WindowsBitmap::Cast(constBitmap);
+  if (nullptr != windows_bitmap && nullptr != windows_bitmap->m_bmi)
+  {
+    CRhinoDib dib;
+    if (dib.SetDib(windows_bitmap->m_bmi, false))
+      return dib.WriteToFile(static_cast<const wchar_t*>(path));
+  }
+#endif
+
+  return false;
 }
 
 RH_C_FUNCTION const ON_ModelComponent* ONX_Model_GetModelComponentPointer(const ONX_Model* pModel, ON_UUID id)
@@ -2502,6 +2642,13 @@ RH_C_FUNCTION ON_3dmView* ONX_Model_ViewPointer(ONX_Model* pModel, ON_UUID id, c
     ON_ClassArray<ON_3dmView>* views = named_view_table ? &(pModel->m_settings.m_named_views) : &(pModel->m_settings.m_views);
     if( views )
     {
+      // ALB 2026.11.29 RH-100771 Uses the cached view only while it is still in the table.
+      for (int i = 0; i < views->Count(); i++)
+      {
+        if (views->At(i) == pConstView)
+          return views->At(i);
+      }
+
       for( int i=0; i<views->Count(); i++ )
       {
         ON_3dmView* pView = views->At(i);
@@ -2592,7 +2739,9 @@ RH_C_FUNCTION void ONX_Model_ViewTable_Insert(ONX_Model* pModel, const ON_3dmVie
     ON_ClassArray<ON_3dmView>* views = named_view_table ? &(pModel->m_settings.m_named_views) : &(pModel->m_settings.m_views);
     if( views )
     {
-      views->Insert(index, *pConstView);
+      // ALB 2026.11.29 RH-100771 Copies the view first because it can be an element of this table.
+      const ON_3dmView view(*pConstView);
+      views->Insert(index, view);
     }
   }
 }

@@ -87,6 +87,12 @@ rhino3dm.Layer
    .. py:method:: Equals(other: Layer) -> bool
 
 
+   .. py:method:: GetCustomSectionStyle() -> SectionStyle
+
+      Get an optional custom section style associated with these attributes.
+
+
+
    .. py:method:: GetPersistentLocking() -> bool
 
       The persistent locking setting is used for layers that can be locked by a "parent" object. A common case is when a layer is a child layer (Layer.ParentI is not nil). In this case, when a parent layer is locked, then child layers are also locked. The persistent locking setting determines what happens when the parent is unlocked again.
@@ -180,6 +186,9 @@ rhino3dm.Layer
 
 
    .. py:method:: RemoveCustomSectionStyle() -> None
+
+
+   .. py:method:: SetCustomSectionStyle(sectionStyle: SectionStyle) -> None
 
 
    .. py:method:: SetPerViewportColor(viewportId: uuid.UUID, color: tuple[int, int, int, int]) -> None
@@ -431,13 +440,6 @@ rhino3dm.Layer
 
 
       Gets or sets the index of render material for objects on this layer that have MaterialSource() == MaterialFromLayer. A material index of -1 indicates no material has been assigned and the material created by the default Material constructor should be used.
-
-
-   .. py:property:: SortIndex
-      :type: int
-
-
-      Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm.
 
 
    .. py:property:: UserStringCount

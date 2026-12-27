@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.Serialization;
+using Rhino.Runtime;
 
 namespace Rhino.Geometry
 {
@@ -42,6 +43,44 @@ namespace Rhino.Geometry
         return null;
       GC.KeepAlive(curve);
       return new SumSurface(pSumSurface, null);
+    }
+
+    /// <summary>
+    /// Gets one of the two curves that define the surface, where
+    /// PointAt(u, v) = Curve(0).PointAt(u) + Curve(1).PointAt(v) + BasePoint.
+    /// </summary>
+    /// <param name="direction">0 for the curve in the u direction, 1 for the curve in the v direction.</param>
+    /// <returns>The curve, or null if direction is not 0 or 1.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public Curve Curve(int direction)
+    {
+      if (0 != direction && 1 != direction)
+        return null;
+      IntPtr const_ptr_this = ConstPointer();
+      IntPtr const_ptr_curve = UnsafeNativeMethods.ON_SumSurface_Curve(const_ptr_this, direction);
+      GC.KeepAlive(this);
+      if (IntPtr.Zero == const_ptr_curve)
+        return null;
+      CurveHolder ch = new CurveHolder(this, direction);
+      return GeometryBase.CreateGeometryHelper(const_ptr_curve, ch) as Curve;
+    }
+
+    /// <summary>
+    /// Gets the offset added to the sum of the two curves, where
+    /// PointAt(u, v) = Curve(0).PointAt(u) + Curve(1).PointAt(v) + BasePoint.
+    /// </summary>
+    /// <since>9.2</since>
+    public Vector3d BasePoint
+    {
+      get
+      {
+        IntPtr const_ptr_this = ConstPointer();
+        Vector3d rc = Vector3d.Zero;
+        UnsafeNativeMethods.ON_SumSurface_BasePoint(const_ptr_this, ref rc);
+        GC.KeepAlive(this);
+        return rc;
+      }
     }
 
     internal SumSurface(IntPtr ptr, object parent)

@@ -47,9 +47,7 @@ rhino3dm.RadialDimension
 
 
    .. py:method:: GetDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle) -> str
-
-      Deprecated since 9.0.
-
+                  GetDistanceDisplayText(units: LengthUnit, style: DimensionStyle) -> str
 
 
    .. py:method:: GetTextRectangle() -> tuple[bool, list[Point3d]]

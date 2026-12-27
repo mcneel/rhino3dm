@@ -28,14 +28,15 @@ class TestCommonObject(unittest.TestCase):
         self.assertTrue(issubclass(rhino3dm.CachedTextureCoordinates, rhino3dm.CommonObject))
 
     def test_commonObjectMembersOfCachedTextureCoordinatesRaise(self):
-        """CachedTextureCoordinates wraps no ON_Object, so its CommonObject members raise; its own members work."""
+        """CachedTextureCoordinates wraps no ON_Object: IsValid checks its dimension (RH-100858), IsValidWithLog and HasUserData raise."""
         mesh = helpers.quad_mesh()
         I = rhino3dm.Interval
         tm = rhino3dm.TextureMapping.CreatePlaneMapping(rhino3dm.Plane.WorldXY, I(0, 1), I(0, 1), I(0, 1))
         mesh.SetCachedTextureCoordinates(tm, rhino3dm.Transform.Identity)
         tc = mesh.GetCachedTextureCoordinates(tm.Id)
         self.assertEqual(tc.Count, 4)
-        for member in (lambda: tc.IsValid, lambda: tc.IsValidWithLog(), lambda: tc.HasUserData):
+        self.assertIs(tc.IsValid, True)
+        for member in (lambda: tc.IsValidWithLog(), lambda: tc.HasUserData):
             with self.assertRaisesRegex(RuntimeError, 'not an ON_Object'):
                 member()
 

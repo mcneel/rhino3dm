@@ -103,7 +103,6 @@ public:
   void Gen_SetBool(int which, bool val);
   void Gen_SetColor(int which, BND_Color c);
   bool Gen_AddTexture(std::wstring filename, RH3DM_TextureType which);
-  bool Gen_CommitChanges() const;
   RH3DM_ModelComponentType Gen_ComponentType() const;
   bool Gen_IsDeleted() const;
   bool Gen_IsReference() const;

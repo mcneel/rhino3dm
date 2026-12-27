@@ -296,7 +296,7 @@ public class File3dmObjectTableTests
         Assert.That(f.Objects.FindId(nid).Geometry, Is.InstanceOf<Extrusion>());
     }
 
-    // Objects.Add(geometry, attributes) throws NotSupportedException for a leader, text, radial and ordinate dimension, as RhinoCommon's switch adds only linear and angular dimensions among annotations.
+    // Objects.Add(geometry, attributes) adds a leader, text, radial and ordinate dimension (RH-100969, 9.3; before, RhinoCommon threw NotSupportedException).
     [Test]
     public void ObjectTableAddAnnotations()
     {
@@ -314,9 +314,11 @@ public class File3dmObjectTableTests
         foreach (var g in extra)
         {
             Assert.That(g, Is.Not.Null);
-            Assert.Throws<NotSupportedException>(() => f.Objects.Add(g, null), g.GetType().Name);
+            var id = f.Objects.Add(g, null);
+            Assert.That(id, Is.Not.EqualTo(Guid.Empty), g.GetType().Name);
+            Assert.That(f.Objects.FindId(id).Geometry.GetType(), Is.EqualTo(g.GetType()), g.GetType().Name);
         }
-        Assert.That(f.Objects.Count, Is.EqualTo(0));
+        Assert.That(f.Objects.Count, Is.EqualTo(extra.Length));
     }
 
     // Objects.AddPoint(Point3d, attributes) adds a point object with those attributes.

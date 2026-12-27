@@ -375,7 +375,7 @@ namespace Rhino.DocObjects
         var pointer = UnsafeNativeMethods.ON_3dmObjectAttributes_MaterialFromIndex(const_pointer, i);
         var id = Guid.Empty;
         UnsafeNativeMethods.ON_MaterialRef_PlugInId(pointer, ref id);
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Returned to the caller.
         array[i] = new KeyValuePair<Guid, MaterialRef>(id, new MaterialRef(this, id));
 #pragma warning restore CA2000
       }
@@ -576,7 +576,7 @@ namespace Rhino.DocObjects
       var ref_pointer = UnsafeNativeMethods.ON_3dmObjectAttributes_MaterialFromIndex(pointer, m_index);
       var id = Guid.Empty;
       UnsafeNativeMethods.ON_MaterialRef_PlugInId(ref_pointer, ref id);
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Returned to the caller.
       Current = new KeyValuePair<Guid,MaterialRef>(id, new MaterialRef(m_parent, id));
 #pragma warning restore CA2000
       return true;
@@ -1356,7 +1356,7 @@ namespace Rhino.DocObjects
     /// </para>
     /// </summary>
     /// <param name="name">
-    /// The name to cache the pixels under. See <see cref="Rhino.Display.TextureCache.Set"/>.
+    /// The name to cache the pixels under. See <see cref="Rhino.Display.TextureCache.Set(string, System.Drawing.Bitmap)"/>.
     /// </param>
     /// <param name="bitmap">The pixels to use.</param>
     /// <returns>true on success.</returns>

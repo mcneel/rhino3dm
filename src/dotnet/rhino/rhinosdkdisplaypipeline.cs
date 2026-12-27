@@ -1220,6 +1220,14 @@ namespace Rhino.Display
       get { return UnsafeNativeMethods.CRhinoDisplayPipeline_GetBool(m_ptr, UnsafeNativeMethods.DisplayPipelineBool.ViewInDynamicDisplay); }
     }
 
+    /// <summary> 
+    /// Gets a value that is true when the pipeline draws its depth/normal prepass for shadows and ambient occlusion.
+    /// </summary>
+    public bool IsShadowPrepass
+    {
+      get { return UnsafeNativeMethods.CRhinoDisplayPipeline_GetBool(m_ptr, UnsafeNativeMethods.DisplayPipelineBool.InQuickDrawSurface); }
+    }
+
     // SupportsShading is called in grasshopper a whole lot. Cache value since it never
     // changes for a given pipeline
     int m_supports_shading; //0=uninitialized, 1=no, 2=yes
@@ -5270,6 +5278,35 @@ namespace Rhino.Display
         ref instanceTransform
         );
       GC.KeepAlive(attributes);
+
+      if (!rc)
+      {
+        material.Dispose();
+        material = null;
+      }
+
+      return material;
+    }
+
+    /// <summary>
+    /// Sets up a display material the way this pipeline shades an object with in its current display mode.
+    /// </summary>
+    /// <param name="doc">The document.</param>
+    /// <param name="rhinoObject">The object, or null for a new object on the current layer.</param>
+    /// <param name="objectColor">The object's draw color.</param>
+    /// <returns>A display material if successful, null otherwise.</returns>
+    public DisplayMaterial SetupObjectDisplayMaterial(RhinoDoc doc, RhinoObject rhinoObject, Color objectColor)
+    {
+      if (null == doc)
+        throw new ArgumentNullException(nameof(doc));
+
+      DisplayMaterial material = new DisplayMaterial();
+      IntPtr ptr_this = NonConstPointer();
+      IntPtr ptr_material = material.NonConstPointer();
+      IntPtr ptr_object = rhinoObject?.ConstPointer() ?? IntPtr.Zero;
+      bool rc = UnsafeNativeMethods.CDisplayPipeline_SetupObjectDisplayMaterial(
+        ptr_this, ptr_material, doc.RuntimeSerialNumber, ptr_object, objectColor.ToArgb());
+      GC.KeepAlive(rhinoObject);
 
       if (!rc)
       {

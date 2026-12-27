@@ -9,6 +9,31 @@ rhino3dm.DetailView
    Represents a view of the model placed on a page layout.
 
 
+   .. py:method:: SetScale(modelLength: float, modelUnits: LengthUnit, pageLength: float, pageUnits: LengthUnit) -> bool
+                  SetScale(modelLength: float, modelUnits: UnitSystem, pageLength: float, pageUnits: UnitSystem) -> bool
+
+      Sets the detail viewport's projection so geometry is displayed at a certain scale.
+
+      :param modelLength: Reference model length.
+      :param modelUnits: Units for model length.
+      :param pageLength: Length on page that the modelLength should equal.
+      :param pageUnits: Units for page length.
+
+      :returns: true on success. false if the DetailView projection is perspective or input values are incongruous.
+
+
+
+   .. py:property:: Boundary
+      :type: NurbsCurve
+
+
+      a closed curve in page layout coordinates, in millimeters, with (0,0) at the lower left corner of the page and z = 0. Getting returns a copy, or null when the detail has no boundary; setting copies the curve in.
+
+      :raises ArgumentNullException: If the value is null.
+
+      :type: Gets or sets the detail's boundary
+
+
    .. py:property:: IsParallelProjection
       :type: bool
 
@@ -37,4 +62,13 @@ rhino3dm.DetailView
       Gets the ratio of page units to model units for this detail view. Returns 0 if the projection is not parallel.
 
       This property is only meaningful when ``IsParallelProjection`` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
+
+
+   .. py:property:: Viewport
+      :type: ViewportInfo
+
+
+      the viewport the detail shows the model through. The same object is returned every time, and edits made through it change this detail. For a detail in a Rhino document, commit the changes on its object to apply them; DetailViewObject.Viewport is the live viewport there.
+
+      :type: Gets the detail's camera
 

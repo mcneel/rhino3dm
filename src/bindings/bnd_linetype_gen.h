@@ -84,12 +84,9 @@ public:
   void Gen_set_Width(double value);
   void Gen_set_WidthUnits(RH3DM_UnitSystem value);
   void Gen_SetTaper_2(double startWidth, double endWidth) const;
-  bool Gen_IsModified() const;
-  bool Gen_IsPatternLocked() const;
   static BND_Linetype* Gen_NewBuiltIn(int index);
   int Gen_GetInt(int which) const;
   void Gen_SetInt(int which, int val);
-  bool Gen_CommitChanges() const;
   RH3DM_ModelComponentType Gen_ComponentType() const;
   BND_Linetype* Gen_DuplicateLinetype() const;
   std::vector<BND_Point2d> Gen_GetTaperPoints() const;

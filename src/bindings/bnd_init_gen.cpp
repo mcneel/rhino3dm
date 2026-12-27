@@ -33,6 +33,8 @@ void initGenLinetype(rh3dmpymodule&);
 void initGenDimensionStyle(rh3dmpymodule&);
 void initGenGroup(rh3dmpymodule&);
 void initGenHatchPattern(rh3dmpymodule&);
+void initGenSectionStyle(rh3dmpymodule&);
+void initGenMarkup(rh3dmpymodule&);
 void initGenInstanceDefinitionGeometry(rh3dmpymodule&);
 void initGenLayer(rh3dmpymodule&);
 void initGenMaterial(rh3dmpymodule&);
@@ -111,6 +113,9 @@ void initGenFile3dmInstanceDefinitionTable(rh3dmpymodule&);
 void initGenFile3dmViewTable(rh3dmpymodule&);
 void initGenFile3dmNamedConstructionPlanes(rh3dmpymodule&);
 void initGenFile3dmHatchPatternTable(rh3dmpymodule&);
+void initGenFile3dmLightTable(rh3dmpymodule&);
+void initGenFile3dmSectionStyleTable(rh3dmpymodule&);
+void initGenFile3dmMarkupTable(rh3dmpymodule&);
 void initGenFile3dmPlugInDataTable(rh3dmpymodule&);
 void initGenFile3dmPlugInData(rh3dmpymodule&);
 void initGenFile3dmEmbeddedFile(rh3dmpymodule&);
@@ -174,6 +179,8 @@ void initGenConstructionPlaneGridDefaults(rh3dmpymodule&);
 void initGenFile3dmWriteOptions(rh3dmpymodule&);
 void initGenDracoCompressionOptions(rh3dmpymodule&);
 void initGenPageSettings(rh3dmpymodule&);
+void initGenLengthUnit(rh3dmpymodule&);
+void initGenDecalCreateParams(rh3dmpymodule&);
 void initGenRhinoList(rh3dmpymodule&);
 void initGenPoint3dList(rh3dmpymodule&);
 void initGenPolyline(rh3dmpymodule&);
@@ -223,6 +230,12 @@ void initGeneratedBindings(rh3dmpymodule& m)
       .value("GroundLevel", RH3DM_BasepointZero::GroundLevel)
       .value("MeanSeaLevel", RH3DM_BasepointZero::MeanSeaLevel)
       .value("CenterOfEarth", RH3DM_BasepointZero::CenterOfEarth);
+  py::enum_<RH3DM_BlendContinuity>(m, "BlendContinuity", py::is_arithmetic())
+      .value("Position", RH3DM_BlendContinuity::Position)
+      .value("Tangency", RH3DM_BlendContinuity::Tangency)
+      .value("Curvature", RH3DM_BlendContinuity::Curvature)
+      .value("G3", RH3DM_BlendContinuity::G3)
+      .value("G4", RH3DM_BlendContinuity::G4);
   py::enum_<RH3DM_BrepLoopType>(m, "BrepLoopType", py::is_arithmetic())
       .value("Unknown", RH3DM_BrepLoopType::Unknown)
       .value("Outer", RH3DM_BrepLoopType::Outer)
@@ -485,6 +498,9 @@ void initGeneratedBindings(rh3dmpymodule& m)
       .value("FromObject", RH3DM_ObjectSectionAttributesSource::FromObject)
       .value("FromParent", RH3DM_ObjectSectionAttributesSource::FromParent)
       .value("FromSectioner", RH3DM_ObjectSectionAttributesSource::FromSectioner);
+  py::enum_<RH3DM_ObjectSectionFillRule>(m, "ObjectSectionFillRule", py::is_arithmetic())
+      .value("ClosedCurves", RH3DM_ObjectSectionFillRule::ClosedCurves)
+      .value("SolidObjects", RH3DM_ObjectSectionFillRule::SolidObjects);
   py::enum_<RH3DM_ObjectType>(m, "ObjectType", py::is_arithmetic())
       .value("None", RH3DM_ObjectType::None)
       .value("Point", RH3DM_ObjectType::Point)
@@ -534,10 +550,23 @@ void initGeneratedBindings(rh3dmpymodule& m)
       .value("None", RH3DM_Projection::None)
       .value("ClosestPoint", RH3DM_Projection::ClosestPoint)
       .value("Ray", RH3DM_Projection::Ray);
+  py::enum_<RH3DM_SectionBackgroundFillMode>(m, "SectionBackgroundFillMode", py::is_arithmetic())
+      .value("None", RH3DM_SectionBackgroundFillMode::None)
+      .value("Viewport", RH3DM_SectionBackgroundFillMode::Viewport)
+      .value("SolidColor", RH3DM_SectionBackgroundFillMode::SolidColor);
   py::enum_<RH3DM_SectionLabelStyle>(m, "SectionLabelStyle", py::is_arithmetic())
       .value("None", RH3DM_SectionLabelStyle::None)
       .value("TextDotFromName", RH3DM_SectionLabelStyle::TextDotFromName)
       .value("TextFromName", RH3DM_SectionLabelStyle::TextFromName);
+  py::enum_<RH3DM_Shapes>(m, "Shapes", py::is_arithmetic())
+      .value("Square", RH3DM_Shapes::Square)
+      .value("Wide", RH3DM_Shapes::Wide);
+  py::enum_<RH3DM_Sizes>(m, "Sizes", py::is_arithmetic())
+      .value("Unset", RH3DM_Sizes::Unset)
+      .value("Tiny", RH3DM_Sizes::Tiny)
+      .value("Small", RH3DM_Sizes::Small)
+      .value("Medium", RH3DM_Sizes::Medium)
+      .value("Large", RH3DM_Sizes::Large);
   py::enum_<RH3DM_SphereSphereIntersection>(m, "SphereSphereIntersection", py::is_arithmetic())
       .value("None", RH3DM_SphereSphereIntersection::None)
       .value("Point", RH3DM_SphereSphereIntersection::Point)
@@ -776,6 +805,8 @@ void initGeneratedBindings(rh3dmpymodule& m)
   initGenFile3dmWriteOptions(m);
   initGenDracoCompressionOptions(m);
   initGenPageSettings(m);
+  initGenLengthUnit(m);
+  initGenDecalCreateParams(m);
   initGenRhinoList(m);
   initGenPoint3dList(m);
   initGenPolyline(m);
@@ -803,6 +834,8 @@ void initGeneratedBindings(rh3dmpymodule& m)
   initGenDimensionStyle(m);
   initGenGroup(m);
   initGenHatchPattern(m);
+  initGenSectionStyle(m);
+  initGenMarkup(m);
   initGenInstanceDefinitionGeometry(m);
   initGenLayer(m);
   initGenMaterial(m);
@@ -881,6 +914,9 @@ void initGeneratedBindings(rh3dmpymodule& m)
   initGenFile3dmViewTable(m);
   initGenFile3dmNamedConstructionPlanes(m);
   initGenFile3dmHatchPatternTable(m);
+  initGenFile3dmLightTable(m);
+  initGenFile3dmSectionStyleTable(m);
+  initGenFile3dmMarkupTable(m);
   initGenFile3dmPlugInDataTable(m);
   initGenFile3dmPlugInData(m);
   initGenFile3dmEmbeddedFile(m);
@@ -1312,6 +1348,8 @@ void initGenLinetype(void);
 void initGenDimensionStyle(void);
 void initGenGroup(void);
 void initGenHatchPattern(void);
+void initGenSectionStyle(void);
+void initGenMarkup(void);
 void initGenInstanceDefinitionGeometry(void);
 void initGenLayer(void);
 void initGenMaterial(void);
@@ -1390,6 +1428,9 @@ void initGenFile3dmInstanceDefinitionTable(void);
 void initGenFile3dmViewTable(void);
 void initGenFile3dmNamedConstructionPlanes(void);
 void initGenFile3dmHatchPatternTable(void);
+void initGenFile3dmLightTable(void);
+void initGenFile3dmSectionStyleTable(void);
+void initGenFile3dmMarkupTable(void);
 void initGenFile3dmPlugInDataTable(void);
 void initGenFile3dmPlugInData(void);
 void initGenFile3dmEmbeddedFile(void);
@@ -1453,6 +1494,8 @@ void initGenConstructionPlaneGridDefaults(void);
 void initGenFile3dmWriteOptions(void);
 void initGenDracoCompressionOptions(void);
 void initGenPageSettings(void);
+void initGenLengthUnit(void);
+void initGenDecalCreateParams(void);
 void initGenRhinoList(void);
 void initGenPoint3dList(void);
 void initGenPolyline(void);
@@ -1497,6 +1540,12 @@ void initGeneratedBindings(void)
       .value("GroundLevel", RH3DM_BasepointZero::GroundLevel)
       .value("MeanSeaLevel", RH3DM_BasepointZero::MeanSeaLevel)
       .value("CenterOfEarth", RH3DM_BasepointZero::CenterOfEarth);
+  enum_<RH3DM_BlendContinuity>("BlendContinuity")
+      .value("Position", RH3DM_BlendContinuity::Position)
+      .value("Tangency", RH3DM_BlendContinuity::Tangency)
+      .value("Curvature", RH3DM_BlendContinuity::Curvature)
+      .value("G3", RH3DM_BlendContinuity::G3)
+      .value("G4", RH3DM_BlendContinuity::G4);
   enum_<RH3DM_BrepFace_ShrinkDisableSide>("BrepFaceShrinkDisableSide")
       .value("ShrinkAllSides", RH3DM_BrepFace_ShrinkDisableSide::ShrinkAllSides)
       .value("DoNotShrinkWestSide", RH3DM_BrepFace_ShrinkDisableSide::DoNotShrinkWestSide)
@@ -2042,6 +2091,9 @@ void initGeneratedBindings(void)
       .value("FromObject", RH3DM_ObjectSectionAttributesSource::FromObject)
       .value("FromParent", RH3DM_ObjectSectionAttributesSource::FromParent)
       .value("FromSectioner", RH3DM_ObjectSectionAttributesSource::FromSectioner);
+  enum_<RH3DM_ObjectSectionFillRule>("ObjectSectionFillRule")
+      .value("ClosedCurves", RH3DM_ObjectSectionFillRule::ClosedCurves)
+      .value("SolidObjects", RH3DM_ObjectSectionFillRule::SolidObjects);
   enum_<RH3DM_ObjectType>("ObjectType")
       .value("None", RH3DM_ObjectType::None)
       .value("Point", RH3DM_ObjectType::Point)
@@ -2113,10 +2165,23 @@ void initGeneratedBindings(void)
       .value("SpecificViewport", RH3DM_RenderSettings_RenderingSources::SpecificViewport)
       .value("NamedView", RH3DM_RenderSettings_RenderingSources::NamedView)
       .value("SnapShot", RH3DM_RenderSettings_RenderingSources::SnapShot);
+  enum_<RH3DM_SectionBackgroundFillMode>("SectionBackgroundFillMode")
+      .value("None", RH3DM_SectionBackgroundFillMode::None)
+      .value("Viewport", RH3DM_SectionBackgroundFillMode::Viewport)
+      .value("SolidColor", RH3DM_SectionBackgroundFillMode::SolidColor);
   enum_<RH3DM_SectionLabelStyle>("SectionLabelStyle")
       .value("None", RH3DM_SectionLabelStyle::None)
       .value("TextDotFromName", RH3DM_SectionLabelStyle::TextDotFromName)
       .value("TextFromName", RH3DM_SectionLabelStyle::TextFromName);
+  enum_<RH3DM_Shapes>("Shapes")
+      .value("Square", RH3DM_Shapes::Square)
+      .value("Wide", RH3DM_Shapes::Wide);
+  enum_<RH3DM_Sizes>("Sizes")
+      .value("Unset", RH3DM_Sizes::Unset)
+      .value("Tiny", RH3DM_Sizes::Tiny)
+      .value("Small", RH3DM_Sizes::Small)
+      .value("Medium", RH3DM_Sizes::Medium)
+      .value("Large", RH3DM_Sizes::Large);
   enum_<RH3DM_SphereSphereIntersection>("SphereSphereIntersection")
       .value("None", RH3DM_SphereSphereIntersection::None)
       .value("Point", RH3DM_SphereSphereIntersection::Point)
@@ -2355,6 +2420,8 @@ void initGeneratedBindings(void)
   initGenFile3dmWriteOptions();
   initGenDracoCompressionOptions();
   initGenPageSettings();
+  initGenLengthUnit();
+  initGenDecalCreateParams();
   initGenRhinoList();
   initGenPoint3dList();
   initGenPolyline();
@@ -2382,6 +2449,8 @@ void initGeneratedBindings(void)
   initGenDimensionStyle();
   initGenGroup();
   initGenHatchPattern();
+  initGenSectionStyle();
+  initGenMarkup();
   initGenInstanceDefinitionGeometry();
   initGenLayer();
   initGenMaterial();
@@ -2460,6 +2529,9 @@ void initGeneratedBindings(void)
   initGenFile3dmViewTable();
   initGenFile3dmNamedConstructionPlanes();
   initGenFile3dmHatchPatternTable();
+  initGenFile3dmLightTable();
+  initGenFile3dmSectionStyleTable();
+  initGenFile3dmMarkupTable();
   initGenFile3dmPlugInDataTable();
   initGenFile3dmPlugInData();
   initGenFile3dmEmbeddedFile();
@@ -2517,6 +2589,12 @@ void initGeneratedBindings(void)
   { emscripten::val proto = emscripten::val::module_property("File3dmInstanceDefinitionTable")["prototype"];
     proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }
   { emscripten::val proto = emscripten::val::module_property("File3dmHatchPatternTable")["prototype"];
+    proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }
+  { emscripten::val proto = emscripten::val::module_property("File3dmLightTable")["prototype"];
+    proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }
+  { emscripten::val proto = emscripten::val::module_property("File3dmSectionStyleTable")["prototype"];
+    proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }
+  { emscripten::val proto = emscripten::val::module_property("File3dmMarkupTable")["prototype"];
     proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }
   { emscripten::val proto = emscripten::val::module_property("File3dmEmbeddedFiles")["prototype"];
     proto.set(emscripten::val::global("Symbol")["iterator"], proto["iterator"]); }

@@ -98,3 +98,26 @@ test('objectAttributesDecalsListsTheVisibleDecals', () => {
   expect(decals.map(d => String(d.textureInstanceId)))
     .toEqual(['84eda676-69e1-4fa5-b81e-412676e88b31', '7339f997-0433-4591-811f-3cf66b6d41fe'])
 })
+
+test('decalCreateAndAddRoundTrip', () => {
+  // Decal.create makes a decal from DecalCreateParams; decals.add puts it on the attributes, where it reads back
+  // at once and after a write and read of the model (RH3DM-194)
+  const cp = new rhino.DecalCreateParams()
+  cp.decalMapping = rhino.DecalMapping.Planar
+  cp.transparency = 0.3
+  cp.origin = new rhino.Point3d(1, 2, 3)
+  cp.vectorUp = new rhino.Vector3d(0, 0, 1)
+  cp.vectorAcross = new rhino.Vector3d(1, 0, 0)
+  const d = rhino.Decal.create(cp)
+  const xyz = p => [p.X, p.Y, p.Z]
+  expect([d.mapping, d.transparency, xyz(d.origin)]).toEqual([rhino.DecalMapping.Planar, 0.3, [1, 2, 3]])
+  const attr = new rhino.ObjectAttributes()
+  expect(attr.decals.add(d)).toBe(d.CRC >>> 0)
+  expect(d.cRC).toBe(d.CRC)   // the 9.2 name, kept as an alias
+  expect([...attr.decals].map(x => x.transparency)).toEqual([0.3])
+  const f = new rhino.File3dm()
+  f.objects.addBrep(rhino.Sphere.toBrep(new rhino.Sphere(new rhino.Point3d(0, 0, 0), 5)), attr)
+  const back = rhino.File3dm.fromByteArray(f.toByteArray())
+  expect([...[...back.objects][0].attributes.decals].map(x => [x.mapping, x.transparency, xyz(x.origin)]))
+    .toEqual([[rhino.DecalMapping.Planar, 0.3, [1, 2, 3]]])
+})

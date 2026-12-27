@@ -37,10 +37,13 @@ public:
   BND_File3dmHatchPatternTable* Gen_AllHatchPatterns() const;
   BND_File3dmInstanceDefinitionTable* Gen_AllInstanceDefinitions() const;
   BND_File3dmLayerTable* Gen_AllLayers() const;
+  BND_File3dmLightTable* Gen_AllLights() const;
   BND_File3dmLinetypeTable* Gen_AllLinetypes() const;
+  BND_File3dmMarkupTable* Gen_AllMarkups() const;
   BND_File3dmMaterialTable* Gen_AllMaterials() const;
   BND_File3dmNamedConstructionPlanes* Gen_AllNamedConstructionPlanes() const;
   BND_File3dmViewTable* Gen_AllNamedViews() const;
+  BND_File3dmSectionStyleTable* Gen_AllSectionStyles() const;
   BND_File3dmViewTable* Gen_AllViews() const;
   BND_File3dmDimStyleTable* Gen_DimStyles() const;
   BND_File3dmEmbeddedFiles* Gen_EmbeddedFiles() const;

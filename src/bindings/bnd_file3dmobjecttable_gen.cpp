@@ -4,13 +4,17 @@
 #include "bnd_file3dmobjecttable_gen.h"
 #include "bnd_angulardimension_gen.h"
 #include "bnd_brep_gen.h"
+#include "bnd_centermark_gen.h"
 #include "bnd_curve_gen.h"
 #include "bnd_extrusion_gen.h"
+#include "bnd_file3dmlighttable_gen.h"
 #include "bnd_file3dmobject_gen.h"
 #include "bnd_geometrybase_gen.h"
 #include "bnd_group_gen.h"
 #include "bnd_hatch_gen.h"
 #include "bnd_instancereferencegeometry_gen.h"
+#include "bnd_leader_gen.h"
+#include "bnd_light_gen.h"
 #include "bnd_lineardimension_gen.h"
 #include "bnd_mesh_gen.h"
 #include "bnd_modelcomponent_gen.h"
@@ -22,6 +26,7 @@
 #include "bnd_subd_gen.h"
 #include "bnd_surface_gen.h"
 #include "bnd_textdot_gen.h"
+#include "bnd_textentity_gen.h"
 #include "bnd_file3dmobjecttable.h"
 
 void BND_File3dmObjectTable::Gen_Add(const BND_File3dmObject& item) const {
@@ -38,6 +43,10 @@ BND_UUID BND_File3dmObjectTable::Gen_AddArc(BND_Arc arc, const BND_ObjectAttribu
 
 BND_UUID BND_File3dmObjectTable::Gen_AddBrep(const BND_Brep& brep, const BND_ObjectAttributes* attributes) const {
   return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddBrep(m_ptr, (const ON_Brep*)(brep.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
+}
+
+BND_UUID BND_File3dmObjectTable::Gen_AddCentermark(const BND_Centermark& centermark, const BND_ObjectAttributes* attributes) const {
+  return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddCentermark(m_ptr, (const ON_Centermark*)(centermark.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
 }
 
 BND_UUID BND_File3dmObjectTable::Gen_AddCircle(BND_Circle circle, const BND_ObjectAttributes* attributes) const {
@@ -66,6 +75,10 @@ BND_UUID BND_File3dmObjectTable::Gen_AddInstanceObject(const BND_InstanceReferen
 
 BND_UUID BND_File3dmObjectTable::Gen_AddInstanceObject_2(int instanceDefinitionIndex, BND_Transform instanceXform, const BND_ObjectAttributes* attributes) const {
   return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddInstanceRef2(m_ptr, instanceDefinitionIndex, RH3DM_Ptr(&instanceXform), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
+}
+
+BND_UUID BND_File3dmObjectTable::Gen_AddLeader(const BND_Leader& leader, const BND_ObjectAttributes* attributes) const {
+  return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddLeader2(m_ptr, (const ON_Leader*)(leader.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
 }
 
 BND_UUID BND_File3dmObjectTable::Gen_AddLine(BND_Point3d from, BND_Point3d to, const BND_ObjectAttributes* attributes) const {
@@ -118,35 +131,24 @@ BND_UUID BND_File3dmObjectTable::Gen_AddSurface(const BND_Surface& surface, cons
   return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddSurface(m_ptr, (const ON_Surface*)(surface.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
 }
 
+BND_UUID BND_File3dmObjectTable::Gen_AddText(const BND_TextEntity& text, const BND_ObjectAttributes* attributes) const {
+  return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddText2(m_ptr, (const ON_Text*)(text.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
+}
+
 BND_UUID BND_File3dmObjectTable::Gen_AddTextDot(const BND_TextDot& dot, const BND_ObjectAttributes* attributes) const {
   return ON_UUID_to_Binding(ONX_Model_ObjectTable_AddTextDot(m_ptr, (const ON_TextDot*)(dot.RH3DM_Const()), (attributes ? (const ON_3dmObjectAttributes*)(attributes->RH3DM_Const()) : nullptr)));
 }
 
-int BND_File3dmObjectTable::Gen_Count() const {
-  if (!true) throw std::out_of_range("Specified argument was out of the range of valid values. (Parameter 'type')");
-  return ((int)(ON_ComponentManifest_ActiveAndDeletedComponentCount(ONX_Model_GetConstOnComponentManifestPtr(m_ptr), (ON_ModelComponent::Type)12))) + ((int)(ON_ComponentManifest_ActiveAndDeletedComponentCount(ONX_Model_GetConstOnComponentManifestPtr(m_ptr), (ON_ModelComponent::Type)9)));
+void BND_File3dmObjectTable::Gen_BaseGeneric_Add(const BND_File3dmObject& item) const {
+  if (!(ONX_Model_AddModelComponent(m_ptr, (const ON_ModelComponent*)(item.RH3DM_Const())))) throw std::runtime_error("Addition of model component failed.");
 }
 
-bool BND_File3dmObjectTable::Gen_Delete(const BND_File3dmObject* item) const {
+bool BND_File3dmObjectTable::Gen_BaseGeneric_Delete(const BND_File3dmObject* item) const {
   if (item == nullptr) return false;
   return ONX_Model_RemoveModelComponent_Id(m_ptr, (ON_ModelComponent::Type)12 /*ModelGeometry*/, Binding_to_ON_UUID(item->Gen_Id()));
 }
 
-bool BND_File3dmObjectTable::Gen_Delete_2(BND_UUID objectId) const {
-  return ONX_Model_ObjectTable_Delete(m_ptr, Binding_to_ON_UUID(objectId));
-}
-
-void BND_File3dmObjectTable::Gen_Delete_3(int index) const {
-  if (!(ONX_Model_RemoveModelComponent(m_ptr, (ON_ModelComponent::Type)12 /*ModelGeometry*/, index))) { if (index < 0 || index >= Gen_Count()) throw std::out_of_range("Index was outside the bounds of the array."); }
-}
-
-std::wstring BND_File3dmObjectTable::Gen_Dump() const {
-  CRhCmnStringHolder holder_out;
-  ONX_Model_Dump3(m_ptr, (ON_ModelComponent::Type)12 /*ModelGeometry*/, &holder_out);
-  return RH3DM_W(holder_out);
-}
-
-class BND_File3dmObject* BND_File3dmObjectTable::Gen_FindId(BND_UUID id) const {
+class BND_File3dmObject* BND_File3dmObjectTable::Gen_BaseGeneric_FindId(BND_UUID id) const {
   if (!true) throw std::out_of_range("Specified argument was out of the range of valid values. (Parameter 'type')");
   ON_ModelComponent::Type type = (ON_ModelComponent::Type)12;
   int index = RH3DM_RhinoMath::UnsetIntIndex;
@@ -155,6 +157,25 @@ class BND_File3dmObject* BND_File3dmObjectTable::Gen_FindId(BND_UUID id) const {
   BND_File3dmObject* rh3dm_item = new BND_File3dmObject(m_ptr, Binding_to_ON_UUID(id));
   if (rh3dm_item->Gen_IsDeleted()) { delete rh3dm_item; return nullptr; }
   return rh3dm_item;
+}
+
+int BND_File3dmObjectTable::Gen_Count() const {
+  if (!true) throw std::out_of_range("Specified argument was out of the range of valid values. (Parameter 'type')");
+  return ((int)(ON_ComponentManifest_ActiveAndDeletedComponentCount(ONX_Model_GetConstOnComponentManifestPtr(m_ptr), (ON_ModelComponent::Type)12))) + ((int)(ON_ComponentManifest_ActiveAndDeletedComponentCount(ONX_Model_GetConstOnComponentManifestPtr(m_ptr), (ON_ModelComponent::Type)9)));
+}
+
+bool BND_File3dmObjectTable::Gen_Delete(BND_UUID objectId) const {
+  return ONX_Model_ObjectTable_Delete(m_ptr, Binding_to_ON_UUID(objectId));
+}
+
+void BND_File3dmObjectTable::Gen_Delete_2(int index) const {
+  if (!(ONX_Model_RemoveModelComponent(m_ptr, (ON_ModelComponent::Type)12 /*ModelGeometry*/, index))) { if (index < 0 || index >= Gen_Count()) throw std::out_of_range("Index was outside the bounds of the array."); }
+}
+
+std::wstring BND_File3dmObjectTable::Gen_Dump() const {
+  CRhCmnStringHolder holder_out;
+  ONX_Model_Dump3(m_ptr, (ON_ModelComponent::Type)12 /*ModelGeometry*/, &holder_out);
+  return RH3DM_W(holder_out);
 }
 
 BND_BoundingBox BND_File3dmObjectTable::Gen_GetBoundingBox() const {
@@ -182,6 +203,41 @@ BND_UUID BND_File3dmObjectTable::Gen_Add_2(const BND_GeometryBase& item, const B
         {
           return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLinearDimension(*(ld), RH3DM_ClassArg(attributes))));
         }
+        else
+        {
+          if (auto od = dynamic_cast<const BND_OrdinateDimension*>(&item))
+          {
+            return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddOrdinateDimension(*(od), RH3DM_ClassArg(attributes))));
+          }
+          else
+          {
+            if (auto rd = dynamic_cast<const BND_RadialDimension*>(&item))
+            {
+              return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddRadialDimension(*(rd), RH3DM_ClassArg(attributes))));
+            }
+            else
+            {
+              if (auto cm = dynamic_cast<const BND_Centermark*>(&item))
+              {
+                return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddCentermark(*(cm), RH3DM_ClassArg(attributes))));
+              }
+              else
+              {
+                if (auto te = dynamic_cast<const BND_TextEntity*>(&item))
+                {
+                  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddText(*(te), RH3DM_ClassArg(attributes))));
+                }
+                else
+                {
+                  if (auto le = dynamic_cast<const BND_Leader*>(&item))
+                  {
+                    return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLeader(*(le), RH3DM_ClassArg(attributes))));
+                  }
+                }
+              }
+            }
+          }
+        }
       }
       break;
     }
@@ -204,6 +260,14 @@ BND_UUID BND_File3dmObjectTable::Gen_Add_2(const BND_GeometryBase& item, const B
   case (RH3DM_ObjectType)4096:
     {
       return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddInstanceObject(RH3DM_CastChecked(dynamic_cast<const BND_InstanceReferenceGeometry*>(&item)), RH3DM_ClassArg(attributes))));
+    }
+  case (RH3DM_ObjectType)256:
+    {
+      {
+        int light_index = (BND_File3dmLightTable(((ONX_Model*)((void*)(m_ptr))))).Gen_Add(RH3DM_CastChecked(dynamic_cast<const BND_Light*>(&item)), RH3DM_ClassArg(attributes));
+        BND_File3dmObject* light_object = ((light_index < 0) ? nullptr : (BND_File3dmLightTable(((ONX_Model*)((void*)(m_ptr))))).Gen_FindIndex(light_index));
+        return ON_UUID_to_Binding((((light_object == nullptr)) ? ON_nil_uuid : RH3DM_ToUuid((light_object)->Gen_Id())));
+      }
     }
   case (RH3DM_ObjectType)32:
     {
@@ -245,6 +309,10 @@ BND_UUID BND_File3dmObjectTable::Gen_AddBrep_2(const BND_Brep& brep) const {
   return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddBrep(RH3DM_ClassArg(brep), nullptr)));
 }
 
+BND_UUID BND_File3dmObjectTable::Gen_AddCentermark_2(const BND_Centermark& centermark) const {
+  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddCentermark(RH3DM_ClassArg(centermark), nullptr)));
+}
+
 BND_UUID BND_File3dmObjectTable::Gen_AddCircle_2(BND_Circle circle) const {
   return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddCircle(circle, nullptr)));
 }
@@ -273,7 +341,11 @@ BND_UUID BND_File3dmObjectTable::Gen_AddInstanceObject_4(int instanceDefinitionI
   return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddInstanceObject_2(instanceDefinitionIndex, instanceXform, nullptr)));
 }
 
-BND_UUID BND_File3dmObjectTable::Gen_AddLeader(std::wstring text, BND_Plane plane, std::vector<BND_Point2d> points, const BND_ObjectAttributes* attributes) {
+BND_UUID BND_File3dmObjectTable::Gen_AddLeader_2(const BND_Leader& leader) const {
+  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLeader(RH3DM_ClassArg(leader), nullptr)));
+}
+
+BND_UUID BND_File3dmObjectTable::Gen_AddLeader_3(std::wstring text, BND_Plane plane, std::vector<BND_Point2d> points, const BND_ObjectAttributes* attributes) {
   std::wstring s;
   if (!(text).empty())
   {
@@ -357,7 +429,11 @@ BND_UUID BND_File3dmObjectTable::Gen_AddSurface_2(const BND_Surface& surface) co
   return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddSurface(RH3DM_ClassArg(surface), nullptr)));
 }
 
-BND_UUID BND_File3dmObjectTable::Gen_AddText(std::wstring text, BND_Plane plane, double height, std::wstring fontName, bool bold, bool italic, RH3DM_TextJustification justification, const BND_ObjectAttributes* attributes) {
+BND_UUID BND_File3dmObjectTable::Gen_AddText_2(const BND_TextEntity& text) const {
+  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddText(RH3DM_ClassArg(text), nullptr)));
+}
+
+BND_UUID BND_File3dmObjectTable::Gen_AddText_3(std::wstring text, BND_Plane plane, double height, std::wstring fontName, bool bold, bool italic, RH3DM_TextJustification justification, const BND_ObjectAttributes* attributes) {
   if ((text).empty() || (fontName).empty())
   {
     return ON_UUID_to_Binding(ON_nil_uuid);
@@ -399,6 +475,10 @@ RH3DM_ModelComponentType BND_File3dmObjectTable::Gen_ComponentType() const {
   return (RH3DM_ModelComponentType)12;
 }
 
+bool BND_File3dmObjectTable::Gen_Delete_3(const BND_File3dmObject& item) const {
+  return Gen_Delete(RH3DM_Uuid(RH3DM_ToUuid((item).Gen_Id())));
+}
+
 std::vector<BND_File3dmObject*> BND_File3dmObjectTable::Gen_FindByGroup(const BND_Group& group) const {
   auto group_index = (group).Gen_Index();
   RH3DM_OwnedVec<BND_File3dmObject*> list;
@@ -408,7 +488,8 @@ std::vector<BND_File3dmObject*> BND_File3dmObjectTable::Gen_FindByGroup(const BN
     while (BND_File3dmObject* obj = rh3dm_it1->Gen_next())
     {
       std::unique_ptr<std::remove_pointer<decltype(obj)>::type> obj_owned(obj);
-      if (RH3DM_Contains(RH3DM_Tmp<true>((obj)->Gen_Attributes())->Gen_GetGroupList_vec(), group_index))
+      auto groups = RH3DM_Tmp<true>((obj)->Gen_Attributes())->Gen_GetGroupList_vec();
+      if (!groups.empty() && RH3DM_Contains(groups, group_index))
       {
         (list).Add(obj_owned.release());
       }
@@ -417,16 +498,20 @@ std::vector<BND_File3dmObject*> BND_File3dmObjectTable::Gen_FindByGroup(const BN
   return ((list).Count() > 0 ? (list).ToArray() : std::vector<BND_File3dmObject*>(0));
 }
 
-BND_UUID BND_File3dmObjectTable::Gen_AddLeader_2(std::wstring text, BND_Plane plane, std::vector<BND_Point2d> points) {
-  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLeader(text, plane, points, nullptr)));
+BND_File3dmObject* BND_File3dmObjectTable::Gen_FindId(BND_UUID id) const {
+  return [&]() { auto rh3dm_l = (Gen_BaseGeneric_FindId(RH3DM_Uuid(Binding_to_ON_UUID(id)))); return rh3dm_l ? rh3dm_l : ((BND_File3dmLightTable(((ONX_Model*)((void*)(m_ptr))))).Gen_FindId(RH3DM_Uuid(Binding_to_ON_UUID(id)))); }();
+}
+
+BND_UUID BND_File3dmObjectTable::Gen_AddLeader_4(std::wstring text, BND_Plane plane, std::vector<BND_Point2d> points) {
+  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLeader_3(text, plane, points, nullptr)));
 }
 
 BND_UUID BND_File3dmObjectTable::Gen_AddLine_4(BND_Line line) const {
   return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddLine_3((line).From(), (line).To())));
 }
 
-BND_UUID BND_File3dmObjectTable::Gen_AddText_2(std::wstring text, BND_Plane plane, double height, std::wstring fontName, bool bold, bool italic, RH3DM_TextJustification justification) {
-  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddText(text, plane, height, fontName, bold, italic, justification, nullptr)));
+BND_UUID BND_File3dmObjectTable::Gen_AddText_4(std::wstring text, BND_Plane plane, double height, std::wstring fontName, bool bold, bool italic, RH3DM_TextJustification justification) {
+  return ON_UUID_to_Binding(RH3DM_ToUuid(Gen_AddText_3(text, plane, height, fontName, bold, italic, justification, nullptr)));
 }
 class BND_File3dmObject* BND_File3dmObjectTableIter::Gen_next()
 {
@@ -464,6 +549,7 @@ void initGenFile3dmObjectTable(rh3dmpymodule& m)
       .def("AddAngularDimension", &BND_File3dmObjectTable::Gen_AddAngularDimension, py::arg("dimension"), py::arg("attributes").none())
       .def("AddArc", &BND_File3dmObjectTable::Gen_AddArc, py::arg("arc"), py::arg("attributes").none())
       .def("AddBrep", &BND_File3dmObjectTable::Gen_AddBrep, py::arg("brep"), py::arg("attributes").none())
+      .def("AddCentermark", &BND_File3dmObjectTable::Gen_AddCentermark, py::arg("centermark"), py::arg("attributes").none())
       .def("AddCircle", &BND_File3dmObjectTable::Gen_AddCircle, py::arg("circle"), py::arg("attributes").none())
       .def("AddCurve", &BND_File3dmObjectTable::Gen_AddCurve, py::arg("curve"), py::arg("attributes").none())
       .def("AddEllipse", &BND_File3dmObjectTable::Gen_AddEllipse, py::arg("ellipse"), py::arg("attributes").none())
@@ -471,6 +557,7 @@ void initGenFile3dmObjectTable(rh3dmpymodule& m)
       .def("AddHatch", &BND_File3dmObjectTable::Gen_AddHatch, py::arg("hatch"), py::arg("attributes").none())
       .def("AddInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject, py::arg("instanceReference"), py::arg("attributes").none())
       .def("AddInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject_2, py::arg("instanceDefinitionIndex"), py::arg("instanceXform"), py::arg("attributes").none())
+      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader, py::arg("leader"), py::arg("attributes").none())
       .def("AddLine", &BND_File3dmObjectTable::Gen_AddLine, py::arg("from"), py::arg("to"), py::arg("attributes").none())
       .def("AddLinearDimension", &BND_File3dmObjectTable::Gen_AddLinearDimension, py::arg("dimension"), py::arg("attributes").none())
       .def("AddMesh", &BND_File3dmObjectTable::Gen_AddMesh, py::arg("mesh"), py::arg("attributes").none())
@@ -483,19 +570,19 @@ void initGenFile3dmObjectTable(rh3dmpymodule& m)
       .def("AddSphere", &BND_File3dmObjectTable::Gen_AddSphere, py::arg("sphere"), py::arg("attributes").none())
       .def("AddSubD", &BND_File3dmObjectTable::Gen_AddSubD, py::arg("subd"), py::arg("attributes").none())
       .def("AddSurface", &BND_File3dmObjectTable::Gen_AddSurface, py::arg("surface"), py::arg("attributes").none())
+      .def("AddText", &BND_File3dmObjectTable::Gen_AddText, py::arg("text"), py::arg("attributes").none())
       .def("AddTextDot", &BND_File3dmObjectTable::Gen_AddTextDot, py::arg("dot"), py::arg("attributes").none())
       .def_prop_ro("Count", &BND_File3dmObjectTable::Gen_Count)
-      .def("Delete", &BND_File3dmObjectTable::Gen_Delete, py::arg("item").none())
-      .def("Delete", &BND_File3dmObjectTable::Gen_Delete_2, py::arg("objectId"))
-      .def("Delete", &BND_File3dmObjectTable::Gen_Delete_3, py::arg("index"))
+      .def("Delete", &BND_File3dmObjectTable::Gen_Delete, py::arg("objectId"))
+      .def("Delete", &BND_File3dmObjectTable::Gen_Delete_2, py::arg("index"))
       .def("Dump", &BND_File3dmObjectTable::Gen_Dump)
-      .def("FindId", &BND_File3dmObjectTable::Gen_FindId, py::keep_alive<0, 1>(), py::arg("id"))
       .def("GetBoundingBox", &BND_File3dmObjectTable::Gen_GetBoundingBox)
       .def("AddLine", &BND_File3dmObjectTable::Gen_AddLine_2, py::arg("line"), py::arg("attributes").none())
       .def("Add", &BND_File3dmObjectTable::Gen_Add_2, py::arg("item"), py::arg("attributes").none())
       .def("AddAngularDimension", &BND_File3dmObjectTable::Gen_AddAngularDimension_2, py::arg("dimension"))
       .def("AddArc", &BND_File3dmObjectTable::Gen_AddArc_2, py::arg("arc"))
       .def("AddBrep", &BND_File3dmObjectTable::Gen_AddBrep_2, py::arg("brep"))
+      .def("AddCentermark", &BND_File3dmObjectTable::Gen_AddCentermark_2, py::arg("centermark"))
       .def("AddCircle", &BND_File3dmObjectTable::Gen_AddCircle_2, py::arg("circle"))
       .def("AddCurve", &BND_File3dmObjectTable::Gen_AddCurve_2, py::arg("curve"))
       .def("AddEllipse", &BND_File3dmObjectTable::Gen_AddEllipse_2, py::arg("ellipse"))
@@ -503,7 +590,8 @@ void initGenFile3dmObjectTable(rh3dmpymodule& m)
       .def("AddHatch", &BND_File3dmObjectTable::Gen_AddHatch_2, py::arg("hatch"))
       .def("AddInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject_3, py::arg("instanceReference"))
       .def("AddInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject_4, py::arg("instanceDefinitionIndex"), py::arg("instanceXform"))
-      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader, py::arg("text"), py::arg("plane"), py::arg("points"), py::arg("attributes").none())
+      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader_2, py::arg("leader"))
+      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader_3, py::arg("text"), py::arg("plane"), py::arg("points"), py::arg("attributes").none())
       .def("AddLine", &BND_File3dmObjectTable::Gen_AddLine_3, py::arg("from"), py::arg("to"))
       .def("AddLinearDimension", &BND_File3dmObjectTable::Gen_AddLinearDimension_2, py::arg("dimension"))
       .def("AddMesh", &BND_File3dmObjectTable::Gen_AddMesh_2, py::arg("mesh"))
@@ -519,15 +607,18 @@ void initGenFile3dmObjectTable(rh3dmpymodule& m)
       .def("AddSphere", &BND_File3dmObjectTable::Gen_AddSphere_2, py::arg("sphere"))
       .def("AddSubD", &BND_File3dmObjectTable::Gen_AddSubD_2, py::arg("subd"))
       .def("AddSurface", &BND_File3dmObjectTable::Gen_AddSurface_2, py::arg("surface"))
-      .def("AddText", &BND_File3dmObjectTable::Gen_AddText, py::arg("text"), py::arg("plane"), py::arg("height"), py::arg("fontName"), py::arg("bold"), py::arg("italic"), py::arg("justification").noconvert(), py::arg("attributes").none())
+      .def("AddText", &BND_File3dmObjectTable::Gen_AddText_2, py::arg("text"))
+      .def("AddText", &BND_File3dmObjectTable::Gen_AddText_3, py::arg("text"), py::arg("plane"), py::arg("height"), py::arg("fontName"), py::arg("bold"), py::arg("italic"), py::arg("justification").noconvert(), py::arg("attributes").none())
       .def("AddTextDot", &BND_File3dmObjectTable::Gen_AddTextDot_2, py::arg("dot"))
       .def("AddTextDot", &BND_File3dmObjectTable::Gen_AddTextDot_3, py::arg("text"), py::arg("location"))
       .def("AddTextDot", &BND_File3dmObjectTable::Gen_AddTextDot_4, py::arg("text"), py::arg("location"), py::arg("attributes").none())
       .def_prop_ro("ComponentType", &BND_File3dmObjectTable::Gen_ComponentType)
+      .def("Delete", &BND_File3dmObjectTable::Gen_Delete_3, py::arg("item"))
       .def("FindByGroup", [](BND_File3dmObjectTable& self, const BND_Group& group) { return RH3DM_PyOwnedList(self.Gen_FindByGroup(group), py::cast(&self)); }, py::arg("group"))
-      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader_2, py::arg("text"), py::arg("plane"), py::arg("points"))
+      .def("FindId", &BND_File3dmObjectTable::Gen_FindId, py::rv_policy::take_ownership, py::keep_alive<0, 1>(), py::arg("id"))
+      .def("AddLeader", &BND_File3dmObjectTable::Gen_AddLeader_4, py::arg("text"), py::arg("plane"), py::arg("points"))
       .def("AddLine", &BND_File3dmObjectTable::Gen_AddLine_4, py::arg("line"))
-      .def("AddText", &BND_File3dmObjectTable::Gen_AddText_2, py::arg("text"), py::arg("plane"), py::arg("height"), py::arg("fontName"), py::arg("bold"), py::arg("italic"), py::arg("justification").noconvert())
+      .def("AddText", &BND_File3dmObjectTable::Gen_AddText_4, py::arg("text"), py::arg("plane"), py::arg("height"), py::arg("fontName"), py::arg("bold"), py::arg("italic"), py::arg("justification").noconvert())
       .def("__len__", &BND_File3dmObjectTable::Gen_Count)
       .def("__iter__", &BND_File3dmObjectTable::Gen_iter, py::keep_alive<0, 1>());
   py::class_<BND_File3dmObjectTableIter>(m, "File3dmObjectTableIter")
@@ -551,6 +642,7 @@ void initGenFile3dmObjectTable(void)
       .function("addAngularDimension", &BND_File3dmObjectTable::Gen_AddAngularDimension, allow_raw_pointers())
       .function("addArc", &BND_File3dmObjectTable::Gen_AddArc, allow_raw_pointers())
       .function("addBrep", &BND_File3dmObjectTable::Gen_AddBrep, allow_raw_pointers())
+      .function("addCentermark", &BND_File3dmObjectTable::Gen_AddCentermark, allow_raw_pointers())
       .function("addCircle", &BND_File3dmObjectTable::Gen_AddCircle, allow_raw_pointers())
       .function("addCurve", &BND_File3dmObjectTable::Gen_AddCurve, allow_raw_pointers())
       .function("addEllipse", &BND_File3dmObjectTable::Gen_AddEllipse, allow_raw_pointers())
@@ -561,6 +653,7 @@ void initGenFile3dmObjectTable(void)
         if (v0.instanceof(emscripten::val::module_property("InstanceReferenceGeometry")) && (v1.isNull() || v1.instanceof(emscripten::val::module_property("ObjectAttributes")))) return self.Gen_AddInstanceObject(*v0.as<BND_InstanceReferenceGeometry*>(emscripten::allow_raw_pointers()), (v1.isNull() ? nullptr : v1.as<BND_ObjectAttributes*>(emscripten::allow_raw_pointers())));
         throw std::invalid_argument("File3dmObjectTable.addInstanceObject: no overload matches the arguments"); }), allow_raw_pointers())
       .function("addInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject_2, allow_raw_pointers())
+      .function("addLeader", &BND_File3dmObjectTable::Gen_AddLeader, allow_raw_pointers())
       .function("addLine", &BND_File3dmObjectTable::Gen_AddLine, allow_raw_pointers())
       .function("addLinearDimension", &BND_File3dmObjectTable::Gen_AddLinearDimension, allow_raw_pointers())
       .function("addMesh", &BND_File3dmObjectTable::Gen_AddMesh, allow_raw_pointers())
@@ -577,17 +670,17 @@ void initGenFile3dmObjectTable(void)
       .function("addSphere", &BND_File3dmObjectTable::Gen_AddSphere, allow_raw_pointers())
       .function("addSubD", &BND_File3dmObjectTable::Gen_AddSubD, allow_raw_pointers())
       .function("addSurface", &BND_File3dmObjectTable::Gen_AddSurface, allow_raw_pointers())
+      .function("addText", &BND_File3dmObjectTable::Gen_AddText, allow_raw_pointers())
       .function("addTextDot", optional_override([](BND_File3dmObjectTable& self, emscripten::val v0, emscripten::val v1) -> BND_UUID {
         if (v0.isString() && RH3DM_JsHasFields(v1, "Z#")) return self.Gen_AddTextDot_3(v0.as<std::wstring>(), RH3DM_JsAs<BND_Point3d>(v1));
         if (v0.instanceof(emscripten::val::module_property("TextDot")) && (v1.isNull() || v1.instanceof(emscripten::val::module_property("ObjectAttributes")))) return self.Gen_AddTextDot(*v0.as<BND_TextDot*>(emscripten::allow_raw_pointers()), (v1.isNull() ? nullptr : v1.as<BND_ObjectAttributes*>(emscripten::allow_raw_pointers())));
         throw std::invalid_argument("File3dmObjectTable.addTextDot: no overload matches the arguments"); }), allow_raw_pointers())
       .function("delete", optional_override([](BND_File3dmObjectTable& self, emscripten::val v0) -> emscripten::val {
-        if ((v0.isNull() || v0.instanceof(emscripten::val::module_property("File3dmObject")))) return emscripten::val(self.Gen_Delete((v0.isNull() ? nullptr : v0.as<BND_File3dmObject*>(emscripten::allow_raw_pointers()))));
-        if (v0.isString()) return emscripten::val(self.Gen_Delete_2(v0.as<BND_UUID>()));
-        if (v0.isNumber()) { self.Gen_Delete_3(v0.as<int>()); return emscripten::val::undefined(); }
+        if (v0.isString()) return emscripten::val(self.Gen_Delete(v0.as<BND_UUID>()));
+        if (v0.isNumber()) { self.Gen_Delete_2(v0.as<int>()); return emscripten::val::undefined(); }
+        if (v0.instanceof(emscripten::val::module_property("File3dmObject"))) return emscripten::val(self.Gen_Delete_3(*v0.as<BND_File3dmObject*>(emscripten::allow_raw_pointers())));
         throw std::invalid_argument("File3dmObjectTable.delete: no overload matches the arguments"); }), allow_raw_pointers())
       .function("dump", &BND_File3dmObjectTable::Gen_Dump)
-      .function("findId", &BND_File3dmObjectTable::Gen_FindId, allow_raw_pointers())
       .function("getBoundingBox", &BND_File3dmObjectTable::Gen_GetBoundingBox)
       .function("addLine", optional_override([](BND_File3dmObjectTable& self, emscripten::val v0, emscripten::val v1) -> BND_UUID {
         if (RH3DM_JsHasFields(v0, "From,To") && (v1.isNull() || v1.instanceof(emscripten::val::module_property("ObjectAttributes")))) return self.Gen_AddLine_2(RH3DM_JsAs<BND_Line>(v0), (v1.isNull() ? nullptr : v1.as<BND_ObjectAttributes*>(emscripten::allow_raw_pointers())));
@@ -597,13 +690,15 @@ void initGenFile3dmObjectTable(void)
       .function("addAngularDimension", &BND_File3dmObjectTable::Gen_AddAngularDimension_2)
       .function("addArc", &BND_File3dmObjectTable::Gen_AddArc_2)
       .function("addBrep", &BND_File3dmObjectTable::Gen_AddBrep_2)
+      .function("addCentermark", &BND_File3dmObjectTable::Gen_AddCentermark_2)
       .function("addCircle", &BND_File3dmObjectTable::Gen_AddCircle_2)
       .function("addCurve", &BND_File3dmObjectTable::Gen_AddCurve_2)
       .function("addEllipse", &BND_File3dmObjectTable::Gen_AddEllipse_2)
       .function("addExtrusion", &BND_File3dmObjectTable::Gen_AddExtrusion_2)
       .function("addHatch", &BND_File3dmObjectTable::Gen_AddHatch_2)
       .function("addInstanceObject", &BND_File3dmObjectTable::Gen_AddInstanceObject_3)
-      .function("addLeader", optional_override([](BND_File3dmObjectTable& self, std::wstring a0, BND_Plane a1, emscripten::val a2, const BND_ObjectAttributes* a3) -> BND_UUID { return self.Gen_AddLeader(a0, a1, RH3DM_JsSeq<BND_Point2d>(a2), a3); }), allow_raw_pointers())
+      .function("addLeader", &BND_File3dmObjectTable::Gen_AddLeader_2)
+      .function("addLeader", optional_override([](BND_File3dmObjectTable& self, std::wstring a0, BND_Plane a1, emscripten::val a2, const BND_ObjectAttributes* a3) -> BND_UUID { return self.Gen_AddLeader_3(a0, a1, RH3DM_JsSeq<BND_Point2d>(a2), a3); }), allow_raw_pointers())
       .function("addLinearDimension", &BND_File3dmObjectTable::Gen_AddLinearDimension_2)
       .function("addMesh", &BND_File3dmObjectTable::Gen_AddMesh_2)
       .function("addOrdinateDimension", &BND_File3dmObjectTable::Gen_AddOrdinateDimension_2)
@@ -620,13 +715,15 @@ void initGenFile3dmObjectTable(void)
       .function("addSphere", &BND_File3dmObjectTable::Gen_AddSphere_2)
       .function("addSubD", &BND_File3dmObjectTable::Gen_AddSubD_2)
       .function("addSurface", &BND_File3dmObjectTable::Gen_AddSurface_2)
-      .function("addText", &BND_File3dmObjectTable::Gen_AddText, allow_raw_pointers())
+      .function("addText", &BND_File3dmObjectTable::Gen_AddText_2)
+      .function("addText", &BND_File3dmObjectTable::Gen_AddText_3, allow_raw_pointers())
       .function("addTextDot", &BND_File3dmObjectTable::Gen_AddTextDot_2)
       .function("addTextDot", &BND_File3dmObjectTable::Gen_AddTextDot_4, allow_raw_pointers())
       .function("findByGroup", optional_override([](BND_File3dmObjectTable& self, const BND_Group& a0) -> emscripten::val { return RH3DM_JsArray(self.Gen_FindByGroup(a0)); }), allow_raw_pointers())
-      .function("addLeader", optional_override([](BND_File3dmObjectTable& self, std::wstring a0, BND_Plane a1, emscripten::val a2) -> BND_UUID { return self.Gen_AddLeader_2(a0, a1, RH3DM_JsSeq<BND_Point2d>(a2)); }), allow_raw_pointers())
+      .function("findId", &BND_File3dmObjectTable::Gen_FindId, allow_raw_pointers())
+      .function("addLeader", optional_override([](BND_File3dmObjectTable& self, std::wstring a0, BND_Plane a1, emscripten::val a2) -> BND_UUID { return self.Gen_AddLeader_4(a0, a1, RH3DM_JsSeq<BND_Point2d>(a2)); }), allow_raw_pointers())
       .function("addLine", &BND_File3dmObjectTable::Gen_AddLine_4)
-      .function("addText", &BND_File3dmObjectTable::Gen_AddText_2)
+      .function("addText", &BND_File3dmObjectTable::Gen_AddText_4)
       .function("iterator", &BND_File3dmObjectTable::Gen_iter, allow_raw_pointers());
   class_<BND_File3dmObjectTableIter>("File3dmObjectTableIter")
       .function("next", &BND_File3dmObjectTableIter::Gen_next, allow_raw_pointers());

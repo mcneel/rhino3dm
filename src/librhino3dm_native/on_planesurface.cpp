@@ -66,6 +66,7 @@ RH_C_FUNCTION void ON_PlaneSurface_SetPlane(ON_PlaneSurface* pPlaneSurface, cons
     ON_Plane temp = FromPlaneStruct(*pPlane);
     temp.UpdateEquation();
     pPlaneSurface->m_plane = temp;
+    pPlaneSurface->DestroySurfaceTree();
   }
 }
 
@@ -133,6 +134,23 @@ RH_C_FUNCTION ON_PlaneSurface* ON_PlaneSurface_CreatePlaneThroughBox2(const ON_P
     rc = new ON_PlaneSurface();
     // Return value deliberately ignored; see ON_PlaneSurface_CreatePlaneThroughBox.
     rc->CreatePlaneThroughBox(_plane, *pBox); // use default padding
+  }
+  return rc;
+}
+
+RH_C_FUNCTION ON_PlaneSurface* ON_PlaneSurface_CreatePseudoInfinitePlane(const ON_PLANE_STRUCT* pPlane, int point_count, /*ARRAY*/const ON_3dPoint* points, double padding)
+{
+  ON_PlaneSurface* rc = nullptr;
+  if (pPlane && point_count > 0 && points)
+  {
+    ON_Plane plane = FromPlaneStruct(*pPlane);
+    plane.UpdateEquation();
+    rc = new ON_PlaneSurface();
+    if (!rc->CreatePseudoInfinitePlane(plane, point_count, points, padding))
+    {
+      delete rc;
+      rc = nullptr;
+    }
   }
   return rc;
 }

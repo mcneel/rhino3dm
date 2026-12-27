@@ -163,7 +163,7 @@ namespace Rhino.Runtime
       if (cancel != System.Threading.CancellationToken.None)
       {
         terminator = new ThreadTerminator();
-        cancel.Register(terminator.RequestCancel);
+        terminator.RequestCancelWhen(cancel);
       }
       ptrTerminator = terminator == null ? IntPtr.Zero : terminator.NonConstPointer();
     }
@@ -691,9 +691,34 @@ namespace Rhino.Runtime.InteropWrappers
 
     public static RhinoDib FromBitmap(System.Drawing.Bitmap bitmap)
     {
+#if ON_RUNTIME_LINUX
+      // No HBITMAP on Linux: copy the straight-alpha BGRA pixels into a new dib. The shim's
+      // LockBits with Format32bppArgb hands out top-down rows; flip=true makes the bottom-up DIB.
+      if (bitmap == null)
+        return null;
+      var rect = new System.Drawing.Rectangle(0, 0, bitmap.Width, bitmap.Height);
+      var data = bitmap.LockBits(rect, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+      try
+      {
+        if (data.Stride == bitmap.Width * 4)
+          return new RhinoDib(bitmap.Width, bitmap.Height, 32, data.Scan0, true);
+        // Padded stride: repack to the tight layout CRhinoDib_NewFromBits expects.
+        var tight = new byte[bitmap.Width * 4 * bitmap.Height];
+        for (int y = 0; y < bitmap.Height; y++)
+          System.Runtime.InteropServices.Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), tight, y * bitmap.Width * 4, bitmap.Width * 4);
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(tight, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try { return new RhinoDib(bitmap.Width, bitmap.Height, 32, handle.AddrOfPinnedObject(), true); }
+        finally { handle.Free(); }
+      }
+      finally
+      {
+        bitmap.UnlockBits(data);
+      }
+#else
       IntPtr hbmp = bitmap.GetHbitmap();
       IntPtr ptr_dib = UnsafeNativeMethods.CRhinoDib_FromHBitmap(hbmp);
       return ptr_dib == IntPtr.Zero ? null : new RhinoDib(ptr_dib, true);
+#endif
     }
 
     /// <summary>
@@ -822,6 +847,12 @@ namespace Rhino.Runtime.InteropWrappers
     public System.Drawing.Bitmap ToBitmap()
     {
       IntPtr const_ptr_this = ConstPointer;
+#if ON_RUNTIME_LINUX
+      // CRhinoDib_Bitmap (HBITMAP) is unimplemented on Linux; copy the pixels straight into a
+      // Bitmap through the same CopyToBitSystemBitmap route Windows uses for 32-bit dibs.
+      if (const_ptr_this == IntPtr.Zero)
+        return null;
+#else
       IntPtr native_bitmap = UnsafeNativeMethods.CRhinoDib_Bitmap (const_ptr_this);
 
       if (native_bitmap == IntPtr.Zero)
@@ -830,12 +861,15 @@ namespace Rhino.Runtime.InteropWrappers
       // If NOT running in Windows or the color depth is NOT 32bit
       if (!HostUtils.RunningOnWindows || UnsafeNativeMethods.CRhinoDib_ColorDepth(const_ptr_this) != 32)
         return System.Drawing.Image.FromHbitmap(native_bitmap);
+#endif
 
       // System.Drawing.Image.FromHbitmap doesn't work with DIBs that have
       // transparency so make a System.Drawing.Bitmap and manually copy the
       // source bits.
       int width = 0, height = 0;
       UnsafeNativeMethods.CRhinoDib_Size(const_ptr_this, ref width, ref height);
+      if (width <= 0 || height <= 0)
+        return null;
       var rc = new System.Drawing.Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
       // Get the raw bits from the new System.Drawing.Bitmap
       var rect = System.Drawing.Rectangle.FromLTRB(0, 0, width, height);

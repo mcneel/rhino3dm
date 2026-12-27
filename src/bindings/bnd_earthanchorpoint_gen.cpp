@@ -210,6 +210,16 @@ BND_Plane BND_EarthAnchorPoint::Gen_GetEarthAnchorPlane_out(BND_Vector3d& anchor
   return plane;
 }
 
+BND_Transform BND_EarthAnchorPoint::Gen_GetModelToEarthTransform_2(BND_LengthUnit modelUnits) const {
+  BND_Transform rc = BND_Transform::Unset();
+  void* ptr_const_this = ((void*)(const_cast<ON_EarthAnchorPoint*>(&m_val)));
+  double metersPerUnit;
+  auto rh3dm_a0 = RH3DM_IP(ptr_const_this);
+  auto rh3dm_a1 = RH3DM_EnumArg((int)((modelUnits).ToUnitSystem(metersPerUnit)));
+  ON_EarthAnchorPoint_GetModelToEarthTransform(rh3dm_a0, rh3dm_a1, metersPerUnit, RH3DM_Ptr(&rc));
+  return rc;
+}
+
 #if defined(ON_PYTHON_COMPILE)
 void initGenEarthAnchorPoint(rh3dmpymodule& m)
 {
@@ -235,7 +245,8 @@ void initGenEarthAnchorPoint(rh3dmpymodule& m)
       .def("ModelLocationIsSet", &BND_EarthAnchorPoint::Gen_ModelLocationIsSet)
       .def_prop_rw("ModelNorth", &BND_EarthAnchorPoint::Gen_ModelNorth, &BND_EarthAnchorPoint::Gen_set_ModelNorth)
       .def_prop_rw("Name", &BND_EarthAnchorPoint::Gen_Name, &BND_EarthAnchorPoint::Gen_set_Name)
-      .def("GetEarthAnchorPlane", &BND_EarthAnchorPoint::Gen_GetEarthAnchorPlane);
+      .def("GetEarthAnchorPlane", &BND_EarthAnchorPoint::Gen_GetEarthAnchorPlane)
+      .def("GetModelToEarthTransform", &BND_EarthAnchorPoint::Gen_GetModelToEarthTransform_2, py::arg("modelUnits"));
 }
 #endif
 
@@ -263,7 +274,10 @@ void initGenEarthAnchorPoint(void)
       .property("name", &BND_EarthAnchorPoint::Gen_Name, &BND_EarthAnchorPoint::Gen_set_Name)
       .function("earthLocationIsSet", &BND_EarthAnchorPoint::Gen_EarthLocationIsSet)
       .function("getModelCompass", &BND_EarthAnchorPoint::Gen_GetModelCompass)
-      .function("getModelToEarthTransform", &BND_EarthAnchorPoint::Gen_GetModelToEarthTransform)
+      .function("getModelToEarthTransform", optional_override([](BND_EarthAnchorPoint& self, emscripten::val v0) -> BND_Transform {
+        if (v0.instanceof(emscripten::val::module_property("UnitSystem"))) return self.Gen_GetModelToEarthTransform(v0.as<RH3DM_UnitSystem>());
+        if (true) return self.Gen_GetModelToEarthTransform_2(v0.as<BND_LengthUnit>());
+        throw std::invalid_argument("EarthAnchorPoint.getModelToEarthTransform: no overload matches the arguments"); }), allow_raw_pointers())
       .function("modelLocationIsSet", &BND_EarthAnchorPoint::Gen_ModelLocationIsSet)
       .function("getEarthAnchorPlane", &BND_EarthAnchorPoint::Gen_GetEarthAnchorPlane);
 }

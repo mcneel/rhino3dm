@@ -249,6 +249,16 @@ namespace Rhino.Geometry
         return rc;
       }
     }
+
+    /// <summary>
+    /// Gets the largest absolute value of any valid coordinate of the From and To points,
+    /// or <see cref="RhinoMath.UnsetValue"/> if no coordinate is valid.
+    /// </summary>
+    /// <since>9.2</since>
+    public double MaximumCoordinate
+    {
+      get { return Math.Max(m_from.MaximumCoordinate, m_to.MaximumCoordinate); }
+    }
     #endregion
 
     #region static methods
@@ -519,6 +529,36 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
+    /// Quickly determines if the shortest distance from this line as a finite segment
+    /// to a test point is greater than a given distance.
+    /// This is faster than comparing the result of <see cref="MinimumDistanceTo(Point3d)"/>.
+    /// </summary>
+    /// <param name="distance">The distance to test against. Must be greater than zero.</param>
+    /// <param name="testPoint">A point to test.</param>
+    /// <returns>true if the shortest distance from this line to testPoint is greater than distance.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsFartherThan(double distance, Point3d testPoint)
+    {
+      return UnsafeNativeMethods.ON_Line_IsFartherThanPoint(ref this, distance, testPoint);
+    }
+
+    /// <summary>
+    /// Quickly determines if the shortest distance from this line as a finite segment
+    /// to another finite segment is greater than a given distance.
+    /// This is faster than comparing the result of <see cref="MinimumDistanceTo(Line)"/>.
+    /// </summary>
+    /// <param name="distance">The distance to test against. Must be greater than zero.</param>
+    /// <param name="testLine">A line to test.</param>
+    /// <returns>true if the shortest distance from this line to testLine is greater than distance.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsFartherThan(double distance, Line testLine)
+    {
+      return UnsafeNativeMethods.ON_Line_IsFartherThanLine(ref this, distance, ref testLine);
+    }
+
+    /// <summary>
     /// Transform the line using a Transformation matrix.
     /// </summary>
     /// <param name="xform">Transform to apply to this line.</param>
@@ -692,8 +732,26 @@ namespace Rhino.Geometry
     [ConstOperation]
     public bool TryGetPlane(out Plane plane)
     {
+      return TryGetPlane(out plane, 0.0);
+    }
+
+    /// <summary>
+    /// Gets a plane that contains the line. The origin of the plane is at the start of the line.
+    /// The distance from the end of the line to the plane is less than or equal to tolerance.
+    /// If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
+    /// </summary>
+    /// <param name="plane">If the return value is true, the plane out parameter is assigned during this call.</param>
+    /// <param name="tolerance">
+    /// Direction vector coordinates with an absolute value less than or equal to tolerance are treated as zero
+    /// when choosing a world-aligned plane.
+    /// </param>
+    /// <returns>true if a coordinate of the line's direction vector is larger than tolerance.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool TryGetPlane(out Plane plane, double tolerance)
+    {
       plane = new Plane();
-      return UnsafeNativeMethods.ON_Line_InPlane(ref this, ref plane);
+      return UnsafeNativeMethods.ON_Line_InPlane(ref this, ref plane, tolerance);
     }
 
     object ICloneable.Clone()

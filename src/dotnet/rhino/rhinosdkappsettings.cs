@@ -6411,7 +6411,7 @@ namespace Rhino.ApplicationSettings
     public static bool SmartPointAtCPlaneOrigin
     {
       get { return GetBool(idxSmartPointAtCPlaneOrigin); }
-      set { SetBool(idxParallels, value); }
+      set { SetBool(idxSmartPointAtCPlaneOrigin, value); }
     }
 
     const int idxActivationDelayMilliseconds = 0;

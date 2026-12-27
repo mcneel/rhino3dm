@@ -1,0 +1,35 @@
+rhino3dm.Sizes
+==============
+
+.. py:class:: rhino3dm.Sizes
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Enum where members are also (and must be) ints
+
+
+   .. py:attribute:: Large
+      :value: 4
+
+
+
+   .. py:attribute:: Medium
+      :value: 3
+
+
+
+   .. py:attribute:: Small
+      :value: 2
+
+
+
+   .. py:attribute:: Tiny
+      :value: 1
+
+
+
+   .. py:attribute:: Unset
+      :value: 0
+
+

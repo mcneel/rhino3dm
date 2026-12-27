@@ -8,7 +8,7 @@
     <AssemblyName>Rhino3dm</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Rhino</RootNamespace>
-    <Version>9.2.0</Version>
+    <Version>9.3.0-beta.0</Version>
     <PackageId>Rhino3dm</PackageId>
     <Authors>Robert McNeel &amp; Associates</Authors>
     <PackageTitle>Read, write and create Rhino 3D models (.3dm files) in .NET</PackageTitle>
@@ -37,6 +37,12 @@
          (de)serialization, mirroring RhinoCommon. .NET 7+ escalates SYSLIB0011 to an error,
          so suppress it here exactly as RhinoCommon.csproj does. -->
     <NoWarn>$(NoWarn);SYSLIB0011</NoWarn>
+    <!-- No silent API regressions: `dotnet pack` compares the public API with the last released
+         package and fails on a removed or changed member. Intended breaks are recorded in
+         CompatibilitySuppressions.xml (regenerate it with -p:ApiCompatGenerateSuppressionFile=true
+         and review the diff). Bump the baseline after each release. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>9.2.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <!-- the native libraries build.py writes (python build.py dotnet): build/native/<rid>; the release

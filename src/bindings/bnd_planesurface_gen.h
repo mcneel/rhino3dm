@@ -15,6 +15,7 @@ public:
   BND_PlaneSurface(ONX_Model* model, ON_UUID id) : BND_Surface(model, id) {}
   BND_PlaneSurface(ON_Object* (*comp)(void*, int, bool), void* owner, int key, bool cow = false) : BND_Surface(comp, owner, key, cow) {}
 
+  static class BND_PlaneSurface* Gen_CreatePseudoInfinitePlane(BND_Plane plane, const std::vector<BND_Point3d>& points, double padding);
   static class BND_PlaneSurface* Gen_CreateThroughBox(BND_Line lineInPlane, BND_Vector3d vectorInPlane, BND_BoundingBox box);
   static class BND_PlaneSurface* Gen_CreateThroughBox_2(BND_Plane plane, BND_BoundingBox box);
   BND_Interval Gen_GetExtents(int direction) const;
@@ -23,4 +24,5 @@ public:
   class BND_Mesh* Gen_ToMesh() const;
   void Gen_set_Plane(BND_Plane value);
   BND_GeometryBase* Gen_DuplicateShallowHelper() const;
+  static BND_PlaneSurface* Gen_CreatePseudoInfinitePlane_2(BND_Plane plane, BND_BoundingBox box, double padding);
 };

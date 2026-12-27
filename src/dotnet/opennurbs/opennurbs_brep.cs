@@ -2102,7 +2102,7 @@ namespace Rhino.Geometry
       {
         IntPtr const_ptr_shapes = shapearray.ConstPointer();
         IntPtr ptr_breps = rc.NonConstPointer();
-        UnsafeNativeMethods.RHC_Rhino2RailSweep2(const_ptr_rail1, const_ptr_rail2, const_ptr_shapes, start, end, closed, tolerance, (int)rebuild, rebuildPointCount, refitTolerance, preserveHeight, ptr_breps, true);
+        UnsafeNativeMethods.RHC_Rhino2RailSweep2(const_ptr_rail1, const_ptr_rail2, IntPtr.Zero, -1, IntPtr.Zero, -1, const_ptr_shapes, 0, null, start, end, closed, tolerance, (int)rebuild, rebuildPointCount, refitTolerance, preserveHeight, 0, 0, false, false, ptr_breps, true);
         Runtime.CommonObject.GcProtect(rail1, rail2);
         GC.KeepAlive(shapes);
         return rc.ToNonConstArray();
@@ -2153,10 +2153,156 @@ namespace Rhino.Geometry
       {
         IntPtr const_ptr_shapes = shapearray.ConstPointer();
         IntPtr ptr_breps = rc.NonConstPointer();
-        UnsafeNativeMethods.RHC_Rhino2RailSweep2(const_ptr_rail1, const_ptr_rail2, const_ptr_shapes, start, end, closed, tolerance, (int)rebuild, rebuildPointCount, refitTolerance, preserveHeight, ptr_breps, autoAdjust);
+        UnsafeNativeMethods.RHC_Rhino2RailSweep2(const_ptr_rail1, const_ptr_rail2, IntPtr.Zero, -1, IntPtr.Zero, -1, const_ptr_shapes, 0, null, start, end, closed, tolerance, (int)rebuild, rebuildPointCount, refitTolerance, preserveHeight, 0, 0, false, false, ptr_breps, autoAdjust);
         Runtime.CommonObject.GcProtect(rail1, rail2);
         GC.KeepAlive(shapes);
         return rc.ToNonConstArray();
+      }
+    }
+
+    /// <summary>
+    /// Sweep2 function that fits a surface through profile curves that define the surface cross-sections
+    /// and two curves that defines the surface edges. This version mimics what Rhino's Sweep2 command does,
+    /// including its slashes and edge continuity. Shape curves are adjusted, sorted, and matched automatically.
+    /// </summary>
+    /// <param name="rail1">
+    /// First rail to sweep shapes along. For edge continuity above Position, pass a BrepEdge or a BrepTrim
+    /// so the sweep can find the surface to match. An interior edge belongs to two faces and a BrepEdge does
+    /// not say which one, so pass the BrepTrim of the face you want; a BrepEdge uses its first trim.
+    /// </param>
+    /// <param name="rail2">Second rail to sweep shapes along. See rail1 for edge continuity.</param>
+    /// <param name="shapes">Shape curves.</param>
+    /// <param name="slashes">
+    /// The Sweep2 command's slash locations: X is a normalized parameter on rail1 and Y a normalized parameter
+    /// on rail2, each from 0.0 to 1.0 over that rail's domain. A slash fixes how the surface's isocurves run
+    /// between the rails without adding a shape. On open rails a slash must fall between the first and last
+    /// shapes, or after a single shape. Slashes may not cross shapes or each other. Pass null or an empty
+    /// collection for no slashes.
+    /// </param>
+    /// <param name="start">Optional starting point of sweep. Use Point3d.Unset if you do not want to include a start point.</param>
+    /// <param name="end">Optional ending point of sweep. Use Point3d.Unset if you do not want to include an end point.</param>
+    /// <param name="closed">Only matters if shapes are closed.</param>
+    /// <param name="tolerance">Tolerance for fitting surface and rails.</param>
+    /// <param name="rebuild">The rebuild style.</param>
+    /// <param name="rebuildPointCount">If rebuild == SweepRebuild.Rebuild, the number of points. Otherwise specify 0.</param>
+    /// <param name="refitTolerance">If rebuild == SweepRebuild.Refit, the refit tolerance. Otherwise, specify 0.0.</param>
+    /// <param name="preserveHeight">Removes the association between the height scaling from the width scaling.</param>
+    /// <param name="rail1Continuity">
+    /// Continuity to the surface at rail1: Position, Tangency or Curvature. Tangency and Curvature require rail1
+    /// to be a BrepEdge or BrepTrim, and rebuild to be other than SweepRebuild.None when any shape is rational.
+    /// </param>
+    /// <param name="rail2Continuity">Continuity to the surface at rail2. See rail1Continuity.</param>
+    /// <param name="preserveFirstShape">Leave the first shape unadjusted by edge continuity.</param>
+    /// <param name="preserveLastShape">Leave the last shape unadjusted by edge continuity.</param>
+    /// <returns>
+    /// Array of Brep sweep results. The array is empty if the inputs are invalid, a slash cannot be placed,
+    /// or edge continuity was asked for on a rail with no surface.
+    /// </returns>
+    /// <since>9.3</since>
+    public static Brep[] CreateFromSweep(
+      Curve rail1,
+      Curve rail2,
+      IEnumerable<Curve> shapes,
+      IEnumerable<Point2d> slashes,
+      Point3d start,
+      Point3d end,
+      bool closed,
+      double tolerance,
+      SweepRebuild rebuild,
+      int rebuildPointCount,
+      double refitTolerance,
+      bool preserveHeight,
+      BlendContinuity rail1Continuity,
+      BlendContinuity rail2Continuity,
+      bool preserveFirstShape,
+      bool preserveLastShape
+      )
+    {
+      // 08-Dec-2026 Dale Fugier, https://mcneel.myjetbrains.com/youtrack/issue/RH-101169
+      // Edge continuity needs the surface at the rail, which a plain Curve cannot supply.
+      // Only a rail that asks for more than Position takes the brep path.
+      Brep rail1_brep = null;
+      int rail1_trim_index = -1;
+      if (BlendContinuity.Position != rail1Continuity)
+        GetSweep2RailTrim(rail1, out rail1_brep, out rail1_trim_index);
+
+      Brep rail2_brep = null;
+      int rail2_trim_index = -1;
+      if (BlendContinuity.Position != rail2Continuity)
+        GetSweep2RailTrim(rail2, out rail2_brep, out rail2_trim_index);
+
+      Point2d[] slash_array = null;
+      if (null != slashes)
+        slash_array = new List<Point2d>(slashes).ToArray();
+
+      IntPtr const_ptr_rail1 = rail1.ConstPointer();
+      IntPtr const_ptr_rail2 = rail2.ConstPointer();
+      IntPtr const_ptr_rail1_brep = (null == rail1_brep) ? IntPtr.Zero : rail1_brep.ConstPointer();
+      IntPtr const_ptr_rail2_brep = (null == rail2_brep) ? IntPtr.Zero : rail2_brep.ConstPointer();
+      using (SimpleArrayCurvePointer shapearray = new SimpleArrayCurvePointer(shapes))
+      using (SimpleArrayBrepPointer rc = new SimpleArrayBrepPointer())
+      {
+        IntPtr const_ptr_shapes = shapearray.ConstPointer();
+        IntPtr ptr_breps = rc.NonConstPointer();
+        UnsafeNativeMethods.RHC_Rhino2RailSweep2(
+          const_ptr_rail1,
+          const_ptr_rail2,
+          const_ptr_rail1_brep,
+          rail1_trim_index,
+          const_ptr_rail2_brep,
+          rail2_trim_index,
+          const_ptr_shapes,
+          (null == slash_array) ? 0 : slash_array.Length,
+          slash_array,
+          start,
+          end,
+          closed,
+          tolerance,
+          (int)rebuild,
+          rebuildPointCount,
+          refitTolerance,
+          preserveHeight,
+          (int)rail1Continuity,
+          (int)rail2Continuity,
+          preserveFirstShape,
+          preserveLastShape,
+          ptr_breps,
+          true
+          );
+        Runtime.CommonObject.GcProtect(rail1, rail2);
+        GC.KeepAlive(rail1_brep);
+        GC.KeepAlive(rail2_brep);
+        GC.KeepAlive(shapes);
+        return rc.ToNonConstArray();
+      }
+    }
+
+    /// <summary>
+    /// Gets the brep and trim index of a BrepTrim or BrepEdge rail, for Sweep2 edge continuity.
+    /// A BrepEdge uses its first trim.
+    /// </summary>
+    private static void GetSweep2RailTrim(Curve rail, out Brep railBrep, out int railTrimIndex)
+    {
+      railBrep = null;
+      railTrimIndex = -1;
+
+      BrepTrim rail_trim = rail as BrepTrim;
+      if (null != rail_trim)
+      {
+        railBrep = rail_trim.Brep;
+        railTrimIndex = rail_trim.TrimIndex;
+        return;
+      }
+
+      BrepEdge rail_edge = rail as BrepEdge;
+      if (null != rail_edge)
+      {
+        int[] edge_trims = rail_edge.TrimIndices();
+        if (null != edge_trims && edge_trims.Length > 0)
+        {
+          railBrep = rail_edge.Brep;
+          railTrimIndex = edge_trims[0];
+        }
       }
     }
 
@@ -5921,6 +6067,39 @@ namespace Rhino.Geometry
       GC.KeepAlive(this);
     }
 
+    /// <summary>
+    /// Extrudes this Brep along a path. Each naked edge becomes a side face and,
+    /// if requested, every face is copied to the end of the path as a cap.
+    /// </summary>
+    /// <param name="pathCurve">
+    /// The path to extrude along. The side faces follow the shape of the curve,
+    /// and the cap faces are moved from the start of the curve to its end.
+    /// </param>
+    /// <param name="cap">If true, the extrusion is capped with a translated copy of this Brep's faces.</param>
+    /// <returns>A new Brep with this Brep's faces and the new faces on success, or null on failure.</returns>
+    /// <remarks>
+    /// This is intended for open surfaces and polysurfaces. A closed Brep has no naked edges,
+    /// so only the caps are added.
+    /// The new faces are oriented to match this Brep's faces, so a closed result can have normals
+    /// that point inward. Check <see cref="SolidOrientation"/> and call <see cref="Flip"/> if needed.
+    /// The caller is responsible for making sure the result does not self-intersect.
+    /// </remarks>
+    /// <since>9.0</since>
+    [ConstOperation]
+    public Brep CreateExtrusion(Curve pathCurve, bool cap)
+    {
+      if (null == pathCurve)
+        throw new ArgumentNullException(nameof(pathCurve));
+      IntPtr const_ptr_this = ConstPointer();
+      IntPtr const_ptr_curve = pathCurve.ConstPointer();
+      IntPtr ptr_brep = UnsafeNativeMethods.ON_Brep_BrepExtrude(const_ptr_this, const_ptr_curve, cap);
+      GC.KeepAlive(this);
+      GC.KeepAlive(pathCurve);
+      if (IntPtr.Zero == ptr_brep)
+        return null;
+      return CreateGeometryHelper(ptr_brep, null) as Brep;
+    }
+
     /// <summary>See if this and other are same brep geometry.</summary>
     /// <param name="other">other brep.</param>
     /// <param name="tolerance">tolerance to use when comparing control points.</param>
@@ -6090,7 +6269,7 @@ namespace Rhino.Geometry
     /// The maximum is refined until its location changes by less than tolerance/1000.
     /// </param>
     /// <returns>The deviation, or null if a Brep has no faces or tolerance is not positive.</returns>
-    public static BrepDeviation ComputeDeviation(Brep brepA, Brep brepB, double tolerance)
+    internal static BrepDeviation ComputeDeviation(Brep brepA, Brep brepB, double tolerance)
     {
       return ComputeDeviation(brepA, brepB, tolerance, null);
     }
@@ -6117,7 +6296,7 @@ namespace Rhino.Geometry
     /// of about equal length along the isocurves, and their edges other than seams at about equal lengths.
     /// The mean is over the face samples only.
     /// </remarks>
-    public static BrepDeviation ComputeDeviation(Brep brepA, Brep brepB, double tolerance, BrepDeviationOptions options)
+    internal static BrepDeviation ComputeDeviation(Brep brepA, Brep brepB, double tolerance, BrepDeviationOptions options)
     {
       if (brepA == null) throw new ArgumentNullException(nameof(brepA));
       if (brepB == null) throw new ArgumentNullException(nameof(brepB));
@@ -6539,6 +6718,34 @@ namespace Rhino.Geometry
     {
       IntPtr ptr_this = NonConstPointer();
       bool rc = UnsafeNativeMethods.RHC_RhinoMergeCoplanarFaces3(ptr_this, faceIndex0, faceIndex1, tolerance, angleTolerance);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
+    /// <summary>
+    /// Merges two adjacent Brep faces that lie on the same cylinder into a single face.
+    /// The merged face keeps the outer boundary and any holes of the two faces.
+    /// </summary>
+    /// <param name="faceIndex0">The index of the first Brep face.</param>
+    /// <param name="faceIndex1">The index of the second Brep face.</param>
+    /// <param name="tolerance">
+    /// Tolerance for determining when the faces share the same underlying cylinder.
+    /// When in doubt, use the document's ModelAbsoluteTolerance property.
+    /// </param>
+    /// <param name="angleTolerance">
+    /// Angle tolerance, in radians, for determining when the cylinder axes are parallel.
+    /// When in doubt, use the document's ModelAngleToleranceRadians property.
+    /// </param>
+    /// <returns>
+    /// true if the faces were merged. false if they were not, in which case the Brep is unchanged.
+    /// </returns>
+    /// <remarks>
+    /// When the faces are merged, the face, edge and trim indices of the Brep can change.
+    /// </remarks>
+    public bool MergeCylindricalFaces(int faceIndex0, int faceIndex1, double tolerance, double angleTolerance)
+    {
+      IntPtr ptr_this = NonConstPointer();
+      bool rc = UnsafeNativeMethods.RHC_RhinoMergeCylindricalFaces(ptr_this, faceIndex0, faceIndex1, tolerance, angleTolerance);
       GC.KeepAlive(this);
       return rc;
     }
@@ -7465,10 +7672,13 @@ namespace Rhino.Geometry
   }
 
 #if RHINO_SDK
+  // Brep.ComputeDeviation and these classes are internal until the RefitTrim deviation design is settled for 10
+  // (RH-100143). The Commands plug-in reaches them through InternalsVisibleTo.
+
   /// <summary>
   /// Options for <see cref="Brep.ComputeDeviation(Brep, Brep, double, BrepDeviationOptions)"/>.
   /// </summary>
-  public sealed class BrepDeviationOptions
+  internal sealed class BrepDeviationOptions
   {
     /// <summary>
     /// If true, the deviation is also measured from brepB to brepA. The default is true.
@@ -7508,7 +7718,7 @@ namespace Rhino.Geometry
   /// A point that <see cref="Brep.ComputeDeviation(Brep, Brep, double, BrepDeviationOptions)"/> sampled on the
   /// measured Brep.
   /// </summary>
-  public sealed class BrepDeviationSample
+  internal sealed class BrepDeviationSample
   {
     // An empty sample when ptrConstSample is IntPtr.Zero.
     internal BrepDeviationSample(IntPtr ptrConstSample)
@@ -7576,7 +7786,7 @@ namespace Rhino.Geometry
   /// <summary>
   /// The result of <see cref="Brep.ComputeDeviation(Brep, Brep, double, BrepDeviationOptions)"/>.
   /// </summary>
-  public sealed class BrepDeviation
+  internal sealed class BrepDeviation
   {
     internal BrepDeviation(BrepDeviationMeasure aToB, BrepDeviationMeasure bToA)
     {
@@ -7619,7 +7829,7 @@ namespace Rhino.Geometry
   /// These samples are where the Breps do not overlap. They are counted, but are not part of
   /// <see cref="Maximum"/> or <see cref="MeanDeviation"/>.
   /// </summary>
-  public sealed class BrepDeviationMeasure
+  internal sealed class BrepDeviationMeasure
   {
     internal BrepDeviationMeasure(IntPtr ptrConstDeviation, bool bToA)
     {
@@ -8674,6 +8884,35 @@ namespace Rhino.Geometry
       IntPtr ptr_loop_curve = UnsafeNativeMethods.ON_BrepLoop_GetCurve2d(ptr_const_brep, LoopIndex);
       return CreateGeometryHelper(ptr_loop_curve, null) as Curve;
     }
+
+    /// <summary>
+    /// Extrudes this loop along a path. Each trim of the loop that has an edge becomes a side face.
+    /// </summary>
+    /// <param name="pathCurve">
+    /// The path to extrude along. The side faces follow the shape of the curve,
+    /// and the cap face is moved from the start of the curve to its end.
+    /// </param>
+    /// <param name="cap">
+    /// If true and this is an outer or inner loop, the extrusion is capped with a translated copy
+    /// of the face's surface, trimmed by a copy of this loop only.
+    /// </param>
+    /// <returns>A new Brep with the owning Brep's faces and the new faces on success, or null on failure.</returns>
+    /// <remarks>The caller is responsible for making sure the result does not self-intersect.</remarks>
+    /// <since>9.0</since>
+    [ConstOperation]
+    public Brep CreateExtrusion(Curve pathCurve, bool cap)
+    {
+      if (null == pathCurve)
+        throw new ArgumentNullException(nameof(pathCurve));
+      IntPtr ptr_const_brep = Brep.ConstPointer();
+      IntPtr const_ptr_curve = pathCurve.ConstPointer();
+      IntPtr ptr_brep = UnsafeNativeMethods.ON_BrepLoop_BrepExtrudeLoop(ptr_const_brep, LoopIndex, const_ptr_curve, cap);
+      GC.KeepAlive(Brep);
+      GC.KeepAlive(pathCurve);
+      if (IntPtr.Zero == ptr_brep)
+        return null;
+      return CreateGeometryHelper(ptr_brep, null) as Brep;
+    }
     #endregion
   }
 
@@ -8944,6 +9183,29 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
+    /// Extrudes this face to a point. Each trim of the face that has an edge becomes
+    /// a side face that tapers to the apex point.
+    /// </summary>
+    /// <param name="apexPoint">The point the side faces taper to.</param>
+    /// <returns>A new Brep with the owning Brep's faces and the new faces on success, or null on failure.</returns>
+    /// <remarks>
+    /// The new faces are oriented to match this face, so a closed result can have normals
+    /// that point inward. Check <see cref="Brep.SolidOrientation"/> and call <see cref="Brep.Flip"/> if needed.
+    /// The caller is responsible for making sure the result does not self-intersect.
+    /// </remarks>
+    /// <since>9.0</since>
+    [ConstOperation]
+    public Brep CreateExtrusionToPoint(Point3d apexPoint)
+    {
+      IntPtr ptr_const_brep = m_brep.ConstPointer();
+      IntPtr ptr_brep = UnsafeNativeMethods.ON_BrepFace_BrepConeFace(ptr_const_brep, FaceIndex, apexPoint);
+      GC.KeepAlive(m_brep);
+      if (IntPtr.Zero == ptr_brep)
+        return null;
+      return CreateGeometryHelper(ptr_brep, null) as Brep;
+    }
+
+    /// <summary>
     /// Defines bitwise mask flags indicating what side of a surface to not shrink.
     /// </summary>
     /// <since>6.0</since>
@@ -9151,7 +9413,16 @@ namespace Rhino.Geometry
     /// </summary>
     /// <param name="curves">Curves to split with.</param>
     /// <param name="tolerance">Tolerance for splitting, when in doubt use the Document Absolute Tolerance.</param>
-    /// <returns>A brep consisting of all the split fragments, or null on failure.</returns>
+    /// <returns>
+    /// A copy of the entire parent brep, with this face split into fragments, or null on failure.
+    /// </returns>
+    /// <remarks>
+    /// The returned brep contains all of the faces of the parent brep, not just the split fragments.
+    /// The split fragments share new edges and remain joined to the rest of the brep.
+    /// One of the fragments keeps this face's index. Any additional fragments are appended to the end of the face list.
+    /// The indices of the other faces are unchanged; edge and trim indices may change.
+    /// The returned brep has already been compacted.
+    /// </remarks>
     /// <example>
     /// <code source='examples\vbnet\ex_tightboundingbox.vb' lang='vbnet'/>
     /// <code source='examples\cs\ex_tightboundingbox.cs' lang='cs'/>
@@ -9270,16 +9541,13 @@ namespace Rhino.Geometry
     /// and may return multiple curves.
     /// </summary>
     /// <param name="direction">Direction of isocurve.
-    /// <para>0 = Isocurve connects all points with a constant U value.</para>
-    /// <para>1 = Isocurve connects all points with a constant V value.</para>
+    /// <para>0 = Isocurve connects all points with a constant V value (the curve runs in the U direction).</para>
+    /// <para>1 = Isocurve connects all points with a constant U value (the curve runs in the V direction).</para>
     /// </param>
     /// <param name="constantParameter">Surface parameter that remains identical along the isocurves.</param>
     /// <returns>Isoparametric curves connecting all points with the constantParameter value.</returns>
     /// <remarks>
-    /// In this function "direction" indicates which direction the resulting curve runs.
-    /// 0: horizontal, 1: vertical
-    /// In the other Surface functions that take a "direction" argument,
-    /// "direction" indicates if "constantParameter" is a "u" or "v" parameter.
+    /// The direction convention is the same as <see cref="Surface.IsoCurve(int, double)"/>.
     /// </remarks>
     /// <since>5.0</since>
     [ConstOperation]
@@ -9973,6 +10241,7 @@ namespace Rhino.Geometry
     readonly Leader m_leader;
     readonly Brep m_brep;
     readonly RevSurface m_revsurface;
+    readonly SumSurface m_sumsurface;
     readonly int m_index;
     readonly bool m_c2;
     public CurveHolder(Brep brep, int index, bool c2)
@@ -9988,6 +10257,11 @@ namespace Rhino.Geometry
     public CurveHolder(RevSurface revSurface)
     {
       m_revsurface = revSurface;
+    }
+    public CurveHolder(SumSurface sumSurface, int direction)
+    {
+      m_sumsurface = sumSurface;
+      m_index = direction;
     }
 
     public IntPtr ConstCurvePointer()
@@ -10007,6 +10281,11 @@ namespace Rhino.Geometry
         IntPtr const_ptr_revsrf = m_revsurface.ConstPointer();
         return UnsafeNativeMethods.ON_RevSurface_Curve(const_ptr_revsrf);
       }
+      if (m_sumsurface != null)
+      {
+        IntPtr const_ptr_sumsrf = m_sumsurface.ConstPointer();
+        return UnsafeNativeMethods.ON_SumSurface_Curve(const_ptr_sumsrf, m_index);
+      }
       return IntPtr.Zero;
     }
     public IntPtr NonConstCurvePointer()
@@ -10025,6 +10304,11 @@ namespace Rhino.Geometry
       {
         IntPtr ptr_revsrf = m_revsurface.NonConstPointer();
         return UnsafeNativeMethods.ON_RevSurface_Curve(ptr_revsrf);
+      }
+      if (m_sumsurface != null)
+      {
+        IntPtr ptr_sumsrf = m_sumsurface.NonConstPointer();
+        return UnsafeNativeMethods.ON_SumSurface_Curve(ptr_sumsrf, m_index);
       }
       return IntPtr.Zero;
     }

@@ -708,6 +708,78 @@ namespace Rhino
       return UnsafeNativeMethods.ONC_EvSectionalCurvature(ds, dt, dss, dst, dtt, planeNormal, ref k);
     }
 
+#if RHINO_SDK
+    /// <summary>
+    /// Expert tool to evaluate the unit tangent, curvature and jerk of a curve from its first three derivatives.
+    /// </summary>
+    /// <param name="d1">First derivative.</param>
+    /// <param name="d2">Second derivative.</param>
+    /// <param name="d3">Third derivative.</param>
+    /// <param name="tangent">Unit tangent.</param>
+    /// <param name="curvature">Curvature vector, the derivative of the unit tangent with respect to arc length.</param>
+    /// <param name="jerk">Jerk, the derivative of the curvature vector with respect to arc length.</param>
+    /// <returns>
+    /// True if successful.
+    /// False if d1 is zero, in which case curvature and jerk are set to zero.
+    /// </returns>
+    /// <remarks>
+    /// Jerk is a geometric quantity used to measure G3 continuity.
+    /// It is not the time derivative of acceleration.
+    /// </remarks>
+    /// <since>9.3</since>
+    public static bool EvaluateJerk(
+      Rhino.Geometry.Vector3d d1,
+      Rhino.Geometry.Vector3d d2,
+      Rhino.Geometry.Vector3d d3,
+      out Rhino.Geometry.Vector3d tangent,
+      out Rhino.Geometry.Vector3d curvature,
+      out Rhino.Geometry.Vector3d jerk
+      )
+    {
+      tangent = Rhino.Geometry.Vector3d.Zero;
+      curvature = Rhino.Geometry.Vector3d.Zero;
+      jerk = Rhino.Geometry.Vector3d.Zero;
+      return UnsafeNativeMethods.ONC_EvJerk(d1, d2, d3, ref tangent, ref curvature, ref jerk);
+    }
+
+    /// <summary>
+    /// Expert tool to evaluate the unit tangent, curvature, jerk and yank of a curve from its first four derivatives.
+    /// </summary>
+    /// <param name="d1">First derivative.</param>
+    /// <param name="d2">Second derivative.</param>
+    /// <param name="d3">Third derivative.</param>
+    /// <param name="d4">Fourth derivative.</param>
+    /// <param name="tangent">Unit tangent.</param>
+    /// <param name="curvature">Curvature vector, the derivative of the unit tangent with respect to arc length.</param>
+    /// <param name="jerk">Jerk, the derivative of the curvature vector with respect to arc length.</param>
+    /// <param name="yank">Yank, the derivative of jerk with respect to arc length.</param>
+    /// <returns>
+    /// True if successful.
+    /// False if d1 is zero, in which case curvature, jerk and yank are set to zero.
+    /// </returns>
+    /// <remarks>
+    /// Jerk and yank are geometric quantities used to measure G3 and G4 continuity.
+    /// </remarks>
+    /// <since>9.3</since>
+    public static bool EvaluateYank(
+      Rhino.Geometry.Vector3d d1,
+      Rhino.Geometry.Vector3d d2,
+      Rhino.Geometry.Vector3d d3,
+      Rhino.Geometry.Vector3d d4,
+      out Rhino.Geometry.Vector3d tangent,
+      out Rhino.Geometry.Vector3d curvature,
+      out Rhino.Geometry.Vector3d jerk,
+      out Rhino.Geometry.Vector3d yank
+      )
+    {
+      tangent = Rhino.Geometry.Vector3d.Zero;
+      curvature = Rhino.Geometry.Vector3d.Zero;
+      jerk = Rhino.Geometry.Vector3d.Zero;
+      yank = Rhino.Geometry.Vector3d.Zero;
+      return UnsafeNativeMethods.ONC_EvYank(d1, d2, d3, d4, ref tangent, ref curvature, ref jerk, ref yank);
+    }
+#endif
+
     #region Integration
 // The RhinoMath.Integrate family is backed by ON_Integrate_* exports, which are
 // excluded from an opennurbs-only (Rhino3dm) build, so guard the whole feature.

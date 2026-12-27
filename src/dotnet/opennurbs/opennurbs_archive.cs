@@ -575,7 +575,7 @@ namespace Rhino.Collections
         case ItemType.Font: //29
           {
 #if !RHINO3DM_BUILD && !DOTNETCORE
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Owned by the dictionary.
             System.Drawing.Font val = archive.ReadFont();
             rc = Set(key, val);
 #pragma warning restore CA2000
@@ -693,7 +693,7 @@ namespace Rhino.Collections
           break;
         case ItemType.OnMeshParameters: //46
           {
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Owned by the dictionary.
             Geometry.MeshingParameters val = archive.ReadMeshingParameters();
             rc = Set(key, val);
 #pragma warning restore CA2000
@@ -702,7 +702,7 @@ namespace Rhino.Collections
         case ItemType.OnObjRef: //48
           {
 #if RHINO_SDK
-#pragma warning disable CA2000
+#pragma warning disable CA2000 // Owned by the dictionary.
             DocObjects.ObjRef val = archive.ReadObjRef();
             rc = Set(key, val);
 #pragma warning restore CA2000

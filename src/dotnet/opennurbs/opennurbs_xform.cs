@@ -893,7 +893,7 @@ namespace Rhino.Geometry
         bool rc = RhinoMath.IsValidDouble(m_00) && RhinoMath.IsValidDouble(m_01) && RhinoMath.IsValidDouble(m_02) && RhinoMath.IsValidDouble(m_03) &&
                   RhinoMath.IsValidDouble(m_10) && RhinoMath.IsValidDouble(m_11) && RhinoMath.IsValidDouble(m_12) && RhinoMath.IsValidDouble(m_13) &&
                   RhinoMath.IsValidDouble(m_20) && RhinoMath.IsValidDouble(m_21) && RhinoMath.IsValidDouble(m_22) && RhinoMath.IsValidDouble(m_23) &&
-                  RhinoMath.IsValidDouble(m_30) && RhinoMath.IsValidDouble(m_31) && RhinoMath.IsValidDouble(m_22) && RhinoMath.IsValidDouble(m_33);
+                  RhinoMath.IsValidDouble(m_30) && RhinoMath.IsValidDouble(m_31) && RhinoMath.IsValidDouble(m_32) && RhinoMath.IsValidDouble(m_33);
         return rc;
       }
     }
@@ -981,6 +981,41 @@ namespace Rhino.Geometry
     public bool IsZeroTransformationWithTolerance(double zeroTolerance)
     {
       return UnsafeNativeMethods.ON_Xform_IsZeroTransformation(ref this, zeroTolerance);
+    }
+
+    /// <summary>
+    /// True if this transformation is a pure translation:
+    ///     1 0 0 dx
+    ///     0 1 0 dy
+    ///     0 0 1 dz
+    ///     0 0 0 1
+    /// </summary>
+    /// <seealso cref="Transform.IsTranslationWithTolerance(double)"/>
+    /// <since>9.2</since>
+    public bool IsTranslation
+    {
+      get { return IsTranslationWithTolerance(0.0); }
+    }
+
+    /// <summary>
+    /// True if this transformation is a pure translation within tolerance.
+    /// </summary>
+    /// <param name="zeroTolerance">
+    /// An element x is "zero" if fabs(x) &lt;= zeroTolerance, and "one" if fabs(x - 1) &lt;= zeroTolerance.
+    /// </param>
+    /// <returns>
+    /// True if the matrix is a translation:
+    ///     1 0 0 dx
+    ///     0 1 0 dy
+    ///     0 0 1 dz
+    ///     0 0 0 1
+    /// IsTranslation is the same as IsTranslationWithTolerance(0.0).
+    /// </returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsTranslationWithTolerance(double zeroTolerance)
+    {
+      return UnsafeNativeMethods.ON_Xform_IsTranslation(ref this, zeroTolerance);
     }
 
     /// <summary>

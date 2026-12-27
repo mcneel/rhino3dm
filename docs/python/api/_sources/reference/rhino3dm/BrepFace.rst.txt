@@ -45,6 +45,18 @@ rhino3dm.BrepFace
 
 
 
+   .. py:method:: CreateExtrusionToPoint(apexPoint: Point3d) -> Brep
+
+      Extrudes this face to a point. Each trim of the face that has an edge becomes a side face that tapers to the apex point.
+
+      The new faces are oriented to match this face, so a closed result can have normals that point inward. Check ``Brep.SolidOrientation`` and call ``Brep.Flip`` if needed. The caller is responsible for making sure the result does not self-intersect.
+
+      :param apexPoint: The point the side faces taper to.
+
+      :returns: A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
+
+
+
    .. py:method:: DuplicateFace(duplicateMeshes: bool) -> Brep
 
       Duplicate a face from the brep to create new single face brep.

@@ -17,6 +17,13 @@ RH_C_FUNCTION ON_RevSurface* ON_RevSurface_Create(const ON_Curve* pConstProfile,
         rc->m_angle.Set(domain.m_t[0], domain.m_t[1] + 2.0*ON_PI);
       else
         rc->m_angle.Set(domain.m_t[0], domain.m_t[1]);
+
+      // 6-Nov-2026 Dale Fugier
+      if (!rc->IsValid())
+      {
+        delete rc;
+        rc = nullptr;
+      }
     }
   }
   return rc;
@@ -57,6 +64,22 @@ RH_C_FUNCTION bool ON_RevSurface_Interval(const ON_RevSurface* pConstSurface, ON
   {
     *pInterval = pConstSurface->m_t;
     rc = true;
+  }
+  return rc;
+}
+
+RH_C_FUNCTION bool ON_RevSurface_IsoArc(const ON_RevSurface* pConstSurface, double curveParameter, ON_Arc* pArc)
+{
+  bool rc = false;
+  if (pConstSurface && pArc)
+  {
+    // ON_RevSurface::IsoArc() returns an arc with a NaN radius on failure.
+    ON_Arc arc = pConstSurface->IsoArc(curveParameter);
+    if (ON_IsValid(arc.radius))
+    {
+      *pArc = arc;
+      rc = true;
+    }
   }
   return rc;
 }

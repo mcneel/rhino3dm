@@ -209,6 +209,16 @@ def process_class(api, cls, stats, depth=0):
             if lines:
                 body.append(ast.Expr(ast.Constant(('Both forms (static and instance):\n\n' + '\n'.join(lines))
                                                   .replace('\n', '\n' + ' ' * ind) + '\n' + ' ' * ind)))
+    # a static named `None` (LengthUnit.None) is bound as `None_` (a Python keyword), which stubgen
+    # omits as private-looking: declared here, beside the other statics
+    none_field = next((m for m in api.by_type.get(api.cs_of.get(reg) or '', [])
+                       if m['Name'] == 'None' and m['Kind'] == 'field'), None)
+    if none_field and not any(isinstance(st, ast.AnnAssign) and ast.unparse(st.target) == NONE_VALUE for st in body):
+        at = next((i for i, st in enumerate(body) if isinstance(st, ast.AnnAssign)), len(body))
+        d = api.doc(none_field) or {}
+        body[at:at] = [ast.parse('%s: %s = ...' % (NONE_VALUE, reg)).body[0],
+                       ast.Expr(ast.Constant("RhinoCommon's `None` (`%s.None` is not Python syntax). %s"
+                                             % (reg, d.get('summary', ''))))]
     cls.body = body
     for st in cls.body:
         if isinstance(st, ast.ClassDef):

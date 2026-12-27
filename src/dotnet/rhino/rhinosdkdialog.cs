@@ -202,6 +202,11 @@ namespace Rhino
       /// </summary>
       /// <since>7.20</since>
       public static Guid BoxEdit { get { return new Guid("14F035DC-C7E5-4EA5-BFAF-891CADF90BD0"); } }
+      /// <summary>
+      /// Rhino Named Selections panel.
+      /// </summary>
+      /// <since>9.3</since>
+      public static Guid NamedSelections { get { return new Guid("679AF970-96D0-4C3A-831D-B4FF878E2884"); } }
 
       /// <summary>
       /// Command control bar Id, for internal use only, don't want to provide

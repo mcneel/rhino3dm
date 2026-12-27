@@ -165,8 +165,9 @@ namespace Rhino.Geometry
     /// outer profile is closed, then end caps are added as the last two faces of the brep.
     /// </summary>
     /// <param name="splitKinkyFaces">
-    /// If true and the profiles have kinks, then the faces corresponding to those profiles are split
-    /// so they will be G1.
+    /// If true, the faces are split wherever a profile has a kink or a curvature discontinuity,
+    /// such as where a line joins an arc tangentially. This matches ExtrudeCrv with SplitAtTangents=Yes.
+    /// To split only at kinks, call ToBrep(false) and then <see cref="Collections.BrepFaceList.SplitKinkyFaces()"/>.
     /// </param>
     /// <returns>A brep with a similar shape like this extrusion, or null on error.</returns>
     /// <since>5.0</since>

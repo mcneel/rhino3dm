@@ -14,6 +14,10 @@ BND_NurbsSurface::BND_NurbsSurface(const BND_NurbsSurface& other)
 BND_NurbsSurface::BND_NurbsSurface(int dimension, bool isRational, int order0, int order1, int controlPointCount0, int controlPointCount1)
   : BND_Surface(ON_NurbsSurface_New(dimension, isRational, order0, order1, controlPointCount0, controlPointCount1)) {}
 
+bool BND_NurbsSurface::Gen_ChangeClosedSurfaceSeam(int direction, double t) const {
+  return ON_NurbsSurface_ChangeSurfaceSeam(static_cast<ON_NurbsSurface*>(RH3DM_NonConst()), direction, t);
+}
+
 class BND_NurbsSurface* BND_NurbsSurface::Gen_Create(int dimension, bool isRational, int order0, int order1, int controlPointCount0, int controlPointCount1) {
   if (dimension < 1 || order0 < 2 || order1 < 2 || controlPointCount0 < order0 || controlPointCount1 < order1) return nullptr;
   ON_NurbsSurface* rc = ON_NurbsSurface_New(dimension, isRational, order0, order1, controlPointCount0, controlPointCount1);
@@ -53,8 +57,16 @@ bool BND_NurbsSurface::Gen_IncreaseDegreeV(int desiredDegree) const {
   return ON_NurbsSurface_IncreaseDegree(static_cast<ON_NurbsSurface*>(RH3DM_NonConst()), 1, desiredDegree);
 }
 
+bool BND_NurbsSurface::Gen_IsClosable(int direction, double tolerance, double minimumAbsoluteSize, double minimumRelativeSize) const {
+  return ON_NurbsSurface_IsClosable(static_cast<ON_NurbsSurface*>(RH3DM_Const()), direction, tolerance, minimumAbsoluteSize, minimumRelativeSize);
+}
+
 bool BND_NurbsSurface::Gen_IsRational() const {
   return ON_NurbsSurface_GetBool(static_cast<ON_NurbsSurface*>(RH3DM_Const()), 0);
+}
+
+bool BND_NurbsSurface::Gen_MakeClosed(int direction, double tolerance) const {
+  return ON_NurbsSurface_MakeClosed(static_cast<ON_NurbsSurface*>(RH3DM_NonConst()), direction, tolerance);
 }
 
 bool BND_NurbsSurface::Gen_MakeNonRational() const {
@@ -85,6 +97,10 @@ BND_NurbsSurfacePointList* BND_NurbsSurface::Gen_Points() const {
   return new BND_NurbsSurfacePointList(static_cast<ON_NurbsSurface*>(RH3DM_NonConst()));
 }
 
+bool BND_NurbsSurface::Gen_IsClosable_2(int direction, double tolerance) const {
+  return Gen_IsClosable(direction, tolerance, 0.0, 10.0);
+}
+
 BND_GeometryBase* BND_NurbsSurface::Gen_DuplicateShallowHelper() const {
   return RH3DM_Wrap_NurbsSurface(RH3DM_IP(nullptr));
 }
@@ -92,6 +108,40 @@ BND_GeometryBase* BND_NurbsSurface::Gen_DuplicateShallowHelper() const {
 int BND_NurbsSurface::Gen_GetIntDir(int which, int direction) const {
   void* ptr = ((void*)(static_cast<ON_NurbsSurface*>(RH3DM_Const())));
   int rc = RH3DM_R(ON_NurbsSurface_GetIntDir(RH3DM_IP(ptr), which, direction));
+  return rc;
+}
+
+bool BND_NurbsSurface::Gen_CollapseSide(RH3DM_IsoStatus side, BND_Point3d point) {
+  int side_index;
+  switch (side)
+  {
+  case (RH3DM_IsoStatus)4:
+    {
+      side_index = 0;
+      break;
+    }
+  case (RH3DM_IsoStatus)5:
+    {
+      side_index = 1;
+      break;
+    }
+  case (RH3DM_IsoStatus)6:
+    {
+      side_index = 2;
+      break;
+    }
+  case (RH3DM_IsoStatus)3:
+    {
+      side_index = 3;
+      break;
+    }
+  default:
+    {
+      return false;
+    }
+  }
+  void* ptr_this = ((void*)(static_cast<ON_NurbsSurface*>(RH3DM_NonConst())));
+  bool rc = RH3DM_R(ON_NurbsSurface_CollapseSide(RH3DM_IP(ptr_this), side_index, RH3DM_Val(point)));
   return rc;
 }
 
@@ -107,6 +157,7 @@ void initGenNurbsSurface(rh3dmpymodule& m)
   py::class_<BND_NurbsSurface, BND_Surface>(m, "NurbsSurface")
       .def(py::init<const BND_NurbsSurface&>(), py::arg("other"))
       .def(py::init<int, bool, int, int, int, int>(), py::arg("dimension"), py::arg("isRational"), py::arg("order0"), py::arg("order1"), py::arg("controlPointCount0"), py::arg("controlPointCount1"))
+      .def("ChangeClosedSurfaceSeam", &BND_NurbsSurface::Gen_ChangeClosedSurfaceSeam, py::arg("direction"), py::arg("t"))
       .def_static("Create", &BND_NurbsSurface::Gen_Create, py::arg("dimension"), py::arg("isRational"), py::arg("order0"), py::arg("order1"), py::arg("controlPointCount0"), py::arg("controlPointCount1"))
       .def_static("CreateFromCone", &BND_NurbsSurface::Gen_CreateFromCone, py::arg("cone"))
       .def_static("CreateFromCylinder", &BND_NurbsSurface::Gen_CreateFromCylinder, py::arg("cylinder"))
@@ -115,7 +166,9 @@ void initGenNurbsSurface(rh3dmpymodule& m)
       .def_static("CreateRuledSurface", &BND_NurbsSurface::Gen_CreateRuledSurface, py::arg("curveA"), py::arg("curveB"))
       .def("IncreaseDegreeU", &BND_NurbsSurface::Gen_IncreaseDegreeU, py::arg("desiredDegree"))
       .def("IncreaseDegreeV", &BND_NurbsSurface::Gen_IncreaseDegreeV, py::arg("desiredDegree"))
+      .def("IsClosable", &BND_NurbsSurface::Gen_IsClosable, py::arg("direction"), py::arg("tolerance"), py::arg("minimumAbsoluteSize"), py::arg("minimumRelativeSize"))
       .def_prop_ro("IsRational", &BND_NurbsSurface::Gen_IsRational)
+      .def("MakeClosed", &BND_NurbsSurface::Gen_MakeClosed, py::arg("direction"), py::arg("tolerance"))
       .def("MakeNonRational", &BND_NurbsSurface::Gen_MakeNonRational)
       .def("MakeRational", &BND_NurbsSurface::Gen_MakeRational)
       .def_prop_ro("OrderU", &BND_NurbsSurface::Gen_OrderU)
@@ -123,6 +176,8 @@ void initGenNurbsSurface(rh3dmpymodule& m)
       .def_prop_ro("KnotsU", &BND_NurbsSurface::Gen_KnotsU, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("KnotsV", &BND_NurbsSurface::Gen_KnotsV, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
       .def_prop_ro("Points", &BND_NurbsSurface::Gen_Points, py::rv_policy::take_ownership, py::keep_alive<0, 1>())
+      .def("IsClosable", &BND_NurbsSurface::Gen_IsClosable_2, py::arg("direction"), py::arg("tolerance"))
+      .def("CollapseSide", &BND_NurbsSurface::Gen_CollapseSide, py::arg("side").noconvert(), py::arg("point"))
       .def("CopyFrom", &BND_NurbsSurface::Gen_CopyFrom, py::arg("other"));
 }
 #endif
@@ -140,6 +195,7 @@ void initGenNurbsSurface(void)
       .property("knotsU", &BND_NurbsSurface::Gen_KnotsU, allow_raw_pointers())
       .property("knotsV", &BND_NurbsSurface::Gen_KnotsV, allow_raw_pointers())
       .property("points", &BND_NurbsSurface::Gen_Points, allow_raw_pointers())
+      .function("changeClosedSurfaceSeam", &BND_NurbsSurface::Gen_ChangeClosedSurfaceSeam)
       .class_function("create", &BND_NurbsSurface::Gen_Create, allow_raw_pointers())
       .class_function("createFromCone", &BND_NurbsSurface::Gen_CreateFromCone, allow_raw_pointers())
       .class_function("createFromCylinder", &BND_NurbsSurface::Gen_CreateFromCylinder, allow_raw_pointers())
@@ -148,8 +204,12 @@ void initGenNurbsSurface(void)
       .class_function("createRuledSurface", &BND_NurbsSurface::Gen_CreateRuledSurface, allow_raw_pointers())
       .function("increaseDegreeU", &BND_NurbsSurface::Gen_IncreaseDegreeU)
       .function("increaseDegreeV", &BND_NurbsSurface::Gen_IncreaseDegreeV)
+      .function("isClosable", &BND_NurbsSurface::Gen_IsClosable)
+      .function("makeClosed", &BND_NurbsSurface::Gen_MakeClosed)
       .function("makeNonRational", &BND_NurbsSurface::Gen_MakeNonRational)
       .function("makeRational", &BND_NurbsSurface::Gen_MakeRational)
+      .function("isClosable", &BND_NurbsSurface::Gen_IsClosable_2)
+      .function("collapseSide", &BND_NurbsSurface::Gen_CollapseSide)
       .function("copyFrom", &BND_NurbsSurface::Gen_CopyFrom)
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);

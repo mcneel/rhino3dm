@@ -117,6 +117,42 @@ RH_C_FUNCTION int ON_Arc_GetNurbForm(ON_Arc* pArc, ON_NurbsCurve* nurbs_curve)
   return rc;
 }
 
+RH_C_FUNCTION bool ON_Arc_IsLinear(const ON_Arc* pConstArc, double tolerance)
+{
+  bool rc = false;
+  if (pConstArc)
+    rc = pConstArc->IsLinear(tolerance);
+  return rc;
+}
+
+RH_C_FUNCTION double ON_Arc_SectorArea(const ON_Arc* pConstArc)
+{
+  double rc = 0.0;
+  if (pConstArc)
+    rc = pConstArc->SectorArea();
+  return rc;
+}
+
+RH_C_FUNCTION void ON_Arc_SectorAreaCentroid(const ON_Arc* pConstArc, ON_3dPoint* centroid)
+{
+  if (pConstArc && centroid)
+    *centroid = pConstArc->SectorAreaCentroid();
+}
+
+RH_C_FUNCTION double ON_Arc_SegmentArea(const ON_Arc* pConstArc)
+{
+  double rc = 0.0;
+  if (pConstArc)
+    rc = pConstArc->SegmentArea();
+  return rc;
+}
+
+RH_C_FUNCTION void ON_Arc_SegmentAreaCentroid(const ON_Arc* pConstArc, ON_3dPoint* centroid)
+{
+  if (pConstArc && centroid)
+    *centroid = pConstArc->SegmentAreaCentroid();
+}
+
 /*MANUAL*/RH_C_FUNCTION bool ON_Arc_Copy(ON_Arc* pRdnArc, ON_Arc* pRhCmnArc, bool rdn_to_rhc)
 {
   bool rc = false;

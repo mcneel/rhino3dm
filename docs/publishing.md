@@ -23,6 +23,19 @@ The version in `src/version.txt` is semver: `MAJOR.MINOR.PATCH` with an optional
 `-alpha` / `-beta` / `-rc` suffix, e.g. `9.0.0-beta` or `9.1.0-rc2`. The script fails
 rather than guessing if a file's version line is missing or ambiguous.
 
+## API regression baseline
+
+Two checks compare the API with the last release and fail on a removed or narrowed member:
+
+- .NET: package validation in `src/dotnet/Rhino3dm.csproj` (`PackageValidationBaselineVersion`) runs on
+  every `dotnet pack`. Record an intended break in `src/dotnet/CompatibilitySuppressions.xml`
+  (`dotnet pack -p:ApiCompatGenerateSuppressionFile=true`, then review the diff).
+- Python / JS: `tools/docs/api_regress.py` compares the committed typings with the `baseline` tag in
+  `api/removals.toml` (CI job `api_regress`, and `tools/dev/round.sh drift`). List an intended removal there.
+
+After a stable release, set both baselines to it and empty the list in `api/removals.toml`. Pre-releases
+keep the last stable release as the baseline.
+
 ## Updating the API documentation
 
 The typings and the API reference are generated (M5, `docs/vnext/M5-docs.md`): what exists comes from
@@ -87,6 +100,7 @@ Once registered, every run with the checkbox enabled publishes without further c
 #### Notes:
 1. After creating a user on npm.org, ask Will to add you to the mcneel team!
 2. If publishing a pre-release, e.g. `0.4.0-beta`, set the **npm dist-tag** input to `next` so it does not become the default `latest` install ([source](https://medium.com/@mbostock/prereleases-and-npm-e778fc5e2420)).
+3. After a stable release, if no newer pre-release is published, remove the stale `next` tag so it does not point at an old beta: `npm dist-tag rm rhino3dm next` (add `--otp=<code>` with 2FA; trusted publishing can't change tags, so run it locally as a package maintainer). Check with `npm dist-tag ls rhino3dm`.
 
 #### Manual fallback (npm publish)
 

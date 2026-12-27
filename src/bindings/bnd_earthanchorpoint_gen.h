@@ -46,4 +46,5 @@ public:
   BND_Vector3d Gen_PerpVectOnXYPlane(BND_Vector3d vec) const;
   BND_TUPLE Gen_GetEarthAnchorPlane() const;
   BND_Plane Gen_GetEarthAnchorPlane_out(BND_Vector3d& anchorNorth) const;
+  BND_Transform Gen_GetModelToEarthTransform_2(BND_LengthUnit modelUnits) const;
 };

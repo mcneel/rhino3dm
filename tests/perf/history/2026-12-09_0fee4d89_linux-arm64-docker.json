@@ -1,0 +1,546 @@
+{
+ "run": {
+  "env": "linux-arm64-docker",
+  "date": "2026-12-09 15:25 +0100",
+  "commit": "0fee4d8914752223dbdf7da78bc8758ff1cb12b0",
+  "branch": "9.3",
+  "scale": "small",
+  "rounds": "3",
+  "repeats": "5",
+  "builds": "the published 9.2.0 packages vs the published 8.35.0 packages",
+  "machine": "Apple M1 Max, Docker 10 CPUs",
+  "notes": "Published 9.2.0 packages (PyPI abi3 manylinux aarch64 wheel, NuGet linux-arm64 native, npm wasm32 main) vs published 8.35.0, for the release announcement",
+  "reindex": false,
+  "ref_label": "8.35.0",
+  "cur_label": "9.2.0",
+  "versions": {
+   "python": {
+    "ref": "8.35.0",
+    "cur": "9.2.0",
+    "runtime": "CPython 3.12.3",
+    "rounds": 3
+   },
+   "dotnet": {
+    "ref": "8.35.0.0",
+    "cur": "9.2.0.0",
+    "runtime": ".NET 10.0.15",
+    "rounds": 3
+   },
+   "javascript": {
+    "ref": "8.35.26251.13000",
+    "cur": "9.2.26342.13000",
+    "runtime": "node v24.23.0",
+    "rounds": 3
+   }
+  },
+  "floor_ms": 10.0
+ },
+ "results": {
+  "python": [
+   {
+    "task": "io.read_model_file",
+    "ref_ms": 536.6681250000056,
+    "cur_ms": 170.35133299998506
+   },
+   {
+    "task": "io.read_test_models",
+    "ref_ms": 350.03408399995806,
+    "cur_ms": 124.62304199999608
+   },
+   {
+    "task": "io.from_byte_array_model",
+    "ref_ms": 518.5648749999814,
+    "cur_ms": 173.7920420000023
+   },
+   {
+    "task": "io.write_model_file_v8",
+    "ref_ms": 16648.732486499994,
+    "cur_ms": 7329.414419499983
+   },
+   {
+    "task": "table.iterate_objects_geometry_attrs",
+    "ref_ms": 40.80745900000693,
+    "cur_ms": 3.1572080000614733
+   },
+   {
+    "task": "table.iterate_objects_bbox",
+    "ref_ms": 29.87749999999778,
+    "cur_ms": 3.164249999997537
+   },
+   {
+    "task": "table.iterate_layers",
+    "ref_ms": 0.4344580000008591,
+    "cur_ms": 0.08174999999255306
+   },
+   {
+    "task": "create.populate_model",
+    "ref_ms": 291.305374999979,
+    "cur_ms": 73.7174589999654
+   },
+   {
+    "task": "create.write_populated_v8",
+    "ref_ms": 6527.900377999941,
+    "cur_ms": 793.2356249999657
+   },
+   {
+    "task": "create.write_50_regular_grid_meshes_v8",
+    "ref_ms": 2300.595229499976,
+    "cur_ms": 1026.5256669999872
+   },
+   {
+    "task": "create.write_populated_default_version",
+    "ref_ms": 6365.964648500011,
+    "cur_ms": 793.8089179999679
+   },
+   {
+    "task": "values.point3d_construct_100k",
+    "ref_ms": 196.82174999999802,
+    "cur_ms": 30.980624999983775
+   },
+   {
+    "task": "values.point3d_distance_100k",
+    "ref_ms": 81.62766600000282,
+    "cur_ms": 10.489667000001646
+   },
+   {
+    "task": "values.point3d_add_100k",
+    "ref_ms": 227.9123750000167,
+    "cur_ms": 29.078791000017645
+   },
+   {
+    "task": "values.point3d_get_xyz_100k",
+    "ref_ms": 165.07083299998726,
+    "cur_ms": 18.355208000002676
+   },
+   {
+    "task": "values.transform_multiply_100k",
+    "ref_ms": 294.9065829999995,
+    "cur_ms": 40.473791000010806
+   },
+   {
+    "task": "values.point3d_transform_100k",
+    "ref_ms": 232.38283400002047,
+    "cur_ms": 8.669124999983069
+   },
+   {
+    "task": "curve.point_at_100k",
+    "ref_ms": 240.3569159999961,
+    "cur_ms": 37.65266699997483
+   },
+   {
+    "task": "curve.tangent_at_100k",
+    "ref_ms": 298.78491699997767,
+    "cur_ms": 42.68820799995865
+   },
+   {
+    "task": "curve.point_at_100k_shuffled_1k_curves",
+    "ref_ms": 273.57916599999044,
+    "cur_ms": 48.36137500001314
+   },
+   {
+    "task": "curve.create_control_point_5k",
+    "ref_ms": 262.54575000001523,
+    "cur_ms": 37.77920800001766
+   },
+   {
+    "task": "curve.nurbs_points_read_200x500",
+    "ref_ms": 444.08133400008865,
+    "cur_ms": 51.95520799998121
+   },
+   {
+    "task": "mesh.build_grid_200",
+    "ref_ms": 305.9001659999012,
+    "cur_ms": 56.30725000003167
+   },
+   {
+    "task": "mesh.compute_normals_200",
+    "ref_ms": 6.905749999987165,
+    "cur_ms": 3.233000000022912
+   },
+   {
+    "task": "mesh.vertices_index_loop_40k",
+    "ref_ms": 106.14549999991141,
+    "cur_ms": 9.477582999977585
+   },
+   {
+    "task": "mesh.vertices_to_point3d_array_40k",
+    "ref_ms": 58.598375000002534,
+    "cur_ms": 6.203249999998661
+   },
+   {
+    "task": "mesh.faces_index_loop_40k",
+    "ref_ms": 51.1660419999771,
+    "cur_ms": 8.962250000024596
+   },
+   {
+    "task": "brep.create_from_sphere_1k",
+    "ref_ms": 19.791666999935842,
+    "cur_ms": 5.312624999987747
+   },
+   {
+    "task": "brep.walk_faces_edges",
+    "ref_ms": 7.907708000061575,
+    "cur_ms": 4.9002500001051885
+   },
+   {
+    "task": "subd.walk_components",
+    "ref_ms": 2.564583000037146,
+    "cur_ms": 0.30812500000365617
+   },
+   {
+    "task": "subd.subdivide_1",
+    "ref_ms": 0.39600000002337765,
+    "cur_ms": 0.19670899996526714
+   },
+   {
+    "task": "draco.compress_grid_200",
+    "ref_ms": 231.5554169999814,
+    "cur_ms": 14.08658299999388
+   },
+   {
+    "task": "draco.decompress_grid_200",
+    "ref_ms": 74.52158299997791,
+    "cur_ms": 9.909208000010494
+   },
+   {
+    "task": "json.encode_1k_curves",
+    "ref_ms": 10.72254200002476,
+    "cur_ms": 6.3247079999939615
+   },
+   {
+    "task": "json.decode_1k_curves",
+    "ref_ms": 24.632083000028615,
+    "cur_ms": 11.762125000018386
+   },
+   {
+    "task": "attrs.user_strings_10k",
+    "ref_ms": 3514.9868974999945,
+    "cur_ms": 1966.033917499999
+   },
+   {
+    "task": "mesh.vertices_numpy_view_sum_40k",
+    "ref_ms": null,
+    "cur_ms": 54.674791000024925
+   }
+  ],
+  "dotnet": [
+   {
+    "task": "io.read_model_file",
+    "ref_ms": 528.4364,
+    "cur_ms": 184.9017
+   },
+   {
+    "task": "io.read_test_models",
+    "ref_ms": 366.754,
+    "cur_ms": 179.5746
+   },
+   {
+    "task": "io.from_byte_array_model",
+    "ref_ms": 514.0057,
+    "cur_ms": 173.861
+   },
+   {
+    "task": "io.write_model_file_v8",
+    "ref_ms": 15820.6232,
+    "cur_ms": 6926.473
+   },
+   {
+    "task": "table.iterate_objects_geometry_attrs",
+    "ref_ms": 4.943,
+    "cur_ms": 3.2993
+   },
+   {
+    "task": "table.iterate_objects_bbox",
+    "ref_ms": 4.3492,
+    "cur_ms": 2.4769
+   },
+   {
+    "task": "table.iterate_layers",
+    "ref_ms": 0.1678,
+    "cur_ms": 0.1166
+   },
+   {
+    "task": "create.populate_model",
+    "ref_ms": 51.4177,
+    "cur_ms": 34.0095
+   },
+   {
+    "task": "create.write_populated_v8",
+    "ref_ms": 1646.999,
+    "cur_ms": 774.5658
+   },
+   {
+    "task": "create.write_50_regular_grid_meshes_v8",
+    "ref_ms": 2315.6021,
+    "cur_ms": 970.0125
+   },
+   {
+    "task": "create.write_populated_default_version",
+    "ref_ms": 1650.6232,
+    "cur_ms": 781.1212
+   },
+   {
+    "task": "values.transform_multiply_100k",
+    "ref_ms": 0.1335,
+    "cur_ms": 0.1336
+   },
+   {
+    "task": "values.point3d_transform_100k",
+    "ref_ms": 0.3682,
+    "cur_ms": 0.3731
+   },
+   {
+    "task": "curve.point_at_100k",
+    "ref_ms": 15.0348,
+    "cur_ms": 8.6077
+   },
+   {
+    "task": "curve.tangent_at_100k",
+    "ref_ms": 29.3707,
+    "cur_ms": 13.7037
+   },
+   {
+    "task": "curve.point_at_100k_shuffled_1k_curves",
+    "ref_ms": 27.2692,
+    "cur_ms": 17.4193
+   },
+   {
+    "task": "curve.create_control_point_5k",
+    "ref_ms": 9.3098,
+    "cur_ms": 6.9315
+   },
+   {
+    "task": "curve.nurbs_points_read_200x500",
+    "ref_ms": 3.832,
+    "cur_ms": 3.4547
+   },
+   {
+    "task": "mesh.build_grid_200",
+    "ref_ms": 8.1216,
+    "cur_ms": 5.9636
+   },
+   {
+    "task": "mesh.compute_normals_200",
+    "ref_ms": 8.1688,
+    "cur_ms": 4.4382
+   },
+   {
+    "task": "mesh.vertices_index_loop_40k",
+    "ref_ms": 0.9269,
+    "cur_ms": 0.595
+   },
+   {
+    "task": "mesh.vertices_to_point3d_array_40k",
+    "ref_ms": 0.8564,
+    "cur_ms": 0.6612
+   },
+   {
+    "task": "mesh.faces_index_loop_40k",
+    "ref_ms": 0.6158,
+    "cur_ms": 0.4852
+   },
+   {
+    "task": "brep.create_from_sphere_1k",
+    "ref_ms": 9.8586,
+    "cur_ms": 5.2994
+   },
+   {
+    "task": "brep.walk_faces_edges",
+    "ref_ms": 0.6772,
+    "cur_ms": 0.3809
+   },
+   {
+    "task": "subd.walk_components",
+    "ref_ms": 0.1139,
+    "cur_ms": 0.1195
+   },
+   {
+    "task": "subd.subdivide_1",
+    "ref_ms": 0.7,
+    "cur_ms": 0.3419
+   },
+   {
+    "task": "json.encode_1k_curves",
+    "ref_ms": 6.5908,
+    "cur_ms": 3.9677
+   },
+   {
+    "task": "json.decode_1k_curves",
+    "ref_ms": 17.0757,
+    "cur_ms": 13.8777
+   },
+   {
+    "task": "attrs.user_strings_10k",
+    "ref_ms": 3836.8082,
+    "cur_ms": 1555.2388
+   }
+  ],
+  "javascript": [
+   {
+    "task": "module.init",
+    "ref_ms": 62.935874999999996,
+    "cur_ms": 84.856459
+   },
+   {
+    "task": "io.from_byte_array_model",
+    "ref_ms": 567.1936250000001,
+    "cur_ms": 222.10200099999997
+   },
+   {
+    "task": "io.read_test_models",
+    "ref_ms": 375.5209169999998,
+    "cur_ms": 155.90020800000002
+   },
+   {
+    "task": "io.write_model_file_v8",
+    "ref_ms": 14563.099589999998,
+    "cur_ms": 9207.426087999998
+   },
+   {
+    "task": "table.iterate_objects_geometry_attrs",
+    "ref_ms": 10.209416999998211,
+    "cur_ms": 14.914624999997613
+   },
+   {
+    "task": "table.iterate_objects_bbox",
+    "ref_ms": 9.956124999996973,
+    "cur_ms": 14.483374999999796
+   },
+   {
+    "task": "table.iterate_layers",
+    "ref_ms": 0.365458000000217,
+    "cur_ms": 0.4457920000022568
+   },
+   {
+    "task": "create.populate_model",
+    "ref_ms": 90.36045799999556,
+    "cur_ms": 97.716207999998
+   },
+   {
+    "task": "create.write_populated_v8",
+    "ref_ms": 5780.764628000004,
+    "cur_ms": 918.8868750000038
+   },
+   {
+    "task": "create.write_50_regular_grid_meshes_v8",
+    "ref_ms": 2287.5166679999966,
+    "cur_ms": 1392.426876000005
+   },
+   {
+    "task": "create.write_populated_default_version",
+    "ref_ms": 5743.080878000008,
+    "cur_ms": 929.6016679999957
+   },
+   {
+    "task": "values.transform_multiply_100k",
+    "ref_ms": 62.076249999998254,
+    "cur_ms": 105.59062499999709
+   },
+   {
+    "task": "values.point3d_transform_100k",
+    "ref_ms": 26.22491699999955,
+    "cur_ms": 47.570583000000624
+   },
+   {
+    "task": "curve.point_at_100k",
+    "ref_ms": 18.55000000000291,
+    "cur_ms": 40.51412499999424
+   },
+   {
+    "task": "curve.tangent_at_100k",
+    "ref_ms": 22.184874999991735,
+    "cur_ms": 44.72170800000458
+   },
+   {
+    "task": "curve.point_at_100k_shuffled_1k_curves",
+    "ref_ms": 34.789833000002545,
+    "cur_ms": 58.84520899999916
+   },
+   {
+    "task": "curve.create_control_point_5k",
+    "ref_ms": 63.43574999998964,
+    "cur_ms": 75.87070900000253
+   },
+   {
+    "task": "mesh.build_grid_200",
+    "ref_ms": 11.616041000001132,
+    "cur_ms": 18.725875000003725
+   },
+   {
+    "task": "mesh.compute_normals_200",
+    "ref_ms": 3.7107919999980368,
+    "cur_ms": 2.6667080000042915
+   },
+   {
+    "task": "mesh.vertices_index_loop_40k",
+    "ref_ms": 8.360166999991634,
+    "cur_ms": 11.838792000002286
+   },
+   {
+    "task": "mesh.faces_index_loop_40k",
+    "ref_ms": 35.94999999999709,
+    "cur_ms": 10.909416000002238
+   },
+   {
+    "task": "mesh.toThreejsJSON_40k",
+    "ref_ms": 102.68824999999197,
+    "cur_ms": 117.04362499999843
+   },
+   {
+    "task": "mesh.toThreejsBuffers_40k",
+    "ref_ms": 1.2795830000104615,
+    "cur_ms": 1.992792000004556
+   },
+   {
+    "task": "brep.create_from_sphere_1k",
+    "ref_ms": 10.832875000007334,
+    "cur_ms": 11.830165999999736
+   },
+   {
+    "task": "brep.walk_faces_edges",
+    "ref_ms": 1.5079160000022966,
+    "cur_ms": 2.7007920000032755
+   },
+   {
+    "task": "subd.walk_components",
+    "ref_ms": 1.1398750000080327,
+    "cur_ms": 1.505749999996624
+   },
+   {
+    "task": "subd.subdivide_1",
+    "ref_ms": 0.4697920000035083,
+    "cur_ms": 0.5275000000037835
+   },
+   {
+    "task": "draco.compress_grid_200",
+    "ref_ms": 41.040750000000116,
+    "cur_ms": 54.88149999999587
+   },
+   {
+    "task": "draco.decompress_grid_200",
+    "ref_ms": 28.83024999999907,
+    "cur_ms": 33.57487499999843
+   },
+   {
+    "task": "json.encode_1k_curves",
+    "ref_ms": 13.579457999992883,
+    "cur_ms": 12.766833000001498
+   },
+   {
+    "task": "json.decode_1k_curves",
+    "ref_ms": 20.909708000006503,
+    "cur_ms": 27.659625000000233
+   },
+   {
+    "task": "attrs.user_strings_10k",
+    "ref_ms": 1638.2931680000038,
+    "cur_ms": 1700.6201260000016
+   },
+   {
+    "task": "mesh.vertices_toFloatArray_40k",
+    "ref_ms": null,
+    "cur_ms": 30.200874999994994
+   }
+  ]
+ }
+}

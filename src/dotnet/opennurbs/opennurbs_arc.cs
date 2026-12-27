@@ -234,6 +234,15 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
+    /// Gets the normal vector for this arc.
+    /// </summary>
+    /// <since>9.2</since>
+    public Vector3d Normal
+    {
+      get { return m_plane.ZAxis; }
+    }
+
+    /// <summary>
     /// Gets the circumference of the circle that is coincident with this arc.
     /// </summary>
     /// <since>5.0</since>
@@ -276,6 +285,56 @@ namespace Rhino.Geometry
     public Point3d EndPoint
     {
       get { return PointAt(m_angle[1]); }
+    }
+
+    /// <summary>
+    /// Gets the area of the arc's sector. The sector is the region bounded by the arc
+    /// and the line segments from the center to the arc's start and end points.
+    /// </summary>
+    /// <since>9.2</since>
+    public double SectorArea
+    {
+      get { return UnsafeNativeMethods.ON_Arc_SectorArea(ref this); }
+    }
+
+    /// <summary>
+    /// Gets the area centroid of the arc's sector. The sector is the region bounded by the arc
+    /// and the line segments from the center to the arc's start and end points.
+    /// </summary>
+    /// <since>9.2</since>
+    public Point3d SectorAreaCentroid
+    {
+      get
+      {
+        Point3d rc = Point3d.Unset;
+        UnsafeNativeMethods.ON_Arc_SectorAreaCentroid(ref this, ref rc);
+        return rc;
+      }
+    }
+
+    /// <summary>
+    /// Gets the area of the arc's segment. The segment is the region bounded by the arc
+    /// and the line segment from the arc's end point to its start point.
+    /// </summary>
+    /// <since>9.2</since>
+    public double SegmentArea
+    {
+      get { return UnsafeNativeMethods.ON_Arc_SegmentArea(ref this); }
+    }
+
+    /// <summary>
+    /// Gets the area centroid of the arc's segment. The segment is the region bounded by the arc
+    /// and the line segment from the arc's end point to its start point.
+    /// </summary>
+    /// <since>9.2</since>
+    public Point3d SegmentAreaCentroid
+    {
+      get
+      {
+        Point3d rc = Point3d.Unset;
+        UnsafeNativeMethods.ON_Arc_SegmentAreaCentroid(ref this, ref rc);
+        return rc;
+      }
     }
     #endregion
 
@@ -483,6 +542,20 @@ namespace Rhino.Geometry
     }
 
     /// <summary>
+    /// Determines the value of the Nth derivative at a parameter.
+    /// </summary>
+    /// <param name="derivative">Which order of derivative is wanted.</param>
+    /// <param name="t">Arc parameter (in radians) at which to evaluate the derivative.</param>
+    /// <returns>The derivative of the arc at the given parameter.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public Vector3d DerivativeAt(int derivative, double t)
+    {
+      Circle circle = new Circle(m_plane, m_radius);
+      return circle.DerivativeAt(derivative, t);
+    }
+
+    /// <summary>
     /// Gets parameter on the arc closest to a test point.
     /// </summary>
     /// <param name="testPoint">Point to get close to.</param>
@@ -516,6 +589,35 @@ namespace Rhino.Geometry
       return RhinoMath.IsValidDouble(t) ? PointAt(t) : Point3d.Unset;
     }
 
+    /// <summary>
+    /// Determines whether this arc is close enough to its chord to be treated as a line.
+    /// </summary>
+    /// <param name="tolerance">The tolerance to use.</param>
+    /// <returns>
+    /// true if the arc is within tolerance of its chord and the chord is longer than tolerance.
+    /// </returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsLinear(double tolerance)
+    {
+      return UnsafeNativeMethods.ON_Arc_IsLinear(ref this, tolerance);
+    }
+
+    /// <summary>
+    /// Evaluates whether or not the circle that is coincident with this arc
+    /// is co-planar with a given plane.
+    /// </summary>
+    /// <param name="plane">Plane.</param>
+    /// <param name="tolerance">Tolerance to use.</param>
+    /// <returns>true if the arc's circle is co-planar with the given plane within tolerance.</returns>
+    /// <since>9.2</since>
+    [ConstOperation]
+    public bool IsInPlane(Plane plane, double tolerance)
+    {
+      Circle circle = new Circle(m_plane, m_radius);
+      return circle.IsInPlane(plane, tolerance);
+    }
+
 
     /// <summary>
     /// Reverses the orientation of the arc. Changes the domain from [a,b]
@@ -539,6 +641,69 @@ namespace Rhino.Geometry
     public bool Transform(Transform xform)
     {
       return UnsafeNativeMethods.ON_Arc_Transform(ref this, ref xform);
+    }
+
+    /// <summary>
+    /// Rotates the arc around an axis that starts at the arc's center.
+    /// </summary>
+    /// <param name="sinAngle">The value returned by Math.Sin(angle) to compose the rotation.</param>
+    /// <param name="cosAngle">The value returned by Math.Cos(angle) to compose the rotation.</param>
+    /// <param name="axis">A rotation axis.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Rotate(double sinAngle, double cosAngle, Vector3d axis)
+    {
+      return m_plane.Rotate(sinAngle, cosAngle, axis);
+    }
+
+    /// <summary>
+    /// Rotates the arc around an axis that starts at the provided point.
+    /// </summary>
+    /// <param name="sinAngle">The value returned by Math.Sin(angle) to compose the rotation.</param>
+    /// <param name="cosAngle">The value returned by Math.Cos(angle) to compose the rotation.</param>
+    /// <param name="axis">A rotation direction.</param>
+    /// <param name="point">A rotation base point.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Rotate(double sinAngle, double cosAngle, Vector3d axis, Point3d point)
+    {
+      return m_plane.Rotate(sinAngle, cosAngle, axis, point);
+    }
+
+    /// <summary>
+    /// Rotates the arc around an axis that starts at the arc's center.
+    /// </summary>
+    /// <param name="angle">Angle (in radians) of the rotation.</param>
+    /// <param name="axis">Rotation axis.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Rotate(double angle, Vector3d axis)
+    {
+      return m_plane.Rotate(angle, axis);
+    }
+
+    /// <summary>
+    /// Rotates the arc around an axis that starts at the provided point.
+    /// </summary>
+    /// <param name="angle">Angle (in radians) of the rotation.</param>
+    /// <param name="axis">Rotation axis.</param>
+    /// <param name="point">Rotation anchor point.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Rotate(double angle, Vector3d axis, Point3d point)
+    {
+      return m_plane.Rotate(angle, axis, point);
+    }
+
+    /// <summary>
+    /// Moves the arc.
+    /// </summary>
+    /// <param name="delta">Translation vector.</param>
+    /// <returns>true on success, false on failure.</returns>
+    /// <since>9.2</since>
+    public bool Translate(Vector3d delta)
+    {
+      return m_plane.Translate(delta);
     }
 
     /// <summary>

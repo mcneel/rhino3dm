@@ -264,6 +264,31 @@ class TestFile3dmObjectTable(unittest.TestCase):
         self.assertEqual((o.Geometry.Location.Z, o.Attributes.Name), (3.0, 'pt'))
 
 
+    def test_objectTableAddAnnotations(self):
+        """Objects.Add takes every annotation (RH3DM-29), as do AddText, AddLeader and AddCentermark;
+        each comes back from the table as the type it was added as."""
+        P = rhino3dm.Point3d
+        f = rhino3dm.File3dm()
+        s = rhino3dm.DimensionStyle()
+        w = rhino3dm.Plane.WorldXY
+        extra = [
+            rhino3dm.Leader.Create('x', w, s, [P(0, 0, 0), P(1, 0, 0)]),
+            rhino3dm.TextEntity.Create('t', w, s, False, 0.0, 0.0),
+            rhino3dm.RadialDimension.Create(s, rhino3dm.AnnotationType.Radius, w, P(0, 0, 0), P(2, 0, 0), P(3, 1, 0)),
+            rhino3dm.OrdinateDimension.Create(s, w, rhino3dm.OrdinateDimension.MeasuredDirection.Xaxis,
+                                              P(0, 0, 0), P(5, 3, 0), P(5, 8, 0), 1.0, 1.0),
+            rhino3dm.Centermark(w, P(0, 0, 0), 1.0),
+        ]
+        for g in extra:
+            gid = f.Objects.Add(g, None)
+            self.assertNotEqual(gid, uuid.UUID(int=0), type(g).__name__)
+            self.assertIs(type(f.Objects.FindId(gid).Geometry), type(g))
+        typed = [f.Objects.AddText(extra[1], None), f.Objects.AddLeader(extra[0]), f.Objects.AddCentermark(extra[4])]
+        self.assertEqual([type(f.Objects.FindId(i).Geometry) for i in typed],
+                         [rhino3dm.TextEntity, rhino3dm.Leader, rhino3dm.Centermark])
+        self.assertEqual(len(f.Objects), len(extra) + 3)
+
+
 if __name__ == '__main__':
     print("running tests")
     unittest.main()

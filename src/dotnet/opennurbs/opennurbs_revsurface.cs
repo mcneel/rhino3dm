@@ -110,6 +110,24 @@ namespace Rhino.Geometry
       return UnsafeNativeMethods.ON_RevSurface_AxisAndCurveCoplanar(const_ptr_this);
     }
 
+    /// <summary>
+    /// Gets the arc swept by the point on the revolute curve at a given curve parameter.
+    /// </summary>
+    /// <param name="curveParameter">A parameter on the revolute curve.</param>
+    /// <returns>
+    /// The arc, which has zero radius if the point is on the axis of revolution,
+    /// or <see cref="Arc.Unset"/> on failure.
+    /// </returns>
+    /// <since>9.2</since>
+    public Arc IsoArc(double curveParameter)
+    {
+      IntPtr const_ptr_this = ConstPointer();
+      Arc rc = Arc.Unset;
+      UnsafeNativeMethods.ON_RevSurface_IsoArc(const_ptr_this, curveParameter, ref rc);
+      GC.KeepAlive(this);
+      return rc;
+    }
+
     #endregion
 
     #region static create functions

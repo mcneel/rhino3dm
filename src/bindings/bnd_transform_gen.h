@@ -93,6 +93,8 @@ struct BND_Transform
   bool IsZeroTransformation() const;
   bool IsZeroTransformaton(double zeroTolerance);
   bool IsZeroTransformationWithTolerance(double zeroTolerance);
+  bool IsTranslation();
+  bool IsTranslationWithTolerance(double zeroTolerance);
   bool IsUniformlyScaled();
   RH3DM_TransformSimilarityType SimilarityType();
   RH3DM_TransformSimilarityType IsSimilarity(double tolerance);

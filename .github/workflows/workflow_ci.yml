@@ -57,6 +57,20 @@ jobs:
       - name: check versions against src/version.txt
         run: python3 script/bump_version.py --check
 
+  # the committed typings against the last release: no Python / JS member removed or narrowed
+  # unless listed in api/removals.toml (.NET: package validation in Rhino3dm.csproj)
+  api_regress:
+    name: api regressions vs last release
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4.1.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: compare typings with the baseline release
+        run: python3 tools/docs/api_regress.py
+
   #checks if build scripts have changed
   check_build_scripts:
     name: check build scripts and tools

@@ -1611,6 +1611,13 @@ namespace Rhino.Display
     #endregion
 
     #region Lights & Lighting specific attributes...
+
+    public bool PerPixelLighting
+    {
+      get { return GetBool(UnsafeNativeMethods.DisplayPipelineAttributesBool.PerPixelLighting); }
+      set { SetBool(UnsafeNativeMethods.DisplayPipelineAttributesBool.PerPixelLighting, value); }      
+    }
+
     //bool m_bUseDefaultLights;
     /// <summary>Show light widgets.</summary>
     /// <since>6.4</since>
@@ -1953,6 +1960,11 @@ namespace Rhino.Display
       }
     }
 
+    /// <summary>
+    /// Size of point cloud points in pixels. Despite the name, this is the
+    /// diameter of a point, not the radius. Halve it when passing to
+    /// DisplayPipeline.DrawPoints, which expects a radius.
+    /// </summary>
     /// <since>8.4</since>
     public float PointCloudRadius
     {

@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -26,6 +27,7 @@
 #include "bnd_transform_gen.h"
 #include "bnd_vector2d_gen.h"
 #include "bnd_vector3d_gen.h"
+#include "bnd_decalcreateparams_gen.h"
 #include "bnd_plane_gen.h"
 #include "bnd_arc_gen.h"
 #include "bnd_box_gen.h"
@@ -192,6 +194,11 @@ BND_BoundingBox BND_Line::BoundingBox() const
   return rc;
 }
 
+double BND_Line::MaximumCoordinate() const
+{
+  return RH3DM_Max((m_from).MaximumCoordinate(), (m_to).MaximumCoordinate());
+}
+
 bool operator==(BND_Line a, BND_Line b)
 {
   return (a).From() == (b).From() && (a).To() == (b).To();
@@ -272,6 +279,16 @@ double BND_Line::MaximumDistanceTo(BND_Point3d testPoint)
 double BND_Line::MaximumDistanceTo(BND_Line testLine)
 {
   return ON_Line_DistanceToLine(RH3DM_Ptr(this), RH3DM_Ptr(&testLine), false);
+}
+
+bool BND_Line::IsFartherThan(double distance, BND_Point3d testPoint)
+{
+  return ON_Line_IsFartherThanPoint(RH3DM_Ptr(this), distance, RH3DM_Val(testPoint));
+}
+
+bool BND_Line::IsFartherThan(double distance, BND_Line testLine)
+{
+  return ON_Line_IsFartherThanLine(RH3DM_Ptr(this), distance, RH3DM_Ptr(&testLine));
 }
 
 bool BND_Line::Transform(BND_Transform xform)
@@ -396,8 +413,13 @@ bool BND_Line::ExtendThroughPointSet(const std::vector<BND_Point3d>& pts, double
 
 bool BND_Line::TryGetPlane(BND_Plane& plane)
 {
+  return TryGetPlane(plane, 0.0);
+}
+
+bool BND_Line::TryGetPlane(BND_Plane& plane, double tolerance)
+{
   plane = BND_Plane();
-  return ON_Line_InPlane(RH3DM_Ptr(this), RH3DM_Ptr(&plane));
+  return ON_Line_InPlane(RH3DM_Ptr(this), RH3DM_Ptr(&plane), tolerance);
 }
 
 #include "bnd_common_gen.h"
@@ -425,6 +447,7 @@ void initGenLine(rh3dmpymodule& m)
       .def_prop_ro("Direction", [](BND_Line& s) { return s.Direction(); })
       .def_prop_ro("UnitTangent", [](BND_Line& s) { return s.UnitTangent(); })
       .def_prop_ro("BoundingBox", [](BND_Line& s) { return s.BoundingBox(); })
+      .def_prop_ro("MaximumCoordinate", [](BND_Line& s) { return s.MaximumCoordinate(); })
       .def("__eq__", [](BND_Line a, BND_Line b) { return a == b; }, py::is_operator())
       .def("__ne__", [](BND_Line a, BND_Line b) { return a != b; }, py::is_operator())
       .def("Equals", [](BND_Line& self, BND_Line other) { return self.Equals(other); }, py::arg("other"))
@@ -440,6 +463,8 @@ void initGenLine(rh3dmpymodule& m)
       .def("MinimumDistanceTo", [](BND_Line& self, BND_Line testLine) { return self.MinimumDistanceTo(testLine); }, py::arg("testLine"))
       .def("MaximumDistanceTo", [](BND_Line& self, BND_Point3d testPoint) { return self.MaximumDistanceTo(testPoint); }, py::arg("testPoint"))
       .def("MaximumDistanceTo", [](BND_Line& self, BND_Line testLine) { return self.MaximumDistanceTo(testLine); }, py::arg("testLine"))
+      .def("IsFartherThan", [](BND_Line& self, double distance, BND_Point3d testPoint) { return self.IsFartherThan(distance, testPoint); }, py::arg("distance"), py::arg("testPoint"))
+      .def("IsFartherThan", [](BND_Line& self, double distance, BND_Line testLine) { return self.IsFartherThan(distance, testLine); }, py::arg("distance"), py::arg("testLine"))
       .def("Transform", [](BND_Line& self, BND_Transform xform) { return self.Transform(xform); }, py::arg("xform"))
       .def("PointAtLength", [](BND_Line& self, double distance) { return self.PointAtLength(distance); }, py::arg("distance"))
       .def("Extend", [](BND_Line& self, double startLength, double endLength) { return self.Extend(startLength, endLength); }, py::arg("startLength"), py::arg("endLength"))
@@ -448,6 +473,7 @@ void initGenLine(rh3dmpymodule& m)
       .def("ExtendThroughBox", [](BND_Line& self, BND_Box box) { return self.ExtendThroughBox(box); }, py::arg("box"))
       .def("ExtendThroughBox", [](BND_Line& self, BND_Box box, double additionalLength) { return self.ExtendThroughBox(box, additionalLength); }, py::arg("box"), py::arg("additionalLength"))
       .def("TryGetPlane", [](BND_Line& self) { BND_Plane plane{}; auto r = self.TryGetPlane(plane); return py::make_tuple(r, plane); })
+      .def("TryGetPlane", [](BND_Line& self, double tolerance) { BND_Plane plane{}; auto r = self.TryGetPlane(plane, tolerance); return py::make_tuple(r, plane); }, py::arg("tolerance"))
       .def("__repr__", [](const BND_Line& v) { return py::str("Line({}, {})").format(v.m_from, v.m_to); });
 }
 #endif
@@ -479,6 +505,7 @@ void initGenLine(void)
       .class_function("direction", optional_override([](BND_Line a0) { return a0.Direction(); }))
       .class_function("unitTangent", optional_override([](BND_Line a0) { return a0.UnitTangent(); }))
       .class_function("boundingBox", optional_override([](BND_Line a0) { return a0.BoundingBox(); }))
+      .class_function("maximumCoordinate", optional_override([](BND_Line a0) { return a0.MaximumCoordinate(); }))
       .class_function("equals", optional_override([](BND_Line a0, BND_Line a1) { return a0 == a1; }))
       .class_function("epsilonEquals", optional_override([](BND_Line a0, BND_Line a1, double a2) { return a0.EpsilonEquals(a1, a2); }))
       .class_function("ToString", optional_override([](BND_Line a0) { return a0.ToString(); }))
@@ -495,6 +522,10 @@ void initGenLine(void)
         if (RH3DM_JsHasFields(v0, "From,To") && RH3DM_JsHasFields(v1, "Z#")) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); BND_Point3d a1 = RH3DM_JsAs<BND_Point3d>(v1); return RH3DM_JsVal([&]() { return a0.MaximumDistanceTo(a1); }()); }
         if (RH3DM_JsHasFields(v0, "From,To") && RH3DM_JsHasFields(v1, "From,To")) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); BND_Line a1 = RH3DM_JsAs<BND_Line>(v1); return RH3DM_JsVal([&]() { return a0.MaximumDistanceTo(a1); }()); }
         throw std::invalid_argument("Line.maximumDistanceTo: no overload matches the arguments"); }))
+      .class_function("isFartherThan", optional_override([](emscripten::val v0, emscripten::val v1, emscripten::val v2) -> emscripten::val {
+        if (RH3DM_JsHasFields(v0, "From,To") && v1.isNumber() && RH3DM_JsHasFields(v2, "Z#")) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); double a1 = RH3DM_JsAs<double>(v1); BND_Point3d a2 = RH3DM_JsAs<BND_Point3d>(v2); return RH3DM_JsVal([&]() { return a0.IsFartherThan(a1, a2); }()); }
+        if (RH3DM_JsHasFields(v0, "From,To") && v1.isNumber() && RH3DM_JsHasFields(v2, "From,To")) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); double a1 = RH3DM_JsAs<double>(v1); BND_Line a2 = RH3DM_JsAs<BND_Line>(v2); return RH3DM_JsVal([&]() { return a0.IsFartherThan(a1, a2); }()); }
+        throw std::invalid_argument("Line.isFartherThan: no overload matches the arguments"); }))
       .class_function("transform", optional_override([](emscripten::val v0, BND_Transform a1) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); auto r = a0.Transform(a1); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }))
       .class_function("pointAtLength", optional_override([](BND_Line a0, double a1) { return a0.PointAtLength(a1); }))
       .class_function("extend", optional_override([](emscripten::val v0, double a1, double a2) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); auto r = a0.Extend(a1, a2); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }))
@@ -506,6 +537,7 @@ void initGenLine(void)
         if (RH3DM_JsHasFields(v0, "From,To") && RH3DM_JsHasFields(v1, "Min,Max") && v2.isNumber()) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); BND_BoundingBox a1 = RH3DM_JsAs<BND_BoundingBox>(v1); double a2 = RH3DM_JsAs<double>(v2); return RH3DM_JsVal([&]() { auto r = a0.ExtendThroughBox(a1, a2); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }()); }
         if (RH3DM_JsHasFields(v0, "From,To") && RH3DM_JsHasFields(v1, "Plane,X,Y,Z") && v2.isNumber()) { BND_Line a0 = RH3DM_JsAs<BND_Line>(v0); BND_Box a1 = RH3DM_JsAs<BND_Box>(v1); double a2 = RH3DM_JsAs<double>(v2); return RH3DM_JsVal([&]() { auto r = a0.ExtendThroughBox(a1, a2); RH3DM_JsAssign(v0, a0); return emscripten::val(r); }()); }
         throw std::invalid_argument("Line.extendThroughBox: no overload matches the arguments"); }))
-      .class_function("tryGetPlane", optional_override([](BND_Line a0) { BND_Plane plane{}; auto r = a0.TryGetPlane(plane); emscripten::val arr = emscripten::val::array(); arr.call<void>("push", r); arr.call<void>("push", plane); return arr; }));
+      .class_function("tryGetPlane", optional_override([](BND_Line a0) { BND_Plane plane{}; auto r = a0.TryGetPlane(plane); emscripten::val arr = emscripten::val::array(); arr.call<void>("push", r); arr.call<void>("push", plane); return arr; }))
+      .class_function("tryGetPlane", optional_override([](BND_Line a0, double a1) { BND_Plane plane{}; auto r = a0.TryGetPlane(plane, a1); emscripten::val arr = emscripten::val::array(); arr.call<void>("push", r); arr.call<void>("push", plane); return arr; }));
 }
 #endif

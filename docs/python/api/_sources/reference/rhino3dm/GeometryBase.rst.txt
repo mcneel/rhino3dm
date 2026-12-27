@@ -29,6 +29,11 @@ rhino3dm.GeometryBase
 
    .. py:method:: DeleteAllUserStrings() -> None
 
+      Removes all user strings from this geometry.
+
+      User strings are not subject to copy-on-write. If this geometry is owned by a document object (see ``CommonObject.IsDocumentControlled``), the document object's geometry is changed immediately; no call to ``RhinoObject.CommitChanges()`` is required.
+
+
 
    .. py:method:: Duplicate() -> GeometryBase
 
@@ -109,6 +114,8 @@ rhino3dm.GeometryBase
    .. py:method:: SetUserString(key: str, value: str) -> bool
 
       Attach a user string (key,value combination) to this geometry.
+
+      User strings are not subject to copy-on-write. If this geometry is owned by a document object (see ``CommonObject.IsDocumentControlled``), the document object's geometry is changed immediately; no call to ``RhinoObject.CommitChanges()`` is required.
 
       :param key: id used to retrieve this string.
       :param value: string associated with key.

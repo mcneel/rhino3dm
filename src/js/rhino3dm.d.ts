@@ -78,6 +78,14 @@ declare module 'rhino3dm' {
 		CenterOfEarth = 2
 	}
 
+	enum BlendContinuity {
+		Position = 0,
+		Tangency = 1,
+		Curvature = 2,
+		G3 = 3,
+		G4 = 4
+	}
+
 	enum BrepFaceShrinkDisableSide {
 		ShrinkAllSides = 0,
 		DoNotShrinkWestSide = 1,
@@ -755,6 +763,11 @@ declare module 'rhino3dm' {
 		FromSectioner = 3
 	}
 
+	enum ObjectSectionFillRule {
+		ClosedCurves = 0,
+		SolidObjects = 1
+	}
+
 	enum ObjectType {
 		None = 0,
 		Point = 1,
@@ -848,10 +861,29 @@ declare module 'rhino3dm' {
 		SnapShot = 3
 	}
 
+	enum SectionBackgroundFillMode {
+		None = 0,
+		Viewport = 1,
+		SolidColor = 2
+	}
+
 	enum SectionLabelStyle {
 		None = 0,
 		TextDotFromName = 1,
 		TextFromName = 2
+	}
+
+	enum Shapes {
+		Square = 0,
+		Wide = 1
+	}
+
+	enum Sizes {
+		Unset = 0,
+		Tiny = 1,
+		Small = 2,
+		Medium = 3,
+		Large = 4
 	}
 
 	enum SphereSphereIntersection {
@@ -1557,6 +1589,13 @@ declare module 'rhino3dm' {
 		 */
 		constructor(pointA: Point3d, tangentA: Vector3d, pointB: Point3d);
 		/**
+		 * Determines the value of the Nth derivative at a parameter.
+		 * @param derivative Which order of derivative is wanted.
+		 * @param t Arc parameter (in radians) at which to evaluate the derivative.
+		 * @returns The derivative of the arc at the given parameter.
+		 */
+		static derivativeAt(arc: Arc, derivative: number, t: number): Vector3d;
+		/**
 		 * Gets or sets the Diameter of this arc.
 		 */
 		static diameter(arc: Arc): number;
@@ -1587,6 +1626,19 @@ declare module 'rhino3dm' {
 		 */
 		static isCircle(arc: Arc): boolean;
 		/**
+		 * Evaluates whether or not the circle that is coincident with this arc is co-planar with a given plane.
+		 * @param plane Plane.
+		 * @param tolerance Tolerance to use.
+		 * @returns true if the arc's circle is co-planar with the given plane within tolerance.
+		 */
+		static isInPlane(arc: Arc, plane: Plane, tolerance: number): boolean;
+		/**
+		 * Determines whether this arc is close enough to its chord to be treated as a line.
+		 * @param tolerance The tolerance to use.
+		 * @returns true if the arc is within tolerance of its chord and the chord is longer than tolerance.
+		 */
+		static isLinear(arc: Arc, tolerance: number): boolean;
+		/**
 		 * Gets a value indicating whether or not this arc is valid. Detail: Radius>0 and 0<AngleRadians()<=2*Math.Pi.
 		 * @returns true if the arc is valid.
 		 */
@@ -1595,6 +1647,10 @@ declare module 'rhino3dm' {
 		 * Gets the mid-point of the arc.
 		 */
 		static midPoint(arc: Arc): Point3d;
+		/**
+		 * Gets the normal vector for this arc.
+		 */
+		static normal(arc: Arc): Vector3d;
 		/**
 		 * Gets the point at the given arc parameter.
 		 * @param t Arc parameter to evaluate.
@@ -1605,6 +1661,54 @@ declare module 'rhino3dm' {
 		 * Reverses the orientation of the arc. Changes the domain from [a,b] to [-b,-a].
 		 */
 		static reverse(arc: Arc): void;
+		/**
+		 * Rotates the arc around an axis that starts at the arc's center.
+		 * @param sinAngle The value returned by Math.Sin(angle) to compose the rotation.
+		 * @param cosAngle The value returned by Math.Cos(angle) to compose the rotation.
+		 * @param axis A rotation axis.
+		 * @returns true on success, false on failure.
+		 */
+		static rotate(arc: Arc, sinAngle: number, cosAngle: number, axis: Vector3d): boolean;
+		/**
+		 * Rotates the arc around an axis that starts at the provided point.
+		 * @param sinAngle The value returned by Math.Sin(angle) to compose the rotation.
+		 * @param cosAngle The value returned by Math.Cos(angle) to compose the rotation.
+		 * @param axis A rotation direction.
+		 * @param point A rotation base point.
+		 * @returns true on success, false on failure.
+		 */
+		static rotate(arc: Arc, sinAngle: number, cosAngle: number, axis: Vector3d, point: Point3d): boolean;
+		/**
+		 * Rotates the arc around an axis that starts at the arc's center.
+		 * @param angle Angle (in radians) of the rotation.
+		 * @param axis Rotation axis.
+		 * @returns true on success, false on failure.
+		 */
+		static rotate(arc: Arc, angle: number, axis: Vector3d): boolean;
+		/**
+		 * Rotates the arc around an axis that starts at the provided point.
+		 * @param angle Angle (in radians) of the rotation.
+		 * @param axis Rotation axis.
+		 * @param point Rotation anchor point.
+		 * @returns true on success, false on failure.
+		 */
+		static rotate(arc: Arc, angle: number, axis: Vector3d, point: Point3d): boolean;
+		/**
+		 * Gets the area of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points.
+		 */
+		static sectorArea(arc: Arc): number;
+		/**
+		 * Gets the area centroid of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points.
+		 */
+		static sectorAreaCentroid(arc: Arc): Point3d;
+		/**
+		 * Gets the area of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point.
+		 */
+		static segmentArea(arc: Arc): number;
+		/**
+		 * Gets the area centroid of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point.
+		 */
+		static segmentAreaCentroid(arc: Arc): Point3d;
 		/**
 		 * Gets or sets the start angle (in Radians) for this arc segment.
 		 */
@@ -1634,6 +1738,12 @@ declare module 'rhino3dm' {
 		 * @returns true on success, false on failure.
 		 */
 		static transform(arc: Arc, xform: Transform): boolean;
+		/**
+		 * Moves the arc.
+		 * @param delta Translation vector.
+		 * @returns true on success, false on failure.
+		 */
+		static translate(arc: Arc, delta: Vector3d): boolean;
 		/**
 		 * Sets the arc's angle domain (in radians) to the specified interval, provided it is increasing and its length does not exceed 2.0 * Math.PI (plus a small tolerance). If the interval length exceeds 2.0 * Math.PI it will be clamped to exactly 2.0 * Math.PI. Returns true if the domain was set successfully, false otherwise.
 		 * @param domain The desired angle domain in radians. Must satisfy domain[0] < domain[1] and domain[1] - domain[0] <= 2.0 * Math.PI + tolerance.
@@ -1729,6 +1839,15 @@ declare module 'rhino3dm' {
 		 * @param points Control points of curve.
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
+		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
 		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
@@ -2482,6 +2601,15 @@ declare module 'rhino3dm' {
 		 */
 		constructor();
 		/**
+		 * Extrudes this Brep along a path. Each naked edge becomes a side face and, if requested, every face is copied to the end of the path as a cap.
+		 *
+		 * This is intended for open surfaces and polysurfaces. A closed Brep has no naked edges, so only the caps are added. The new faces are oriented to match this Brep's faces, so a closed result can have normals that point inward. Check `SolidOrientation` and call `Flip` if needed. The caller is responsible for making sure the result does not self-intersect.
+		 * @param pathCurve The path to extrude along. The side faces follow the shape of the curve, and the cap faces are moved from the start of the curve to its end.
+		 * @param cap If true, the extrusion is capped with a translated copy of this Brep's faces.
+		 * @returns A new Brep with this Brep's faces and the new faces on success, or null on failure.
+		 */
+		createExtrusion(pathCurve: Curve, cap: boolean): Brep;
+		/**
 		 * Constructs new brep that matches a bounding box.
 		 * @param box A box to use for creation.
 		 * @returns A new brep; or null on failure.
@@ -2771,6 +2899,15 @@ declare module 'rhino3dm' {
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
 		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
+		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
@@ -2884,6 +3021,14 @@ declare module 'rhino3dm' {
 		 * @returns A Brep on success or null on failure.
 		 */
 		createExtrusion(pathCurve: Curve, cap: boolean): Brep;
+		/**
+		 * Extrudes this face to a point. Each trim of the face that has an edge becomes a side face that tapers to the apex point.
+		 *
+		 * The new faces are oriented to match this face, so a closed result can have normals that point inward. Check `Brep.SolidOrientation` and call `Brep.Flip` if needed. The caller is responsible for making sure the result does not self-intersect.
+		 * @param apexPoint The point the side faces taper to.
+		 * @returns A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
+		 */
+		createExtrusionToPoint(apexPoint: Point3d): Brep;
 		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
@@ -3062,6 +3207,15 @@ declare module 'rhino3dm' {
 		 */
 		static computeMemoryEstimate(obj: CommonObject): number;
 		/**
+		 * Extrudes this loop along a path. Each trim of the loop that has an edge becomes a side face.
+		 *
+		 * The caller is responsible for making sure the result does not self-intersect.
+		 * @param pathCurve The path to extrude along. The side faces follow the shape of the curve, and the cap face is moved from the start of the curve to its end.
+		 * @param cap If true and this is an outer or inner loop, the extrusion is capped with a translated copy of the face's surface, trimmed by a copy of this loop only.
+		 * @returns A new Brep with the owning Brep's faces and the new faces on success, or null on failure.
+		 */
+		createExtrusion(pathCurve: Curve, cap: boolean): Brep;
+		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
@@ -3170,6 +3324,15 @@ declare module 'rhino3dm' {
 		 * @param points Control points of curve.
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
+		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
 		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
@@ -3408,6 +3571,10 @@ declare module 'rhino3dm' {
 		 * This collection is always read-only
 		 */
 		readonly isReadOnly: boolean;
+		/**
+		 * Returns true if the coordinate dimension is 1, 2 (UV) or 3 (UVW).
+		 */
+		readonly isValid: boolean;
 		/**
 		 * The texture mapping Id.
 		 */
@@ -4183,6 +4350,15 @@ declare module 'rhino3dm' {
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
 		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
+		/**
 		 * Evaluate the curvature vector at a curve parameter.
 		 *
 		 * No error handling.
@@ -4619,6 +4795,15 @@ declare module 'rhino3dm' {
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
 		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
+		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
@@ -4744,7 +4929,8 @@ declare module 'rhino3dm' {
 		/**
 		 * The decal CRC identifies a decal by its state. Multiple decals which would be exactly the same would have the same CRC and are culled from the system. If you store this value with the intention of using it to find the decal again later, you must update your stored value whenever the decal state changes. You can detect when a decal changes by watching for the legacy OnUserDataTransformed event or the newer custom event uuidEventDecalUserDataTransformed.
 		 */
-		readonly cRC: number;
+		readonly CRC: number;
+		static create(createParams: DecalCreateParams): Decal;
 		/**
 		 * Gets the decal's mapping.
 		 * @deprecated since 8.0
@@ -4832,12 +5018,42 @@ declare module 'rhino3dm' {
 		 * Gets the angles of the decal's arc of 'vertical sweep'. Replaces StartLongitude and EndLongitude.
 		 */
 		vertSweep(): [number, number];
+		/** @deprecated The 9.2 name of `CRC`. */
+		readonly cRC: number;
+	}
+
+	/**
+	 * Used by Rhino.Render.Decal.Create() to create a new decal.
+	 */
+	class DecalCreateParams {
+		constructor();
+		decalMapping: DecalMapping;
+		decalProjection: DecalProjection;
+		endLatitude: number;
+		endLongitude: number;
+		height: number;
+		mapToInside: boolean;
+		maxU: number;
+		maxV: number;
+		minU: number;
+		minV: number;
+		origin: Point3d;
+		radius: number;
+		startLatitude: number;
+		startLongitude: number;
+		transparency: number;
+		vectorAcross: Vector3d;
+		vectorUp: Vector3d;
 	}
 
 	/**
 	 * Represents all the decals of an object.
 	 */
 	class Decals {
+		/**
+		 * Add a new Decal to the collection. Use Decal.Create() to create a new decal instance to add.
+		 */
+		add(decal: Decal): number;
 		/**
 		 * @deprecated since 8.0
 		 */
@@ -4869,6 +5085,10 @@ declare module 'rhino3dm' {
 	 */
 	class DetailView extends GeometryBase {
 		/**
+		 * Gets or sets the detail's boundary: a closed curve in page layout coordinates, in millimeters, with (0,0) at the lower left corner of the page and z = 0. Getting returns a copy, or null when the detail has no boundary; setting copies the curve in.
+		 */
+		boundary: NurbsCurve;
+		/**
 		 * Computes an estimate of the number of bytes that this object is using in memory.
 		 *
 		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
@@ -4898,6 +5118,28 @@ declare module 'rhino3dm' {
 		 * This property is only meaningful when `IsParallelProjection` is true. For non-parallel projections, the ratio is undefined and this property returns 0.
 		 */
 		readonly pageToModelRatio: number;
+		/**
+		 * Sets the detail viewport's projection so geometry is displayed at a certain scale.
+		 * @param modelLength Reference model length.
+		 * @param modelUnits Units for model length.
+		 * @param pageLength Length on page that the modelLength should equal.
+		 * @param pageUnits Units for page length.
+		 * @returns true on success. false if the DetailView projection is perspective or input values are incongruous.
+		 */
+		setScale(modelLength: number, modelUnits: LengthUnit, pageLength: number, pageUnits: LengthUnit): boolean;
+		/**
+		 * Sets the detail viewport's projection so geometry is displayed at a certain scale.
+		 * @param modelLength Reference model length.
+		 * @param modelUnits Units for model length.
+		 * @param pageLength Length on page that the modelLength should equal.
+		 * @param pageUnits Units for page length.
+		 * @returns true on success. false if the DetailView projection is perspective or input values are incongruous.
+		 */
+		setScale(modelLength: number, modelUnits: UnitSystem, pageLength: number, pageUnits: UnitSystem): boolean;
+		/**
+		 * Gets the detail's camera: the viewport the detail shows the model through. The same object is returned every time, and edits made through it change this detail. For a detail in a Rhino document, commit the changes on its object to apply them; DetailViewObject.Viewport is the live viewport there.
+		 */
+		readonly viewport: ViewportInfo;
 	}
 
 	/**
@@ -4999,6 +5241,12 @@ declare module 'rhino3dm' {
 		 * @param units The length units.
 		 */
 		updateDimensionText(style: DimensionStyle, units: UnitSystem): void;
+		/**
+		 * Remakes dimension text geometry object and sets it on the dimension.
+		 * @param style The dimension style.
+		 * @param units The length units.
+		 */
+		updateDimensionText(style: DimensionStyle, units: LengthUnit): void;
 		useDefaultTextPoint: boolean;
 		zeroSuppression: DimensionStyleZeroSuppression;
 	}
@@ -5440,6 +5688,16 @@ declare module 'rhino3dm' {
 		 */
 		getModelToEarthTransform(modelUnitSystem: UnitSystem): Transform;
 		/**
+		 * Gets a transformation from model coordinates to earth coordinates. This transformation assumes the model is small enough that the curvature of the earth can be ignored.
+		 *
+		 * If M is a point in model coordinates and E = model_to_earth*M, then E.x = latitude in decimal degrees E.y = longitude in decimal degrees E.z = elevation in meters above mean sea level Because the earth is not flat, there is a small amount of error when using a linear transformation to calculate oblate spherical coordinates. This error is small. If the distance from P to M is d meters, then the approximation error is latitude error <= longitude error <= elevation error <= 6379000*((1 + (d/6356000)^2)-1) meters
+		 *
+		 * In particular, if every point in the model is within 1000 meters of the m_model_basepoint, then the maximum approximation errors are latitude error <= longitude error <= elevation error <= 8 centimeters.
+		 * @param modelUnits The model length unit.
+		 * @returns Transform on success. Invalid Transform on error.
+		 */
+		getModelToEarthTransform(modelUnits: LengthUnit): Transform;
+		/**
 		 * Gets Keyhole Markup Language (KML) orientation heading angle in degrees.
 		 */
 		readonly kMLOrientationHeadingAngleDegrees: number;
@@ -5767,7 +6025,7 @@ declare module 'rhino3dm' {
 		setPathAndUp(a: Point3d, b: Point3d, up: Vector3d): boolean;
 		/**
 		 * Constructs a brep form of the extrusion. The outer profile is always the first face of the brep. If there are inner profiles, additional brep faces are created for each profile. If the outer profile is closed, then end caps are added as the last two faces of the brep.
-		 * @param splitKinkyFaces If true and the profiles have kinks, then the faces corresponding to those profiles are split so they will be G1.
+		 * @param splitKinkyFaces If true, the faces are split wherever a profile has a kink or a curvature discontinuity, such as where a line joins an arc tangentially. This matches ExtrudeCrv with SplitAtTangents=Yes. To split only at kinks, call ToBrep(false) and then `BrepFaceList.SplitKinkyFaces`.
 		 * @returns A brep with a similar shape like this extrusion, or null on error.
 		 */
 		toBrep(splitKinkyFaces: boolean): Brep;
@@ -5819,9 +6077,17 @@ declare module 'rhino3dm' {
 		 */
 		readonly allLayers: File3dmLayerTable;
 		/**
+		 * Lights in this file.
+		 */
+		readonly allLights: File3dmLightTable;
+		/**
 		 * Linetypes in this file.
 		 */
 		readonly allLinetypes: File3dmLinetypeTable;
+		/**
+		 * Markups in this file. A markup's objects are in `Objects`, with `ObjectAttributes.MarkupId` set to the markup's id.
+		 */
+		readonly allMarkups: File3dmMarkupTable;
 		/**
 		 * Materials in this file.
 		 */
@@ -5834,6 +6100,10 @@ declare module 'rhino3dm' {
 		 * Named views in this file.
 		 */
 		readonly allNamedViews: File3dmViewTable;
+		/**
+		 * Section styles in this file.
+		 */
+		readonly allSectionStyles: File3dmSectionStyleTable;
 		/**
 		 * Views that represent the RhinoViews which are displayed when Rhino loads this file.
 		 */
@@ -6111,35 +6381,32 @@ declare module 'rhino3dm' {
 	}
 
 	/**
-	 * The bitmaps embedded in a .3dm file (rhino3dm only).
+	 * Provides access to bitmaps (embedded image files) in the 3dm file.
 	 */
 	class File3dmBitmapTable {
 		/**
-		 * Adds a copy of a bitmap to the model.
-		 * @param bitmap The bitmap to add.
-		 * @returns The model's copy, or None when the model does not take it.
+		 * Adds an item.
 		 */
 		add(bitmap: Bitmap): Bitmap;
 		/**
-		 * The number of bitmaps.
+		 * Returns the count of all items, including deleted ones.
 		 */
 		readonly count: number;
 		/**
-		 * Removes the bitmap with this id.
-		 * @param id The bitmap's id.
-		 * @returns True when a bitmap was removed.
+		 * Deletes an item. Items that are deleted are still keeping their space, but the 'IsDeleted' flag is checked.
+		 * @returns True if an items could be deleted (e.g., it was not locked).
 		 */
-		delete(id: string): boolean;
+		delete(id: any): boolean;
 		/**
-		 * The bitmap with this id.
-		 * @param id The bitmap's id.
-		 * @returns The bitmap, or None when there is none.
+		 * Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+		 * @param id ID of model component to search for.
+		 * @returns Reference to the rhino object with the objectId or null if no such object could be found.
 		 */
 		findId(id: string): Bitmap;
 		/**
-		 * The bitmap at a position in the table (bitmaps have no model index: the position among the file's bitmaps).
-		 * @param index 0 to `Count - 1`.
-		 * @returns The bitmap, or None when the index is out of range.
+		 * Retrieves a BitmapEntry object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+		 * @param index The index to search for.
+		 * @returns A BitmapEntry object, or null if none was found.
 		 */
 		findIndex(index: number): Bitmap;
 		/** The item at `index` (Python: `x[index]`). */
@@ -6763,6 +7030,17 @@ declare module 'rhino3dm' {
 		get(index: number): InstanceDefinitionGeometry;
 		/** An iterator over the items (`for...of` works on the object itself). */
 		iterator(): File3dmInstanceDefinitionTableIter;
+		/**
+		 * Modifies the source archive and update type of a linked instance definition. The definition is modified in place, so its id, and the instance references and nested definitions that refer to it, are preserved.
+		 *
+		 * When a definition is changed to `InstanceDefinitionUpdateType.Linked`, its embedded geometry is removed from the file, because Rhino does not save the geometry of linked definitions. Nested linked definitions are separate entries in the table, so modify them as well.
+		 * @param idefIndex The index of the instance definition to be modified.
+		 * @param sourceArchive The new source archive file.
+		 * @param updateType Either `InstanceDefinitionUpdateType.Linked` or `InstanceDefinitionUpdateType.LinkedAndEmbedded`. A `InstanceDefinitionUpdateType.Linked` definition cannot be changed to `InstanceDefinitionUpdateType.LinkedAndEmbedded`, because the file contains no geometry to embed.
+		 * @param layerStyle The layer style to apply when `updateType` is `InstanceDefinitionUpdateType.Linked`. Pass `InstanceDefinitionLayerStyle.None` to use the default layer style, which is `InstanceDefinitionLayerStyle.Reference`. This parameter is ignored for all other update types.
+		 * @returns true if the definition was modified, false otherwise.
+		 */
+		modifySourceArchive(idefIndex: number, sourceArchive: FileReference, updateType: InstanceDefinitionUpdateType, layerStyle: InstanceDefinitionLayerStyle): boolean;
 		/** Iterates the items: `for (const x of file3dmInstanceDefinitionTable)`. */
 		[Symbol.iterator](): Iterator<InstanceDefinitionGeometry>;
 	}
@@ -6869,6 +7147,80 @@ declare module 'rhino3dm' {
 	}
 
 	/**
+	 * Provides access to lights in the 3dm file.
+	 */
+	class File3dmLightTable {
+		/**
+		 * Adds a light to the light table.
+		 * @param light The light to add.
+		 * @param attributes The attributes to link with the light, or null for default attributes.
+		 * @returns The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+		 */
+		add(light: Light, attributes: ObjectAttributes | null): number;
+		/**
+		 * Adds a light to the light table.
+		 * @returns The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+		 */
+		add(item: File3dmObject): void;
+		/**
+		 * Adds a light to the light table.
+		 * @param light The light to add.
+		 * @returns The light's index (>=0) is returned. Otherwise, RhinoMath.UnsetIntIndex is returned.
+		 */
+		add(light: Light): number;
+		/**
+		 * Returns `ModelComponentType.RenderLight`.
+		 */
+		readonly componentType: ModelComponentType;
+		/**
+		 * Returns the count of all items, including deleted ones.
+		 */
+		readonly count: number;
+		/**
+		 * Flags a component as deleted.
+		 * @param item The item to flag.
+		 * @returns True on success.
+		 */
+		delete(item: File3dmObject | null): boolean;
+		/**
+		 * Flags a component as deleted.
+		 * @param index The index of the item to flag.
+		 * @returns True on success.
+		 */
+		delete(index: number): void;
+		/**
+		 * Prepares a text dump of object table.
+		 * @returns A string containing the dump.
+		 */
+		dump(): string;
+		/**
+		 * Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+		 * @param id ID of model component to search for.
+		 * @returns Reference to the rhino object with the objectId or null if no such object could be found.
+		 */
+		findId(id: string): File3dmObject;
+		/**
+		 * Retrieves a light based on an index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+		 * @param index The index to search for.
+		 * @returns A File3dmObject whose geometry is a `Light`, or null if none was found.
+		 */
+		findIndex(index: number): File3dmObject;
+		/** The item at `index` (Python: `x[index]`). */
+		get(index: number): File3dmObject;
+		/** An iterator over the items (`for...of` works on the object itself). */
+		iterator(): File3dmLightTableIter;
+		/** Iterates the items: `for (const x of file3dmLightTable)`. */
+		[Symbol.iterator](): Iterator<File3dmObject>;
+	}
+
+	class File3dmLightTableIter {
+		/** The next item: `{done: true}` at the end. */
+		next(): { done: boolean, value?: File3dmObject };
+		/** Iterates the items: `for (const x of file3dmLightTableIter)`. */
+		[Symbol.iterator](): Iterator<File3dmObject>;
+	}
+
+	/**
 	 * Provides access to Linetypes in the 3dm file.
 	 */
 	class File3dmLinetypeTable {
@@ -6945,6 +7297,73 @@ declare module 'rhino3dm' {
 		next(): { done: boolean, value?: Linetype };
 		/** Iterates the items: `for (const x of file3dmLinetypeTableIter)`. */
 		[Symbol.iterator](): Iterator<Linetype>;
+	}
+
+	/**
+	 * Provides access to markups in the 3dm file.
+	 */
+	class File3dmMarkupTable {
+		/**
+		 * Adds an item.
+		 * @param item The item to add.
+		 */
+		add(item: Markup): void;
+		/**
+		 * Returns `ModelComponentType.Markup`.
+		 */
+		readonly componentType: ModelComponentType;
+		/**
+		 * Returns the count of all items, including deleted ones.
+		 */
+		readonly count: number;
+		/**
+		 * Flags a component as deleted.
+		 * @param item The item to flag.
+		 * @returns True on success.
+		 */
+		delete(item: Markup | null): boolean;
+		/**
+		 * Flags a component as deleted.
+		 * @param index The index of the item to flag.
+		 * @returns True on success.
+		 */
+		delete(index: number): void;
+		/**
+		 * Prepares a text dump of object table.
+		 * @returns A string containing the dump.
+		 */
+		dump(): string;
+		/**
+		 * Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+		 * @param id ID of model component to search for.
+		 * @returns Reference to the rhino object with the objectId or null if no such object could be found.
+		 */
+		findId(id: string): Markup;
+		/**
+		 * Retrieves a Markup object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+		 * @param index The index to search for.
+		 * @returns A Markup object, or null if none was found.
+		 */
+		findIndex(index: number): Markup;
+		/**
+		 * Finds a Markup given its name.
+		 * @param name The name of the Markup to be searched.
+		 * @returns A Markup, or null on error.
+		 */
+		findName(name: string): Markup;
+		/** The item at `index` (Python: `x[index]`). */
+		get(index: number): Markup;
+		/** An iterator over the items (`for...of` works on the object itself). */
+		iterator(): File3dmMarkupTableIter;
+		/** Iterates the items: `for (const x of file3dmMarkupTable)`. */
+		[Symbol.iterator](): Iterator<Markup>;
+	}
+
+	class File3dmMarkupTableIter {
+		/** The next item: `{done: true}` at the end. */
+		next(): { done: boolean, value?: Markup };
+		/** Iterates the items: `for (const x of file3dmMarkupTableIter)`. */
+		[Symbol.iterator](): Iterator<Markup>;
 	}
 
 	/**
@@ -7239,6 +7658,19 @@ declare module 'rhino3dm' {
 		 */
 		addBrep(brep: Brep): string;
 		/**
+		 * Adds a centermark object to the 3dm file object table.
+		 * @param centermark Centermark object to add.
+		 * @param attributes Attributes to apply to centermark.
+		 * @returns A unique identifier for the object.
+		 */
+		addCentermark(centermark: Centermark, attributes: ObjectAttributes | null): string;
+		/**
+		 * Adds a centermark object to the 3dm file object table.
+		 * @param centermark Centermark object to add.
+		 * @returns A unique identifier for the object.
+		 */
+		addCentermark(centermark: Centermark): string;
+		/**
 		 * Adds a curve object to the table representing a circle.
 		 * @param circle A circle to add.
 		 * @param attributes attributes to apply to circle.
@@ -7331,6 +7763,19 @@ declare module 'rhino3dm' {
 		 * @returns A unique identifier for the object.
 		 */
 		addInstanceObject(instanceDefinitionIndex: number, instanceXform: Transform): string;
+		/**
+		 * Adds an annotation leader to the table.
+		 * @param leader The leader object to add.
+		 * @param attributes Attributes to apply to leader.
+		 * @returns A unique identifier for the object; or `Guid.Empty` on failure.
+		 */
+		addLeader(leader: Leader, attributes: ObjectAttributes | null): string;
+		/**
+		 * Adds an annotation leader to the table.
+		 * @param leader The leader object to add.
+		 * @returns A unique identifier for the object; or `Guid.Empty` on failure.
+		 */
+		addLeader(leader: Leader): string;
 		/**
 		 * Adds an annotation leader to the table.
 		 * @param text The text.
@@ -7541,6 +7986,19 @@ declare module 'rhino3dm' {
 		addSurface(surface: Surface): string;
 		/**
 		 * Adds an annotation text object to the table.
+		 * @param text The text object to add.
+		 * @param attributes Attributes to apply to text.
+		 * @returns A unique identifier for the object; or `Guid.Empty` on failure.
+		 */
+		addText(text: TextEntity, attributes: ObjectAttributes | null): string;
+		/**
+		 * Adds an annotation text object to the table.
+		 * @param text The text object to add.
+		 * @returns A unique identifier for the object; or `Guid.Empty` on failure.
+		 */
+		addText(text: TextEntity): string;
+		/**
+		 * Adds an annotation text object to the table.
 		 * @param text Text string.
 		 * @param plane Plane of text.
 		 * @param height Height of text.
@@ -7601,12 +8059,6 @@ declare module 'rhino3dm' {
 		 */
 		readonly count: number;
 		/**
-		 * Flags a component as deleted.
-		 * @param item The item to flag.
-		 * @returns True on success.
-		 */
-		delete(item: File3dmObject | null): boolean;
-		/**
 		 * Deletes object from the table.
 		 * @param objectId Id of the object to delete.
 		 * @returns true on success, false on failure.
@@ -7619,6 +8071,12 @@ declare module 'rhino3dm' {
 		 */
 		delete(index: number): void;
 		/**
+		 * Deletes an object, including a light, from the table.
+		 * @param item The object to delete.
+		 * @returns true on success, false on failure.
+		 */
+		delete(item: File3dmObject): boolean;
+		/**
 		 * Prepares a text dump of object table.
 		 * @returns A string containing the dump.
 		 */
@@ -7630,9 +8088,9 @@ declare module 'rhino3dm' {
 		 */
 		findByGroup(group: Group): any[];
 		/**
-		 * Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
-		 * @param id ID of model component to search for.
-		 * @returns Reference to the rhino object with the objectId or null if no such object could be found.
+		 * Finds an object, including a light, given its id. Deleted objects cannot be found by id.
+		 * @param id The id of the object to search for.
+		 * @returns The object, or null if no such object could be found.
 		 */
 		findId(id: string): File3dmObject;
 		/**
@@ -8064,6 +8522,73 @@ declare module 'rhino3dm' {
 	}
 
 	/**
+	 * Provides access to section style definitions in the 3dm file.
+	 */
+	class File3dmSectionStyleTable {
+		/**
+		 * Adds an item.
+		 * @param item The item to add.
+		 */
+		add(item: SectionStyle): void;
+		/**
+		 * Returns `ModelComponentType.SectionStyle`.
+		 */
+		readonly componentType: ModelComponentType;
+		/**
+		 * Returns the count of all items, including deleted ones.
+		 */
+		readonly count: number;
+		/**
+		 * Flags a component as deleted.
+		 * @param item The item to flag.
+		 * @returns True on success.
+		 */
+		delete(item: SectionStyle | null): boolean;
+		/**
+		 * Flags a component as deleted.
+		 * @param index The index of the item to flag.
+		 * @returns True on success.
+		 */
+		delete(index: number): void;
+		/**
+		 * Prepares a text dump of object table.
+		 * @returns A string containing the dump.
+		 */
+		dump(): string;
+		/**
+		 * Uses the guid to find a model component. Deleted objects cannot be found by id. The guid is the value that is stored in the .Id property. In a single document, no two active objects have the same guid. If an object is replaced with a new object, then the guid persists. For example, if the _Move command moves an object, then the moved object inherits its guid from the starting object. If the Copy command copies an object, then the copy gets a new guid. This guid persists through file saving/opening operations. This function will not find grip objects.
+		 * @param id ID of model component to search for.
+		 * @returns Reference to the rhino object with the objectId or null if no such object could be found.
+		 */
+		findId(id: string): SectionStyle;
+		/**
+		 * Retrieves a SectionStyle object based on Index. This search type of search is discouraged. We are moving towards using only IDs for all tables.
+		 * @param index The index to search for.
+		 * @returns A SectionStyle object, or null if none was found.
+		 */
+		findIndex(index: number): SectionStyle;
+		/**
+		 * Finds a SectionStyle given its name.
+		 * @param name The name of the SectionStyle to be searched.
+		 * @returns A SectionStyle, or null on error.
+		 */
+		findName(name: string): SectionStyle;
+		/** The item at `index` (Python: `x[index]`). */
+		get(index: number): SectionStyle;
+		/** An iterator over the items (`for...of` works on the object itself). */
+		iterator(): File3dmSectionStyleTableIter;
+		/** Iterates the items: `for (const x of file3dmSectionStyleTable)`. */
+		[Symbol.iterator](): Iterator<SectionStyle>;
+	}
+
+	class File3dmSectionStyleTableIter {
+		/** The next item: `{done: true}` at the end. */
+		next(): { done: boolean, value?: SectionStyle };
+		/** Iterates the items: `for (const x of file3dmSectionStyleTableIter)`. */
+		[Symbol.iterator](): Iterator<SectionStyle>;
+	}
+
+	/**
 	 * General settings in a 3dm file.
 	 */
 	class File3dmSettings {
@@ -8154,6 +8679,10 @@ declare module 'rhino3dm' {
 		 */
 		modelUnitSystem: UnitSystem;
 		/**
+		 * Gets or sets the model length units, using `Rhino.LengthUnit` value.
+		 */
+		modelUnits: LengthUnit;
+		/**
 		 * Gets or sets a Uniform Resource Locator (URL) direction for the model.
 		 */
 		modelUrl: string;
@@ -8181,6 +8710,10 @@ declare module 'rhino3dm' {
 		 * Gets or sets the page unit system, using `Rhino.UnitSystem` enumeration.
 		 */
 		pageUnitSystem: UnitSystem;
+		/**
+		 * Gets or sets the page length units, using `Rhino.LengthUnit` value.
+		 */
+		pageUnits: LengthUnit;
 		/**
 		 * Gets or sets the render settings.
 		 */
@@ -8573,6 +9106,11 @@ declare module 'rhino3dm' {
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
 		static decode(jsonObject: Record<string, any>): CommonObject;
+		/**
+		 * Removes all user strings from this geometry.
+		 *
+		 * User strings are not subject to copy-on-write. If this geometry is owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's geometry is changed immediately; no call to `RhinoObject.CommitChanges()` is required.
+		 */
 		deleteAllUserStrings(): void;
 		/**
 		 * Constructs a deep (full) copy of this object.
@@ -8646,6 +9184,8 @@ declare module 'rhino3dm' {
 		scale(scaleFactor: number): boolean;
 		/**
 		 * Attach a user string (key,value combination) to this geometry.
+		 *
+		 * User strings are not subject to copy-on-write. If this geometry is owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's geometry is changed immediately; no call to `RhinoObject.CommitChanges()` is required.
 		 * @param key id used to retrieve this string.
 		 * @param value string associated with key.
 		 * @returns true on success.
@@ -9490,6 +10030,10 @@ declare module 'rhino3dm' {
 		 */
 		readonly fullPath: string;
 		/**
+		 * Get an optional custom section style associated with these attributes.
+		 */
+		getCustomSectionStyle(): SectionStyle;
+		/**
 		 * The persistent locking setting is used for layers that can be locked by a "parent" object. A common case is when a layer is a child layer (Layer.ParentI is not nil). In this case, when a parent layer is locked, then child layers are also locked. The persistent locking setting determines what happens when the parent is unlocked again.
 		 */
 		getPersistentLocking(): boolean;
@@ -9646,6 +10190,7 @@ declare module 'rhino3dm' {
 		 * Gets or sets the index of render material for objects on this layer that have MaterialSource() == MaterialFromLayer. A material index of -1 indicates no material has been assigned and the material created by the default Material constructor should be used.
 		 */
 		renderMaterialIndex: number;
+		setCustomSectionStyle(sectionStyle: SectionStyle): void;
 		/**
 		 * Sets the display color for this layer.
 		 * @param viewportId If not Guid.Empty, then the setting applies only to the viewport with the specified id.
@@ -9691,10 +10236,6 @@ declare module 'rhino3dm' {
 		 * @returns true on success.
 		 */
 		setUserString(key: string, value: string): boolean;
-		/**
-		 * Runtime index Rhino uses to sort layers in its layer dialog. Always -1 in rhino3dm.
-		 */
-		readonly sortIndex: number;
 		toString(): string;
 		/**
 		 * Remove any model persistent visibility setting from this layer.
@@ -9799,6 +10340,132 @@ declare module 'rhino3dm' {
 		 * Get or set the 3d points defining the curve used by this leader
 		 */
 		points3D: Point3d[];
+	}
+
+	/**
+	 * Represents a length unit.
+	 */
+	class LengthUnit {
+		/**
+		 * 1 millimeter = 1.0e-2 meters
+		 */
+		static readonly centimeters: LengthUnit;
+		/**
+		 * Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object.
+		 *
+		 * Name is ignored on the comparison (Meters and Metres are considered the same)
+		 * @param other A `LengthUnit` to compare with this instance.
+		 * @returns A value that indicates the relative order of the objects being compared.
+		 */
+		compareTo(other: LengthUnit): number;
+		constructor();
+		/**
+		 * Indicates whether the current object is equal to another object of the same type.
+		 *
+		 * Name is ignored on the comparison (Meters and Metres are considered the same)
+		 * @returns true if the current object is equal to the `other` object otherwise false.
+		 */
+		equals(other: LengthUnit): boolean;
+		/**
+		 * 1 foot = 0.3048 meters = 12 inches
+		 */
+		static readonly feet: LengthUnit;
+		/**
+		 * Creates a custom `LengthUnit` based on its size expressed on a known `UnitSystem`.
+		 * @param name Name of the custom unit
+		 * @param customUnitSize Meters per custom unit in case `knownUnitSystem` is omitted
+		 * @param knownUnitSystem A known unit system. Meters when omitted
+		 */
+		static fromCustomUnitSystem(name: string, customUnitSize: number, knownUnitSystem: UnitSystem): LengthUnit;
+		/**
+		 * Constructs a `LengthUnit` from a `UnitSystem`.
+		 * @param knownUnitSystem A known unit system.
+		 */
+		static fromKnownUnitSystem(knownUnitSystem: UnitSystem): LengthUnit;
+		/**
+		 * 1 inch = 0.0254 meters = 1/12 foot
+		 */
+		static readonly inches: LengthUnit;
+		/**
+		 * Determines whether the specified value is a custom unit.
+		 */
+		static isCustom(unit: LengthUnit): boolean;
+		/**
+		 * Determines whether the provided value is a known unit system.
+		 *
+		 * Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+		 * @returns True when provided `lengthUnit` value is a valid known `UnitSystem`, False otherwise.
+		 */
+		static isKnownLengthUnit(unitSystem: UnitSystem): [boolean, LengthUnit];
+		/**
+		 * Determines whether the instance value is a known unit system.
+		 *
+		 * Not `UnitSystem.Unset` nor `UnitSystem.CustomUnits`
+		 * @returns True when this instance value is a valid known `UnitSystem`, False otherwise.
+		 */
+		isKnownUnitSystem(): [boolean, UnitSystem];
+		/**
+		 * Determines whether the specified value is None.
+		 */
+		static isNone(unit: LengthUnit): boolean;
+		/**
+		 * Determines whether the specified value is Unset.
+		 */
+		static isUnset(unit: LengthUnit): boolean;
+		/**
+		 * 1 kilometer = 1.0e+3 meters
+		 */
+		static readonly kilometers: LengthUnit;
+		/**
+		 * SI meter length unit
+		 */
+		static readonly meters: LengthUnit;
+		/**
+		 * 1 yard = 1609.344 meters = 5280 feet
+		 */
+		static readonly miles: LengthUnit;
+		/**
+		 * 1 millimeter = 1.0e-3 meters
+		 */
+		static readonly millimeters: LengthUnit;
+		/**
+		 * Non localized lower case plural unit name.
+		 */
+		readonly name: string;
+		/**
+		 * No unit
+		 */
+		static readonly none: LengthUnit;
+		/**
+		 * Computes the scale factor for changing a measurement on different units.
+		 * @param from The units to convert from.
+		 * @param to The units to convert measurements into.
+		 * @returns A unit scale factor.
+		 */
+		static scale(from: LengthUnit, to: LengthUnit): number;
+		/**
+		 * Returns the size of this unit expressed on a different length unit.
+		 *
+		 * Size of None is always 1.0 expressed on any other length unit.
+		 *
+		 * Size of Unset is always NaN expressed on any other length unit.
+		 * @param unit Size unit.
+		 * @returns The size of this length unit expressed on the specified length `unit`.
+		 */
+		size(unit: LengthUnit): number;
+		/**
+		 * Returns a `UnitSystem` equivalent to this instance and its size expressed on meters.
+		 * @returns A `UnitSystem` value.
+		 */
+		toUnitSystem(): [UnitSystem, number];
+		/**
+		 * Unset unit
+		 */
+		static readonly unset: LengthUnit;
+		/**
+		 * 1 yard = 0.9144 meters = 3 feet
+		 */
+		static readonly yards: LengthUnit;
 	}
 
 	/**
@@ -10140,9 +10807,27 @@ declare module 'rhino3dm' {
 		 */
 		static fromZ(line: Line): number;
 		/**
+		 * Quickly determines if the shortest distance from this line as a finite segment to a test point is greater than a given distance. This is faster than comparing the result of `MinimumDistanceTo`.
+		 * @param distance The distance to test against. Must be greater than zero.
+		 * @param testPoint A point to test.
+		 * @returns true if the shortest distance from this line to testPoint is greater than distance.
+		 */
+		static isFartherThan(line: Line, distance: number, testPoint: Point3d): boolean;
+		/**
+		 * Quickly determines if the shortest distance from this line as a finite segment to another finite segment is greater than a given distance. This is faster than comparing the result of `MinimumDistanceTo`.
+		 * @param distance The distance to test against. Must be greater than zero.
+		 * @param testLine A line to test.
+		 * @returns true if the shortest distance from this line to testLine is greater than distance.
+		 */
+		static isFartherThan(line: Line, distance: number, testLine: Line): boolean;
+		/**
 		 * Gets a value indicating whether or not this line is valid. Valid lines must have valid start and end points, and the points must not be equal.
 		 */
 		static isValid(line: Line): boolean;
+		/**
+		 * Gets the largest absolute value of any valid coordinate of the From and To points, or `RhinoMath.UnsetValue` if no coordinate is valid.
+		 */
+		static maximumCoordinate(line: Line): number;
 		/**
 		 * Finds the largest distance between this line as a finite segment and a test point.
 		 * @param testPoint A point to test.
@@ -10204,6 +10889,12 @@ declare module 'rhino3dm' {
 		 * @returns true on success.
 		 */
 		static tryGetPlane(line: Line): [boolean, Plane];
+		/**
+		 * Gets a plane that contains the line. The origin of the plane is at the start of the line. The distance from the end of the line to the plane is less than or equal to tolerance. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
+		 * @param tolerance Direction vector coordinates with an absolute value less than or equal to tolerance are treated as zero when choosing a world-aligned plane.
+		 * @returns true if a coordinate of the line's direction vector is larger than tolerance.
+		 */
+		static tryGetPlane(line: Line, tolerance: number): [boolean, Plane];
 		/**
 		 * Gets the tangent of the line segment. Note that tangent vectors are always unit vectors.
 		 */
@@ -10268,6 +10959,15 @@ declare module 'rhino3dm' {
 		 * @param points Control points of curve.
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
+		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
 		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
@@ -10347,6 +11047,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		static plainTextToRtf(str: string): string;
 		/**
@@ -10451,11 +11152,6 @@ declare module 'rhino3dm' {
 		 */
 		clearPattern(): boolean;
 		/**
-		 * Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm.
-		 * @returns Always true in rhino3dm.
-		 */
-		commitChanges(): boolean;
-		/**
 		 * Returns `ModelComponentType.LinePattern`.
 		 */
 		readonly componentType: ModelComponentType;
@@ -10531,14 +11227,6 @@ declare module 'rhino3dm' {
 		 * Gets a value indicating whether this linetype has been deleted and is currently in the Undo buffer.
 		 */
 		readonly isDeleted: boolean;
-		/**
-		 * True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm.
-		 */
-		readonly isModified: boolean;
-		/**
-		 * True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm.
-		 */
-		readonly isPatternLocked: boolean;
 		/**
 		 * Gets a value indicting whether this linetype is a referenced linetype. Referenced linetypes are part of referenced documents.
 		 */
@@ -10732,14 +11420,83 @@ declare module 'rhino3dm' {
 		[Symbol.iterator](): Iterator<ModelComponent>;
 	}
 
+	/**
+	 * Markup elements that store image data when users create markups
+	 */
+	class Markup extends ModelComponent {
+		readonly comments: string;
+		/**
+		 * Returns `ModelComponentType.Markup`.
+		 */
+		readonly componentType: ModelComponentType;
+		/**
+		 * Computes an estimate of the number of bytes that this object is using in memory.
+		 *
+		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
+		 * @returns An estimated memory footprint.
+		 */
+		static computeMemoryEstimate(obj: CommonObject): number;
+		/**
+		 * Create a new instance of a Markup
+		 */
+		constructor();
+		/**
+		 * Create a new Markup that is a copy of another Markup
+		 */
+		constructor(other: Markup);
+		/**
+		 * The object a dict from `Encode` describes (rhino3dm only).
+		 * @param jsonObject A dict as `Encode` returns it.
+		 */
+		static decode(jsonObject: Record<string, any>): CommonObject;
+		/**
+		 * True when the object is a markup eraser. Erasers are never drawn; they hide the markup's objects below them in display order.
+		 * @param attributes The object's attributes.
+		 */
+		static isEraser(attributes: ObjectAttributes): boolean;
+		/**
+		 * True when the markup was made in a layout (page) view, false for a model view.
+		 */
+		readonly isPageView: boolean;
+		/**
+		 * Returns true if the markup is unset.
+		 */
+		readonly isUnset: boolean;
+		/**
+		 * Tests for a valid model component name.
+		 * @param name The string to validate.
+		 * @returns true if the string is a valid model component name, false otherwise.
+		 */
+		static isValidComponentName(name: string): boolean;
+		/**
+		 * Informs the developer if a particular model component type will require case-ignoring searching within a document. This is currently true with groups; false otherwise.
+		 * @param type True if the component ignores case.
+		 */
+		static modelComponentTypeIgnoresCase(type: ModelComponentType): boolean;
+		/**
+		 * Informs the developer if a particular model component type will include the hash of the parent.
+		 * @param type True if the component includes parent hash.
+		 */
+		static modelComponentTypeIncludesParent(type: ModelComponentType): boolean;
+		/**
+		 * Informs the developer if a particular model component type will require uniqueness within a document. This is currently true with render materials and model geometry; false otherwise.
+		 * @param type The type to check.
+		 * @returns true with render materials and model geometry; false otherwise.
+		 */
+		static modelComponentTypeRequiresUniqueName(type: ModelComponentType): boolean;
+		/**
+		 * Returns the string "::". This is the string Rhino uses in layer full path names to separate the names of individual layers.
+		 */
+		static readonly namePathSeparator: string;
+		/**
+		 * The view the markup was made in. To map it onto the background image, fit a copy to the image size: SetScreenPort(0, width, height, 0, 0, 0) and FrustumAspect = width / height.
+		 */
+		readonly viewport: ViewportInfo;
+	}
+
 	class Material extends ModelComponent {
 		alphaTransparency: boolean;
 		ambientColor: { r: number, g: number, b: number, a: number };
-		/**
-		 * Commits changes to a material in a Rhino document. Does nothing in rhino3dm.
-		 * @returns Always true in rhino3dm.
-		 */
-		commitChanges(): boolean;
 		/**
 		 * Compares all the settings that affect the appearance of two materials (colors, reflection, textures, plug-in id), ignoring index, id, name and render material instance id.
 		 * @param material1 The first material.
@@ -12480,6 +13237,15 @@ declare module 'rhino3dm' {
 		 */
 		static createFromLine(line: Line): NurbsCurve;
 		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
+		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
@@ -12731,6 +13497,20 @@ declare module 'rhino3dm' {
 	 */
 	class NurbsSurface extends Surface {
 		/**
+		 * If this surface is closed in a direction, modifies it so that the seam is at a given parameter.
+		 * @param direction 0 for the u direction, 1 for the v direction.
+		 * @param t Parameter of the new seam. The surface's domain in this direction will start at t.
+		 * @returns true on success, false if the surface is not closed in this direction or on failure.
+		 */
+		changeClosedSurfaceSeam(direction: number, t: number): boolean;
+		/**
+		 * Moves all of the control points along one side of the surface to a single point, collapsing that side. For a rational surface, set the weights of those control points first.
+		 * @param side `IsoStatus.West`, `IsoStatus.South`, `IsoStatus.East` or `IsoStatus.North`.
+		 * @param point The point to collapse the side to. If `Point3d.Unset`, a corner is used: south-west for South, south-east for East, north-east for North and north-west for West.
+		 * @returns true on success, false on failure.
+		 */
+		collapseSide(side: IsoStatus, point: Point3d): boolean;
+		/**
 		 * Computes an estimate of the number of bytes that this object is using in memory.
 		 *
 		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
@@ -12819,6 +13599,22 @@ declare module 'rhino3dm' {
 		 */
 		increaseDegreeV(desiredDegree: number): boolean;
 		/**
+		 * Decides if it makes sense to close off this surface in a direction by moving its end to its start, based on the start-end gap and the sizes of the isocurves.
+		 * @param direction 0 for the u direction, 1 for the v direction.
+		 * @param tolerance Maximum allowable distance between start and end. If start - end gap is greater than tolerance, this function will return false.
+		 * @param minimumAbsoluteSize If greater than 0.0 and none of the interior sampled points of an isocurve are at least minimumAbsoluteSize from its start, this function will return false.
+		 * @param minimumRelativeSize If greater than 1.0 and an isocurve's chord length is less than minimumRelativeSize*gap, this function will return false.
+		 * @returns true if the surface can be closed. Periodic and unclamped surfaces are not closable.
+		 */
+		isClosable(direction: number, tolerance: number, minimumAbsoluteSize: number, minimumRelativeSize: number): boolean;
+		/**
+		 * Decides if it makes sense to close off this surface in a direction by moving its end to its start, based on the start-end gap and the sizes of the isocurves.
+		 * @param direction 0 for the u direction, 1 for the v direction.
+		 * @param tolerance Maximum allowable distance between start and end. If start - end gap is greater than tolerance, this function will return false.
+		 * @returns true if the surface can be closed. Periodic and unclamped surfaces are not closable.
+		 */
+		isClosable(direction: number, tolerance: number): boolean;
+		/**
 		 * Gets a value indicating whether or not the NURBS surface is rational.
 		 */
 		readonly isRational: boolean;
@@ -12830,6 +13626,13 @@ declare module 'rhino3dm' {
 		 * The V direction knot vector.
 		 */
 		readonly knotsV: NurbsSurfaceKnotList;
+		/**
+		 * Closes this surface in a direction by moving the control points at its start and end to their average, if they are all within tolerance of each other. The knots at both ends are clamped. A surface that is already closed in this direction is left as is.
+		 * @param direction 0 for the u direction, 1 for the v direction.
+		 * @param tolerance Maximum allowable distance between corresponding start and end control points.
+		 * @returns true if the surface is closed in this direction. On failure, the surface is unchanged.
+		 */
+		makeClosed(direction: number, tolerance: number): boolean;
 		/**
 		 * Makes this surface non-rational.
 		 * @returns true if the operation succeeded; otherwise, false.
@@ -13103,6 +13906,11 @@ declare module 'rhino3dm' {
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
 		static decode(jsonObject: Record<string, any>): CommonObject;
+		/**
+		 * Removes all user strings.
+		 *
+		 * User strings are not subject to copy-on-write. If these attributes are owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's attributes are changed immediately; no call to `RhinoObject.CommitChanges()` is required.
+		 */
 		deleteAllUserStrings(): void;
 		/**
 		 * Should the background color show for a detail
@@ -13148,6 +13956,10 @@ declare module 'rhino3dm' {
 		 * Get an optional custom linetype associated with these attributes. If null, then the attributes use the linetype index to determine it's linetype
 		 */
 		getCustomLinetype(): Linetype;
+		/**
+		 * Get an optional custom section style associated with these attributes.
+		 */
+		getCustomSectionStyle(): SectionStyle;
 		/**
 		 * Returns the id of the display mode of an objects. Object display modes are view based. Thus, it is possible to have an object display different in different views.
 		 * @param viewportId Id of a Rhino Viewport.
@@ -13253,6 +14065,10 @@ declare module 'rhino3dm' {
 		 */
 		linetypeSource: ObjectLinetypeSource;
 		/**
+		 * The id of the markup the object belongs to, or `Guid.Empty` for an object that is not part of a markup.
+		 */
+		readonly markupId: string;
+		/**
 		 * Gets or sets the material index.
 		 *
 		 * If you want something simple and fast, set the index of the rendering material.
@@ -13343,10 +14159,13 @@ declare module 'rhino3dm' {
 		 */
 		sectionAttributesSource: ObjectSectionAttributesSource;
 		setCustomLinetype(linetype: Linetype): void;
+		setCustomSectionStyle(sectionStyle: SectionStyle): void;
 		setObjectFrame(xform: Transform): void;
 		setObjectFrame(plane: Plane): void;
 		/**
 		 * Attach a user string (key,value combination) to this geometry.
+		 *
+		 * User strings are not subject to copy-on-write. If these attributes are owned by a document object (see `CommonObject.IsDocumentControlled`), the document object's attributes are changed immediately; no call to `RhinoObject.CommitChanges()` is required.
 		 * @param key id used to retrieve this string.
 		 * @param value string associated with key. If null, the key will be removed
 		 * @returns true on success.
@@ -13435,6 +14254,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		kinkOffset1: number;
 		kinkOffset2: number;
@@ -13808,6 +14628,22 @@ declare module 'rhino3dm' {
 		 * @param yExtents The increasing y interval of the plane that defines the rectangle. The corresponding evaluation interval domain is set so that it matches the extents interval.
 		 */
 		constructor(plane: Plane, xExtents: Interval, yExtents: Interval);
+		/**
+		 * Creates a plane surface that covers the projection of a set of points onto a plane.
+		 * @param plane The plane.
+		 * @param points The points to cover.
+		 * @param padding Extra size added to each side, as padding * width + padding in each direction. Must be >= 0. A typical value is 0.0625.
+		 * @returns A new plane surface on success, or null on error.
+		 */
+		static createPseudoInfinitePlane(plane: Plane, points: Point3d[], padding: number): PlaneSurface;
+		/**
+		 * Creates a plane surface that covers the projection of a bounding box onto a plane. Unlike `CreateThroughBox`, the plane does not need to intersect the box.
+		 * @param plane The plane.
+		 * @param box The bounding box to cover.
+		 * @param padding Extra size added to each side, as padding * width + padding in each direction. Must be >= 0. A typical value is 0.0625.
+		 * @returns A new plane surface on success, or null on error.
+		 */
+		static createPseudoInfinitePlane(plane: Plane, box: BoundingBox, padding: number): PlaneSurface;
 		/**
 		 * Create a plane that contains the intersection of a bounding box.
 		 * @param lineInPlane A line that will lie on the plane.
@@ -15277,6 +16113,17 @@ declare module 'rhino3dm' {
 		 */
 		appendSegment(curve: Curve | null): boolean;
 		/**
+		 * Modifies the end of the segment before a gap, the start of the segment after it, or both, so they meet. Arc segments that need modifying are replaced with NURBS curves.
+		 * @param gapIndex Index of the segment that starts at the gap, where 1 <= gapIndex < SegmentCount. `FindNextGap` returns a suitable value.
+		 * @returns true if a modification was made and the gap is closed.
+		 */
+		closeGap(gapIndex: number): boolean;
+		/**
+		 * Finds and closes all gaps between segments. Arc segments that need modifying are replaced with NURBS curves.
+		 * @returns The number of gaps that were closed.
+		 */
+		closeGaps(): number;
+		/**
 		 * Computes an estimate of the number of bytes that this object is using in memory.
 		 *
 		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
@@ -15299,6 +16146,15 @@ declare module 'rhino3dm' {
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
 		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
+		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
 		 */
@@ -15316,9 +16172,28 @@ declare module 'rhino3dm' {
 		 */
 		explode(): any[];
 		/**
+		 * Searches for a gap between segments, starting after a given segment.
+		 * @param segmentIndex The search starts by comparing the end of this segment with the start of the next segment.
+		 * @returns The index of the segment that starts at the first gap found, or 0 if no gap was found.
+		 */
+		findNextGap(segmentIndex: number): number;
+		/**
 		 * This is a quick way to see if the curve has gaps between the sub curve segments.
 		 */
 		readonly hasGap: boolean;
+		/**
+		 * Determines if there is a gap between the end of a segment and the start of the next segment.
+		 * @param segmentIndex Index of the segment.
+		 * @returns true if segmentIndex is valid and there is a gap after the segment.
+		 */
+		hasGapAt(segmentIndex: number): boolean;
+		/**
+		 * Inserts a copy of the curve into the polycurve without changing the new segment's geometry. The polycurve's domain grows by the length of the new segment's domain.
+		 * @param index Index the new segment will have, where 0 <= index <= SegmentCount.
+		 * @param curve Segment to insert.
+		 * @returns true on success, false on failure.
+		 */
+		insertSegment(index: number, curve: Curve | null): boolean;
 		/**
 		 * Gets a value indicating whether or not a PolyCurve contains nested PolyCurves.
 		 */
@@ -15331,10 +16206,28 @@ declare module 'rhino3dm' {
 		 */
 		polyCurveParameter(segmentIndex: number, segmentCurveParameter: number): number;
 		/**
+		 * Prepends a copy of the curve and matches its end to the start of the polycurve. If the end of the new segment cannot be moved, the start of the polycurve is moved instead.
+		 * @param curve Segment to prepend.
+		 * @returns true on success, false on failure.
+		 */
+		prepend(curve: Curve | null): boolean;
+		/**
+		 * Prepends a copy of the curve to the polycurve without changing the new segment's geometry.
+		 * @param curve Segment to prepend.
+		 * @returns true on success, false on failure.
+		 */
+		prependSegment(curve: Curve | null): boolean;
+		/**
 		 * Explodes nested polycurve segments and reconstructs this curve from the shattered remains. The result will have not have any PolyCurves as segments but it will have identical locus and parameterization.
 		 * @returns true if any nested PolyCurve was found and absorbed, false if no PolyCurve segments could be found.
 		 */
 		removeNesting(): boolean;
+		/**
+		 * Removes a segment from the polycurve. The polycurve's domain shrinks by the length of the removed segment's domain.
+		 * @param index Index of the segment to remove.
+		 * @returns true on success, false if index is out of range.
+		 */
+		removeSegment(index: number): boolean;
 		/**
 		 * Gets the number of segments that make up this Polycurve.
 		 */
@@ -15388,6 +16281,14 @@ declare module 'rhino3dm' {
 		 * @returns The parameter along the polyline closest to testPoint.
 		 */
 		closestParameter(testPoint: Point3d): number;
+		/**
+		 * Gets the parameter along the polyline which is closest to a test-point, searching only a range of segments.
+		 * @param testPoint Point to approximate.
+		 * @param startSegmentIndex Index of the first segment to search.
+		 * @param endSegmentIndex Index of the segment where the search stops. This segment is not searched.
+		 * @returns The parameter along the polyline closest to testPoint, or `RhinoMath.UnsetValue` if the range contains no segments. If several points are equally close, the smallest parameter is returned.
+		 */
+		closestParameter(testPoint: Point3d, startSegmentIndex: number, endSegmentIndex: number): number;
 		/**
 		 * Gets the point on the polyline which is closest to a test-point.
 		 * @param testPoint Point to approximate.
@@ -15445,6 +16346,12 @@ declare module 'rhino3dm' {
 		 */
 		deleteShortSegments(tolerance: number): number;
 		/**
+		 * Gets the first derivative of the polyline at the given parameter. The integer part of the parameter indicates the index of the segment.
+		 * @param t Polyline parameter.
+		 * @returns The vector from the start to the end of the segment that contains t, or `Vector3d.Zero` if the polyline has fewer than two points.
+		 */
+		derivativeAt(t: number): Vector3d;
+		/**
 		 * Returns a deep copy of this polyline instance.
 		 * @returns The duplicated polyline.
 		 */
@@ -15479,6 +16386,16 @@ declare module 'rhino3dm' {
 		 */
 		readonly isValid: boolean;
 		/**
+		 * Determines whether this polyline is valid using a tolerance to check for duplicate points.
+		 *
+		 * Valid polylines have at least one segment, no Invalid points and no segments with length <= tolerance.
+		 *
+		 * Polylines with fewer than four points whose start and end points are within tolerance are also not considered valid.
+		 * @param tolerance Tolerance used to check for duplicate points. If tolerance <= 0, points must be exactly equal to be duplicates.
+		 * @returns true if the polyline is valid; otherwise false.
+		 */
+		isValidWithinTolerance(tolerance: number): boolean;
+		/**
 		 * Gets the total length of the polyline.
 		 */
 		readonly length: number;
@@ -15504,6 +16421,18 @@ declare module 'rhino3dm' {
 		 * Gets the number of segments for this polyline.
 		 */
 		readonly segmentCount: number;
+		/**
+		 * Gets the vector from the start to the end of a segment.
+		 * @param index Index of the segment.
+		 * @returns The segment vector, or `Vector3d.Zero` if index is out of range.
+		 */
+		segmentDirection(index: number): Vector3d;
+		/**
+		 * Gets the unit tangent vector of a segment.
+		 * @param index Index of the segment.
+		 * @returns The unit tangent of the segment, or `Vector3d.Zero` if index is out of range.
+		 */
+		segmentTangent(index: number): Vector3d;
 		/**
 		 * Smoothen the polyline segments by averaging adjacent vertices. Smoothing requires a polyline with exclusively valid vertices.
 		 * @param amount Amount to smooth. Zero equals no smoothing, one equals complete smoothing.
@@ -15574,6 +16503,15 @@ declare module 'rhino3dm' {
 		 * @param points Control points of curve.
 		 */
 		static createControlPointCurve(points: Point3d[]): Curve;
+		/**
+		 * Interpolates a sequence of points. Used by InterpCurve Command This routine works best when degree=3.
+		 *
+		 * In Rhino3dm, the curve is a global interpolation with chord-length parameterization, so it can differ slightly from the curve Rhino creates.
+		 * @param points Points to interpolate (Count must be >= 2)
+		 * @param degree The degree of the curve >=1. Degree must be odd.
+		 * @returns interpolated curve on success. null on failure.
+		 */
+		static createInterpolatedCurve(points: Point3d[], degree: number): Curve;
 		/**
 		 * The object a dict from `Encode` describes (rhino3dm only).
 		 * @param jsonObject A dict as `Encode` returns it.
@@ -15759,6 +16697,7 @@ declare module 'rhino3dm' {
 		 * @deprecated since 9.0
 		 */
 		getDistanceDisplayText(unitsystem: UnitSystem, style: DimensionStyle): string;
+		getDistanceDisplayText(units: LengthUnit, style: DimensionStyle): string;
 		getTextRectangle(): [boolean, Point3d[]];
 		/**
 		 * Gets a value indicating whether the value refers to the diameter, rather than the radius.
@@ -16092,6 +17031,12 @@ declare module 'rhino3dm' {
 		 * If false, the "u" parameter is the angle parameter and the "v" parameter is the curve parameter. If true, the "u" parameter is the curve parameter and the "v" parameter is the angle parameter.
 		 */
 		readonly isTransposed: boolean;
+		/**
+		 * Gets the arc swept by the point on the revolute curve at a given curve parameter.
+		 * @param curveParameter A parameter on the revolute curve.
+		 * @returns The arc, which has zero radius if the point is on the axis of revolution, or `Arc.Unset` on failure.
+		 */
+		isoArc(curveParameter: number): Arc;
 	}
 
 	/**
@@ -16329,6 +17274,135 @@ declare module 'rhino3dm' {
 		 * Title Frame Y-scale. This value should be in the range 0..1 but it is not clamped. It is displayed in the UI in the range 0..100.
 		 */
 		titleFrameYScale: number;
+	}
+
+	/**
+	 * SectionStyle helps define the attributes to use when drawing a section
+	 */
+	class SectionStyle extends ModelComponent {
+		/**
+		 * Fill color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		backgroundFillColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * How the background should be filled
+		 */
+		backgroundFillMode: SectionBackgroundFillMode;
+		/**
+		 * Fill print color to apply to the background. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		backgroundFillPrintColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * Color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		boundaryColor: { r: number, g: number, b: number, a: number };
+		boundaryLinetypeIndex: number;
+		/**
+		 * Plot width of the boundary curves. values less than -1 (-10 is default): plot weight is determined by the object's attributes -1: do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to
+		 *
+		 * NOTE: if a linetype is assigned to this section style that has a physical width (not pixels), then this value is ignored and the linetype value is used
+		 */
+		boundaryPlotWeightMillimeters: number;
+		/**
+		 * Print color to apply for the boundary curves. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		boundaryPrintColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * Should the boundary for this section be displayed
+		 */
+		boundaryVisible: boolean;
+		/**
+		 * Scale applied to the boundary wire thickness
+		 */
+		boundaryWidthScale: number;
+		/**
+		 * Returns `ModelComponentType.SectionStyle`.
+		 */
+		readonly componentType: ModelComponentType;
+		/**
+		 * Computes an estimate of the number of bytes that this object is using in memory.
+		 *
+		 * This is the same as calling GeometryBase.MemoryEstimate, but works for all CommonObject derived classes.
+		 * @returns An estimated memory footprint.
+		 */
+		static computeMemoryEstimate(obj: CommonObject): number;
+		/**
+		 * Create a new instance of a SectionStyle
+		 */
+		constructor();
+		/**
+		 * Create a new SetionStyle that is a copy of another SectionStyle
+		 */
+		constructor(other: SectionStyle);
+		/**
+		 * The object a dict from `Encode` describes (rhino3dm only).
+		 * @param jsonObject A dict as `Encode` returns it.
+		 */
+		static decode(jsonObject: Record<string, any>): CommonObject;
+		/**
+		 * Get an optional custom linetype associated with this section style. If null, then the linetype will come from the parent attributes or layer
+		 */
+		getBoundaryLinetype(): Linetype;
+		/**
+		 * Hatch pattern to use when drawing a fill pattern
+		 */
+		hatchIndex: number;
+		/**
+		 * Color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		hatchPatternColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * Plot width of the hatch pattern curves. values less than -1 (-10 is default): plot weight is determined by the object's attributes -1: do not plot 0: use default weight defined by the print dialog positive values are thicknesses in millimeters to print to
+		 */
+		hatchPatternPlotWeightMillimeters: number;
+		/**
+		 * Print color to apply for the hatch pattern. Default is Color.Empty which means get the color from the source where this section style came from (object attributes or layer)
+		 */
+		hatchPatternPrintColor: { r: number, g: number, b: number, a: number };
+		/**
+		 * Rotation to apply to the hatch patterh
+		 */
+		hatchRotationRadians: number;
+		/**
+		 * Scale to apply to the hatch pattern
+		 */
+		hatchScale: number;
+		/**
+		 * Returns true if the section style is unset.
+		 */
+		readonly isUnset: boolean;
+		/**
+		 * Tests for a valid model component name.
+		 * @param name The string to validate.
+		 * @returns true if the string is a valid model component name, false otherwise.
+		 */
+		static isValidComponentName(name: string): boolean;
+		/**
+		 * Informs the developer if a particular model component type will require case-ignoring searching within a document. This is currently true with groups; false otherwise.
+		 * @param type True if the component ignores case.
+		 */
+		static modelComponentTypeIgnoresCase(type: ModelComponentType): boolean;
+		/**
+		 * Informs the developer if a particular model component type will include the hash of the parent.
+		 * @param type True if the component includes parent hash.
+		 */
+		static modelComponentTypeIncludesParent(type: ModelComponentType): boolean;
+		/**
+		 * Informs the developer if a particular model component type will require uniqueness within a document. This is currently true with render materials and model geometry; false otherwise.
+		 * @param type The type to check.
+		 * @returns true with render materials and model geometry; false otherwise.
+		 */
+		static modelComponentTypeRequiresUniqueName(type: ModelComponentType): boolean;
+		/**
+		 * Returns the string "::". This is the string Rhino uses in layer full path names to separate the names of individual layers.
+		 */
+		static readonly namePathSeparator: string;
+		removeBoundaryLinetype(): void;
+		/**
+		 * Rule to determine when to generate a hatch pattern and fill
+		 */
+		sectionFillRule: ObjectSectionFillRule;
+		setBoundaryLinetype(linetype: Linetype): void;
 	}
 
 	class Skylight {
@@ -18594,6 +19668,16 @@ declare module 'rhino3dm' {
 		 */
 		static isSimilarity(transform: Transform, tolerance: number): TransformSimilarityType;
 		/**
+		 * True if this transformation is a pure translation: 1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1
+		 */
+		static isTranslation(transform: Transform): boolean;
+		/**
+		 * True if this transformation is a pure translation within tolerance.
+		 * @param zeroTolerance An element x is "zero" if fabs(x) <= zeroTolerance, and "one" if fabs(x - 1) <= zeroTolerance.
+		 * @returns True if the matrix is a translation: 1 0 0 dx 0 1 0 dy 0 0 1 dz 0 0 0 1 IsTranslation is the same as IsTranslationWithTolerance(0.0).
+		 */
+		static isTranslationWithTolerance(transform: Transform, zeroTolerance: number): boolean;
+		/**
 		 * Determines if this transform is uniformly scaled - that is, a similarity transformation that scales all directions equally and preserves angles, mapping circles to circles. This includes pure rotations, translations and mirroring.
 		 * @returns True if uniformly scaled, false otherwise.
 		 */
@@ -20195,6 +21279,7 @@ declare module 'rhino3dm' {
 		ArcArcIntersection: typeof ArcArcIntersection;
 		BackgroundStyle: typeof BackgroundStyle;
 		BasepointZero: typeof BasepointZero;
+		BlendContinuity: typeof BlendContinuity;
 		BrepFaceShrinkDisableSide: typeof BrepFaceShrinkDisableSide;
 		BrepLoopType: typeof BrepLoopType;
 		BrepSolidOrientation: typeof BrepSolidOrientation;
@@ -20261,6 +21346,7 @@ declare module 'rhino3dm' {
 		ObjectPlotColorSource: typeof ObjectPlotColorSource;
 		ObjectPlotWeightSource: typeof ObjectPlotWeightSource;
 		ObjectSectionAttributesSource: typeof ObjectSectionAttributesSource;
+		ObjectSectionFillRule: typeof ObjectSectionFillRule;
 		ObjectType: typeof ObjectType;
 		OrdinateDimensionMeasuredDirection: typeof OrdinateDimensionMeasuredDirection;
 		PhysicallyBasedMaterialBRDFs: typeof PhysicallyBasedMaterialBRDFs;
@@ -20272,7 +21358,10 @@ declare module 'rhino3dm' {
 		RenderSettingsEnvironmentPurpose: typeof RenderSettingsEnvironmentPurpose;
 		RenderSettingsEnvironmentUsage: typeof RenderSettingsEnvironmentUsage;
 		RenderSettingsRenderingSources: typeof RenderSettingsRenderingSources;
+		SectionBackgroundFillMode: typeof SectionBackgroundFillMode;
 		SectionLabelStyle: typeof SectionLabelStyle;
+		Shapes: typeof Shapes;
+		Sizes: typeof Sizes;
 		SphereSphereIntersection: typeof SphereSphereIntersection;
 		SubDComponentLocation: typeof SubDComponentLocation;
 		SubDEdgeTag: typeof SubDEdgeTag;
@@ -20333,6 +21422,7 @@ declare module 'rhino3dm' {
 		CurveProxy: typeof CurveProxy;
 		Cylinder: typeof Cylinder;
 		Decal: typeof Decal;
+		DecalCreateParams: typeof DecalCreateParams;
 		Decals: typeof Decals;
 		DecalsIter: typeof DecalsIter;
 		DetailView: typeof DetailView;
@@ -20364,8 +21454,12 @@ declare module 'rhino3dm' {
 		File3dmInstanceDefinitionTableIter: typeof File3dmInstanceDefinitionTableIter;
 		File3dmLayerTable: typeof File3dmLayerTable;
 		File3dmLayerTableIter: typeof File3dmLayerTableIter;
+		File3dmLightTable: typeof File3dmLightTable;
+		File3dmLightTableIter: typeof File3dmLightTableIter;
 		File3dmLinetypeTable: typeof File3dmLinetypeTable;
 		File3dmLinetypeTableIter: typeof File3dmLinetypeTableIter;
+		File3dmMarkupTable: typeof File3dmMarkupTable;
+		File3dmMarkupTableIter: typeof File3dmMarkupTableIter;
 		File3dmMaterialTable: typeof File3dmMaterialTable;
 		File3dmMaterialTableIter: typeof File3dmMaterialTableIter;
 		File3dmMeshModifiers: typeof File3dmMeshModifiers;
@@ -20386,6 +21480,8 @@ declare module 'rhino3dm' {
 		File3dmRenderTexture: typeof File3dmRenderTexture;
 		File3dmRenderTextures: typeof File3dmRenderTextures;
 		File3dmRenderTexturesIter: typeof File3dmRenderTexturesIter;
+		File3dmSectionStyleTable: typeof File3dmSectionStyleTable;
+		File3dmSectionStyleTableIter: typeof File3dmSectionStyleTableIter;
 		File3dmSettings: typeof File3dmSettings;
 		File3dmShutLining: typeof File3dmShutLining;
 		File3dmStringTable: typeof File3dmStringTable;
@@ -20405,6 +21501,7 @@ declare module 'rhino3dm' {
 		Interval: typeof Interval;
 		Layer: typeof Layer;
 		Leader: typeof Leader;
+		LengthUnit: typeof LengthUnit;
 		Light: typeof Light;
 		Line: typeof Line;
 		LineCurve: typeof LineCurve;
@@ -20413,6 +21510,7 @@ declare module 'rhino3dm' {
 		Linetype: typeof Linetype;
 		ManifestTable: typeof ManifestTable;
 		ManifestTableIter: typeof ManifestTableIter;
+		Markup: typeof Markup;
 		Material: typeof Material;
 		Mesh: typeof Mesh;
 		MeshFace: typeof MeshFace;
@@ -20457,6 +21555,7 @@ declare module 'rhino3dm' {
 		RevSurface: typeof RevSurface;
 		RhinoMath: typeof RhinoMath;
 		SafeFrame: typeof SafeFrame;
+		SectionStyle: typeof SectionStyle;
 		Skylight: typeof Skylight;
 		Sphere: typeof Sphere;
 		SubD: typeof SubD;

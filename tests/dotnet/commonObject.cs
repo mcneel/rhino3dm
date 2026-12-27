@@ -1,5 +1,6 @@
 namespace rhino3dm_test;
 
+using System;
 using Rhino.DocObjects;
 using Rhino.Geometry;
 using Rhino.Runtime;
@@ -15,9 +16,8 @@ public class CommonObjectTests
         Assert.That(typeof(CommonObject).IsAssignableFrom(typeof(Rhino.Render.CachedTextureCoordinates)), Is.True);
     }
 
-    // CachedTextureCoordinates wraps no ON_Object, so its CommonObject members should throw; its own members work.
+    // CachedTextureCoordinates wraps no ON_Object: IsValid checks its dimension, IsValidWithLog and HasUserData throw (RH-100858, 9.3; they crashed before).
     [Test]
-    [Ignore("RhinoCommon hands the coordinates' pointer to ON_Object functions: IsValid, IsValidWithLog and HasUserData crash the process.")]
     public void CommonObjectMembersOfCachedTextureCoordinatesRaise()
     {
         var mesh = Helpers.QuadMesh();
@@ -26,9 +26,9 @@ public class CommonObjectTests
         mesh.SetCachedTextureCoordinates(tm, ref xf);
         var tc = mesh.GetCachedTextureCoordinates(tm.Id);
         Assert.That(tc.Count, Is.EqualTo(4));
-        Assert.That(() => tc.IsValid, Throws.Exception);
-        Assert.That(() => tc.IsValidWithLog(out _), Throws.Exception);
-        Assert.That(() => tc.HasUserData, Throws.Exception);
+        Assert.That(tc.IsValid, Is.True);
+        Assert.That(() => tc.IsValidWithLog(out _), Throws.TypeOf<NotSupportedException>());
+        Assert.That(() => tc.HasUserData, Throws.TypeOf<NotSupportedException>());
     }
 
     // IsValid is true for a box and IsValidWithLog returns true and no log text.

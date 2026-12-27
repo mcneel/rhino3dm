@@ -282,3 +282,28 @@ test('tableDeleteWithoutArgumentsFreesTheHandle', () => {
   expect(f.objects.delete(id)).toBe(true)
   expect(f.objects.count).toBe(0)
 })
+
+test('objectTableAddAnnotations', () => {
+  // objects.add takes every annotation (RH3DM-29), as do addText, addLeader and addCentermark;
+  // each comes back from the table as the type it was added as
+  const P = (X, Y, Z) => new rhino.Point3d(X, Y, Z)
+  const f = new rhino.File3dm()
+  const s = new rhino.DimensionStyle()
+  const w = rhino.Plane.worldXY
+  const extra = [
+    rhino.Leader.create('x', w, s, [P(0, 0, 0), P(1, 0, 0)]),
+    rhino.TextEntity.create('t', w, s, false, 0.0, 0.0),
+    rhino.RadialDimension.create(s, rhino.AnnotationType.Radius, w, P(0, 0, 0), P(2, 0, 0), P(3, 1, 0)),
+    rhino.OrdinateDimension.create(s, w, rhino.OrdinateDimensionMeasuredDirection.Xaxis,
+      P(0, 0, 0), P(5, 3, 0), P(5, 8, 0), 1.0, 1.0),
+    new rhino.Centermark(w, P(0, 0, 0), 1.0),
+  ]
+  for (const g of extra) {
+    const id = f.objects.add(g, null)
+    expect(id).not.toBe('00000000-0000-0000-0000-000000000000')
+    expect(f.objects.findId(id).geometry.constructor).toBe(g.constructor)
+  }
+  const typed = [f.objects.addText(extra[1], null), f.objects.addLeader(extra[0]), f.objects.addCentermark(extra[4])]
+  expect(typed.map(i => f.objects.findId(i).geometry.constructor)).toEqual([rhino.TextEntity, rhino.Leader, rhino.Centermark])
+  expect(f.objects.count).toBe(extra.length + 3)
+})

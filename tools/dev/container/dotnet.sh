@@ -10,7 +10,8 @@ if ! command -v cmake >/dev/null; then
   apt-get update -qq >/dev/null 2>&1; apt-get install -yqq cmake g++ make >/dev/null 2>&1
 fi
 mkdir -p $N && cd $N
-[ -f Makefile ] || cmake /src/src/librhino3dm_native -DCMAKE_BUILD_TYPE=Release \
+# configured every time: the native CMakeLists globs its sources, so a new C file needs a re-run
+cmake /src/src/librhino3dm_native -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_CXX_FLAGS=-ffp-contract=off -DCMAKE_C_FLAGS=-ffp-contract=off > /work/dotnet_native_cfg.log 2>&1
 make -j$(nproc) > /work/dotnet_native_make.log 2>&1 || { echo "NATIVE BUILD FAILED"; grep -E "error" /work/dotnet_native_make.log | head; exit 1; }
 rm -rf /tmp/w && mkdir -p /tmp/w/src /tmp/w/tests

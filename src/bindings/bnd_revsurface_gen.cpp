@@ -58,6 +58,12 @@ bool BND_RevSurface::Gen_IsTransposed() const {
   return ON_RevSurface_IsTransposed(static_cast<ON_RevSurface*>(RH3DM_Const()));
 }
 
+BND_Arc BND_RevSurface::Gen_IsoArc(double curveParameter) const {
+  BND_Arc rc = BND_Arc::Unset();
+  ON_RevSurface_IsoArc(static_cast<ON_RevSurface*>(RH3DM_Const()), curveParameter, RH3DM_Ptr(&rc));
+  return rc;
+}
+
 BND_GeometryBase* BND_RevSurface::Gen_DuplicateShallowHelper() const {
   return RH3DM_Wrap_RevSurface(RH3DM_IP(nullptr));
 }
@@ -92,6 +98,7 @@ void initGenRevSurface(rh3dmpymodule& m)
       .def_static("CreateFromTorus", &BND_RevSurface::Gen_CreateFromTorus, py::arg("torus"))
       .def_prop_ro("Interval", &BND_RevSurface::Gen_Interval)
       .def_prop_ro("IsTransposed", &BND_RevSurface::Gen_IsTransposed)
+      .def("IsoArc", &BND_RevSurface::Gen_IsoArc, py::arg("curveParameter"))
       .def_static("Create", &BND_RevSurface::Gen_Create_2, py::arg("revoluteCurve"), py::arg("axisOfRevolution"))
       .def_static("Create", &BND_RevSurface::Gen_Create_3, py::arg("revoluteLine"), py::arg("axisOfRevolution"), py::arg("startAngleRadians"), py::arg("endAngleRadians"))
       .def_static("Create", &BND_RevSurface::Gen_Create_4, py::arg("revoluteLine"), py::arg("axisOfRevolution"));
@@ -116,6 +123,7 @@ void initGenRevSurface(void)
       .class_function("createFromCylinder", &BND_RevSurface::Gen_CreateFromCylinder, allow_raw_pointers())
       .class_function("createFromSphere", &BND_RevSurface::Gen_CreateFromSphere, allow_raw_pointers())
       .class_function("createFromTorus", &BND_RevSurface::Gen_CreateFromTorus, allow_raw_pointers())
+      .function("isoArc", &BND_RevSurface::Gen_IsoArc)
       .class_function("create", optional_override([](emscripten::val v0, emscripten::val v1) -> BND_RevSurface* {
         if (RH3DM_JsHasFields(v0, "From,To") && RH3DM_JsHasFields(v1, "From,To")) return BND_RevSurface::Gen_Create_4(RH3DM_JsAs<BND_Line>(v0), RH3DM_JsAs<BND_Line>(v1));
         if (v0.instanceof(emscripten::val::module_property("Curve")) && RH3DM_JsHasFields(v1, "From,To")) return BND_RevSurface::Gen_Create_2(*v0.as<BND_Curve*>(emscripten::allow_raw_pointers()), RH3DM_JsAs<BND_Line>(v1));

@@ -28,10 +28,12 @@ bool BND_PostEffectData::Gen_Shown() const {
 }
 
 void BND_PostEffectData::Gen_set_On(bool value) {
+  if (!(Gen_On() != value)) return;
   ON_PostEffect_SetOn(RH3DM_Const(), value);
 }
 
 void BND_PostEffectData::Gen_set_Shown(bool value) {
+  if (!(Gen_Shown() != value)) return;
   ON_PostEffect_SetShown(RH3DM_Const(), value);
 }
 
@@ -51,8 +53,7 @@ RH3DM_Value BND_PostEffectData::Gen_GetParameter(std::wstring param_name) const 
 bool BND_PostEffectData::Gen_SetParameter(std::wstring param_name, RH3DM_Value param_value) const {
   {
     RH3DM_Variant v = RH3DM_Variant(param_value);
-    auto ret = RH3DM_R(ON_PostEffect_SetParameter(RH3DM_IP((void*)RH3DM_Const()), RH3DM_S(param_name).data(), RH3DM_IP((v).ConstPointer())));
-    return ret;
+    return (RH3DM_R(ON_PostEffect_SetParameter(RH3DM_IP((void*)RH3DM_Const()), RH3DM_S(param_name).data(), RH3DM_IP((v).ConstPointer()))));
   }
 }
 

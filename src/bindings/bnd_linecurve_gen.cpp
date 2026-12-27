@@ -68,6 +68,7 @@ void initGenLineCurve(void)
         throw std::invalid_argument("LineCurve: no constructor matches the arguments"); }), allow_raw_pointers())
       .property("line", &BND_LineCurve::Gen_Line, &BND_LineCurve::Gen_set_Line)
       .class_function("createControlPointCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateControlPointCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
+      .class_function("createInterpolatedCurve", optional_override([](emscripten::val a0, int a1) -> BND_Curve* { return BND_Curve::Gen_CreateInterpolatedCurve(RH3DM_JsSeq<BND_Point3d>(a0), a1); }), allow_raw_pointers())
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);
 }

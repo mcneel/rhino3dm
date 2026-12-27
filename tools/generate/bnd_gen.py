@@ -170,9 +170,12 @@ def refuse_overridden(manifest, per_class, skipped):
                     if o is None or (acc(p), sig(p['m'])) in gen[cls['reg']]:
                         continue
                     body = o.get('Body') if acc(p) == 'get' else (o.get('Setter') or {}).get('Body')
-                    if body == 'base':
+                    if body == 'base' or cls.get('base_ptr_error') \
+                            or '%s.%s%s' % (cls['reg'], 'set ' if acc(p) == 'set' else '', p['m']['Name']) in SHADOW_EQUIVALENT:
+                        # base_ptr_error: the inherited member throws on this class, as RhinoCommon's
+                        # hiding `new ... throw` does (RH-100858)
                         continue
-                    gone = [q for q in bplans if q is p or (q['shape'][0] == 'forward' and q['shape'][2] is p)]
+                    gone =[q for q in bplans if q is p or (q['shape'][0] == 'forward' and q['shape'][2] is p)]
                     for q in gone:
                         bplans.remove(q)
                     key = 'overridden in a derived class'
@@ -223,7 +226,8 @@ def check_override_shadowing(manifest, per_class):
                 for acc, prefix in (('get', ''), ('set', 'set ')):
                     if prefix + x['Name'] in names[b['reg']] and prefix + x['Name'] not in names[cls['reg']]:
                         body = o.get('Body') if acc == 'get' else (o.get('Setter') or {}).get('Body')
-                        if body != 'base':
+                        if body != 'base' and not cls.get('base_ptr_error') \
+                                and '%s.%s%s' % (cls['reg'], prefix, x['Name']) not in SHADOW_EQUIVALENT:
                             bad.append('%s.%s%s (%s overrides %s: %s)' % (cls['reg'], prefix, x['Name'], cls['cs'], b['cs'], body))
             b = BY_REG.get(b.get('base', ''))
     if bad:
@@ -484,8 +488,14 @@ def js_post_script():
       });
     }
     // G124: JS-only names calling another method (File3dm.destroy -> embind's delete)
+    // a property alias reads the property (Decal.cRC -> CRC, the 9.2 name)
     ALIASES.forEach(function (a) {
       var C = M[a[0]], proto = C && C.prototype;
+      var d = proto && Object.getOwnPropertyDescriptor(proto, a[2]);
+      if (d && typeof d.get === 'function') {
+        Object.defineProperty(proto, a[1], { get: function () { return this[a[2]]; }, configurable: true });
+        return;
+      }
       if (!proto || typeof proto[a[2]] !== 'function') { missing.push('alias ' + a[0] + '.' + a[1]); return; }
       proto[a[1]] = function () { return this[a[2]].apply(this, arguments); };
     });
@@ -2027,7 +2037,8 @@ inline std::vector<RHMONO_STRING> RH3DM_S(const std::wstring& s)
                        | {m for p in plans if p['shape'][0] == 'wraptuple'
                           for pair in re.findall(r'RH3DM_Wrap_(\w+)\(|new (BND_\w+)\(', p['shape'][1]['item'])
                           for m in [pair[0] or next((c['reg'] for c in CLASSES if c['gen'] == pair[1]), None)] if m}
-                       | ({cls['proxy']['Owner']} if (cls.get('proxy') or {}).get('Origin') == 'parent' else set())
+                       | ({o['Owner'] for o in cls['proxy'].get('Owners') or [cls['proxy']]}
+                          if (cls.get('proxy') or {}).get('Origin') == 'parent' else set())
                        # classes a translated body names (G74)
                        | {m for p in plans if p['shape'][0] in ('translated', 'translatedout')
                           for m in re.findall(r'\bBND_(\w+)\b', p['shape'][1] + ' ' + p['shape'][2] + ' ' + ' '.join(t for t, _ in p['bind_args']))
@@ -2047,13 +2058,23 @@ inline std::vector<RHMONO_STRING> RH3DM_S(const std::wstring& s)
         defs = '\n\n'.join(emit_decl_def(p, cls)[1] for p in plans) + table_def
         pvp = cls.get('proxy') or {}
         if pvp.get('Origin') == 'parent':
-            # the owner's const pointer, where the owner's class is complete (G57)
-            own = BY_REG[pvp['Owner']]
-            oarg = C_BY_NAME[pvp['Resolver']]['params'][0]['type']
-            defs = ('%s %s::RH3DM_PvOwner(const %s* owner)\n{\n  return (%s)%s;\n}\n\n'
-                    % (oarg, cls['gen'], own['gen'], oarg,
-                       'owner->RH3DM_Const()' if own.get('proxy') else 'owner->RH3DM_Val()' if own.get('fileview')
-                       else '&owner->m_val' if own['mode'] == 'value' else 'owner->m_ptr')) + defs
+            # the owner's const pointer, where the owner's class is complete (G57); for a
+            # write-through owner also its non-const one (G159: the owner's NonConstPointer)
+            pv_defs = ''
+            for o in pvp.get('Owners') or [pvp]:
+                own = BY_REG[o['Owner']]
+                oarg = C_BY_NAME[o['Resolver']]['params'][0]['type']
+                pv_defs += ('%s %s::RH3DM_PvOwner(const %s* owner)\n{\n  return (%s)%s;\n}\n\n'
+                            % (oarg, cls['gen'], own['gen'], oarg,
+                               'owner->RH3DM_Const()' if own.get('proxy') else 'owner->RH3DM_Val()' if own.get('fileview')
+                               else '&owner->m_val' if own['mode'] == 'value' else 'owner->m_ptr'))
+                if pvp.get('Owners') and o['NonConst'] == 'through':
+                    nc = oarg.replace('const ', '')
+                    pv_defs += ('%s %s::RH3DM_PvOwnerNC(const %s* owner)\n{\n  return (%s)%s;\n}\n\n'
+                                % (nc, cls['gen'], own['gen'], nc,
+                                   'owner->RH3DM_NonConst()' if own.get('proxy') else 'owner->RH3DM_Val()' if own.get('fileview')
+                                   else 'const_cast<%s>(&owner->m_val)' % nc if own['mode'] == 'value' else 'owner->m_ptr'))
+            defs = pv_defs + defs
 
         py_block, js_block = reg_blocks[cls['reg']]
         if cls['mode'] == 'abstract':

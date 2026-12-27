@@ -30,6 +30,8 @@ CS_TS = {'Color': COLOR, 'System.Drawing.Color': COLOR}
 
 
 def camel(n):
+    if n in ('CRC',):      # tools/generate/gen_registry.JS_KEEP_CASE
+        return n
     return n[0].lower() + n[1:] if n else n
 
 
@@ -188,7 +190,8 @@ class Py:
                 else:
                     members.setdefault(s.name, []).append(('static' if 'staticmethod' in decos else 'method', s))
             elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name):
-                members.setdefault(s.target.id, []).append(('attr', s))
+                # a static `None_` (LengthUnit) is RhinoCommon's `None`, as on enums
+                members.setdefault('None' if s.target.id == 'None_' else s.target.id, []).append(('attr', s))
 
 
 def tsdoc(d, params=(), indent='\t\t'):
@@ -362,6 +365,7 @@ def build(api, js, py):
         w('\tclass %s%s {' % (cls, ' extends %s' % base if base else ''))
         if value and 'create' not in members:
             w('\t\tprivate constructor();')
+        ptypes = {}     # property -> its TypeScript type, for the property aliases below
         for jn in sorted(members):
             kinds = members[jn]
             stats['members'] += 1
@@ -433,6 +437,7 @@ def build(api, js, py):
                     w('\t\tstatic %s(%s: %s): %s;' % (jn, camel(cls), cls, ts_of(ann, m and m.get('Returns'))))
                 else:
                     w('\t\t%s%s%s: %s;' % (pre, 'readonly ' if ro else '', jn, ts_of(ann, m and m.get('Returns'))))
+                    ptypes[jn] = ts_of(ann, m and m.get('Returns'))
                 continue
             if not overloads:
                 lines = js_only(api, cls, jn, static, value, pyc)
@@ -458,6 +463,13 @@ def build(api, js, py):
                 out.extend(tsdoc(d, names))
                 ret = ts_of(fn.returns, m and m.get('Returns'))
                 w('\t\t%s%s(%s): %s;' % ('static ' if static or value else '', jn, ', '.join(ps), ret))
+        # property aliases the module installs at load (HAND_MEMBERS kind 'alias'; bnd_post_gen.js): a
+        # renamed property's old name (Decal.cRC, 9.2's name of CRC)
+        from gen_registry import HAND_MEMBERS
+        for e in HAND_MEMBERS.get(cls, []):
+            if e.get('kind') == 'alias' and e['of'] in ptypes:
+                w('\t\t/** @deprecated The 9.2 name of `%s`. */' % e['of'])
+                w('\t\treadonly %s: %s;' % (e.get('js', camel(e['name'])), ptypes[e['of']]))
         if cls in js.iterable:
             # the module makes these iterable at load (bnd_post_gen.js); pilot #89
             w('\t\t/** Iterates the items: `for (const x of %s)`. */' % camel(cls))

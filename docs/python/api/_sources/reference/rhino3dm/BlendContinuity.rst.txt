@@ -1,0 +1,47 @@
+rhino3dm.BlendContinuity
+========================
+
+.. py:class:: rhino3dm.BlendContinuity
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Used in curve and surface blending and matching functions.
+
+
+   .. py:attribute:: Curvature
+      :value: 2
+
+
+      Curvature continuity (G2 continuity) between two curves measures position, direction, and radius of curvature at the ends. If the radius of curvature is the same at the common end point, curves are curvature continuous (G2). In other words, the curves not only go the same direction when they meet, but also have the same radius at that point. This condition is not easy to determine by just looking at where the points are located. Both the first and second derivatives of the equations are equal at that point.
+
+
+   .. py:attribute:: G3
+      :value: 3
+
+
+      planar acceleration. Curves that are G3 continuous touch, go the same direction, have the same radius, and that radius is accelerating at the same rate at a certain point. G3 continuous curves have equal third derivatives.
+
+      :type: G3 continuity adds a third requirement
+
+
+   .. py:attribute:: G4
+      :value: 4
+
+
+      G4 continuity is very seldom used, but can be important in certain isolated cases. G4 continuous curves have all the same requirements as G3 curves, but their curvature acceleration is equal in three dimensions.
+
+
+   .. py:attribute:: Position
+      :value: 0
+
+
+      Position (G0 continuity) measures location only. If the end points of each curve are in the same location in space, the curves are position continuous (G0) at the ends. In other words, the two curves in question touch each other at their end points.
+
+
+   .. py:attribute:: Tangency
+      :value: 1
+
+
+      Tangency (G1 continuity) measures position and curve direction at the ends. In other words, the two curves not only touch, but they go the same direction at the point where they touch. The direction is determined by the first and second point on each curve. If these two points fall on a line, the two curves are tangent at the ends. The first derivative of the two curves is equal at the point where they touch.
+

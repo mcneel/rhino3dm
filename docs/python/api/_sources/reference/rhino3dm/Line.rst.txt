@@ -89,6 +89,18 @@ rhino3dm.Line
 
 
 
+   .. py:method:: IsFartherThan(distance: float, testPoint: Point3d) -> bool
+                  IsFartherThan(distance: float, testLine: Line) -> bool
+
+      Quickly determines if the shortest distance from this line as a finite segment to another finite segment is greater than a given distance. This is faster than comparing the result of ``MinimumDistanceTo``.
+
+      :param distance: The distance to test against. Must be greater than zero.
+      :param testLine: A line to test.
+
+      :returns: true if the shortest distance from this line to testLine is greater than distance.
+
+
+
    .. py:method:: MaximumDistanceTo(testPoint: Point3d) -> float
                   MaximumDistanceTo(testLine: Line) -> float
 
@@ -152,10 +164,13 @@ rhino3dm.Line
 
 
    .. py:method:: TryGetPlane() -> tuple[bool, Plane]
+                  TryGetPlane(tolerance: float) -> tuple[bool, Plane]
 
-      Gets a plane that contains the line. The origin of the plane is at the start of the line. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
+      Gets a plane that contains the line. The origin of the plane is at the start of the line. The distance from the end of the line to the plane is less than or equal to tolerance. If possible, a plane parallel to the world XY, YZ, or ZX plane is returned.
 
-      :returns: true on success.
+      :param tolerance: Direction vector coordinates with an absolute value less than or equal to tolerance are treated as zero when choosing a world-aligned plane.
+
+      :returns: true if a coordinate of the line's direction vector is larger than tolerance.
 
 
 
@@ -213,6 +228,13 @@ rhino3dm.Line
 
 
       Gets or sets the length of this line segment. Note that a negative length will invert the line segment without making the actual length negative. The line From point will remain fixed when a new Length is set.
+
+
+   .. py:property:: MaximumCoordinate
+      :type: float
+
+
+      Gets the largest absolute value of any valid coordinate of the From and To points, or ``RhinoMath.UnsetValue`` if no coordinate is valid.
 
 
    .. py:property:: To

@@ -448,10 +448,10 @@ namespace Rhino.Geometry
       IntPtr const_ptr_mesh = mesh.ConstPointer();
       IntPtr const_ptr_options = options != null ? options.ConstPointer() : IntPtr.Zero;
       IntPtr ptr_subd = UnsafeNativeMethods.ON_SubD_CreateFromMesh(const_ptr_mesh, const_ptr_options);
-      if (IntPtr.Zero != ptr_subd)
-        return new SubD(ptr_subd, null);
       GC.KeepAlive(mesh);
       GC.KeepAlive(options);
+      if (IntPtr.Zero != ptr_subd)
+        return new SubD(ptr_subd, null);
       return null;
     }
 

@@ -49,6 +49,17 @@ rhino3dm.Arc
 
 
 
+   .. py:method:: DerivativeAt(derivative: int, t: float) -> Vector3d
+
+      Determines the value of the Nth derivative at a parameter.
+
+      :param derivative: Which order of derivative is wanted.
+      :param t: Arc parameter (in radians) at which to evaluate the derivative.
+
+      :returns: The derivative of the arc at the given parameter.
+
+
+
    .. py:method:: EpsilonEquals(other: Arc, epsilon: float) -> bool
 
       Check that all values in other are within epsilon of the values in this
@@ -65,6 +76,27 @@ rhino3dm.Arc
 
 
 
+   .. py:method:: IsInPlane(plane: Plane, tolerance: float) -> bool
+
+      Evaluates whether or not the circle that is coincident with this arc is co-planar with a given plane.
+
+      :param plane: Plane.
+      :param tolerance: Tolerance to use.
+
+      :returns: true if the arc's circle is co-planar with the given plane within tolerance.
+
+
+
+   .. py:method:: IsLinear(tolerance: float) -> bool
+
+      Determines whether this arc is close enough to its chord to be treated as a line.
+
+      :param tolerance: The tolerance to use.
+
+      :returns: true if the arc is within tolerance of its chord and the chord is longer than tolerance.
+
+
+
    .. py:method:: PointAt(t: float) -> Point3d
 
       Gets the point at the given arc parameter.
@@ -78,6 +110,21 @@ rhino3dm.Arc
    .. py:method:: Reverse() -> None
 
       Reverses the orientation of the arc. Changes the domain from [a,b] to [-b,-a].
+
+
+
+   .. py:method:: Rotate(sinAngle: float, cosAngle: float, axis: Vector3d) -> bool
+                  Rotate(sinAngle: float, cosAngle: float, axis: Vector3d, point: Point3d) -> bool
+                  Rotate(angle: float, axis: Vector3d) -> bool
+                  Rotate(angle: float, axis: Vector3d, point: Point3d) -> bool
+
+      Rotates the arc around an axis that starts at the provided point.
+
+      :param angle: Angle (in radians) of the rotation.
+      :param axis: Rotation axis.
+      :param point: Rotation anchor point.
+
+      :returns: true on success, false on failure.
 
 
 
@@ -104,6 +151,16 @@ rhino3dm.Arc
       Transforms the arc using a Transformation matrix.
 
       :param xform: Transformations to apply. Note that arcs cannot handle non-euclidean transformations.
+
+      :returns: true on success, false on failure.
+
+
+
+   .. py:method:: Translate(delta: Vector3d) -> bool
+
+      Moves the arc.
+
+      :param delta: Translation vector.
 
       :returns: true on success, false on failure.
 
@@ -212,6 +269,13 @@ rhino3dm.Arc
       Gets the mid-point of the arc.
 
 
+   .. py:property:: Normal
+      :type: Vector3d
+
+
+      Gets the normal vector for this arc.
+
+
    .. py:property:: Plane
       :type: Plane
 
@@ -224,6 +288,34 @@ rhino3dm.Arc
 
 
       Gets or sets the radius of this arc.
+
+
+   .. py:property:: SectorArea
+      :type: float
+
+
+      Gets the area of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points.
+
+
+   .. py:property:: SectorAreaCentroid
+      :type: Point3d
+
+
+      Gets the area centroid of the arc's sector. The sector is the region bounded by the arc and the line segments from the center to the arc's start and end points.
+
+
+   .. py:property:: SegmentArea
+      :type: float
+
+
+      Gets the area of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point.
+
+
+   .. py:property:: SegmentAreaCentroid
+      :type: Point3d
+
+
+      Gets the area centroid of the arc's segment. The segment is the region bounded by the arc and the line segment from the arc's end point to its start point.
 
 
    .. py:property:: StartAngle

@@ -1,0 +1,4 @@
+rhino3dm.File3dmSectionStyleTableIter
+=====================================
+
+.. py:class:: rhino3dm.File3dmSectionStyleTableIter

@@ -296,10 +296,6 @@ bool BND_Material::Gen_AddTexture(std::wstring filename, RH3DM_TextureType which
   return rc;
 }
 
-bool BND_Material::Gen_CommitChanges() const {
-  return true;
-}
-
 RH3DM_ModelComponentType BND_Material::Gen_ComponentType() const {
   return (RH3DM_ModelComponentType)3;
 }
@@ -378,7 +374,6 @@ void initGenMaterial(rh3dmpymodule& m)
       .def("SetEnvironmentTexture", &BND_Material::Gen_SetEnvironmentTexture, py::arg("texture"))
       .def("SetTransparencyTexture", &BND_Material::Gen_SetTransparencyTexture, py::arg("texture"))
       .def_prop_ro_static("MaxShine", [](py::object) { return BND_Material::Gen_MaxShine(); })
-      .def("CommitChanges", &BND_Material::Gen_CommitChanges)
       .def_prop_ro("ComponentType", &BND_Material::Gen_ComponentType)
       .def_prop_ro("IsDeleted", &BND_Material::Gen_IsDeleted)
       .def_prop_ro("IsReference", &BND_Material::Gen_IsReference)
@@ -454,7 +449,6 @@ void initGenMaterial(void)
         if (v0.isString()) return self.Gen_SetTransparencyTexture_2(v0.as<std::wstring>());
         throw std::invalid_argument("Material.setTransparencyTexture: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("maxShine", &BND_Material::Gen_MaxShine)
-      .function("commitChanges", &BND_Material::Gen_CommitChanges)
       .function("getUserStrings", optional_override([](const BND_Material& s) { return RH3DM_UserStrings(s.RH3DM_ObjPtr()); }))
       .class_function("isValidComponentName", &BND_ModelComponent::Gen_IsValidComponentName)
       .class_function("modelComponentTypeIgnoresCase", &BND_ModelComponent::Gen_ModelComponentTypeIgnoresCase)

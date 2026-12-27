@@ -511,14 +511,20 @@ namespace Rhino.DocObjects
 
     internal IntPtr ConstPointer()
     {
-      if (m_ptr != IntPtr.Zero)
-        return m_ptr;
-
+      // ALB 2026.11.29 RH-100771 Looks up File3dm views again instead of using the cached pointer.
       if (m_parent is FileIO.File3dm parent_file)
       {
         IntPtr ptr_const_parent_file = parent_file.ConstPointer();
-        return UnsafeNativeMethods.ONX_Model_ViewPointer(ptr_const_parent_file, m_id, m_ptr, m_named_view_table);
+        IntPtr ptr = UnsafeNativeMethods.ONX_Model_ViewPointer(ptr_const_parent_file, m_id, m_ptr, m_named_view_table);
+        GC.KeepAlive(parent_file);
+        if (IntPtr.Zero == ptr)
+          throw new Runtime.DocumentCollectedException();
+        return ptr;
       }
+
+      if (m_ptr != IntPtr.Zero)
+        return m_ptr;
+
 #if RHINO_SDK
       if (m_index >= 0)
       {
@@ -1184,6 +1190,11 @@ namespace Rhino.DocObjects
       IntPtr ptr_this = NonConstPointer();
       return UnsafeNativeMethods.ON_3dmView_ViewportPointer(ptr_this);
     }
+    // RH-100875 True when this ViewInfo's view takes edits made through Viewport: a File3dm view or
+    // one it owns. False for a view it borrows (a Rhino viewport's, a named view not yet copied),
+    // where the edits go to a copy (RH-83697).
+    internal bool ViewportEditsGoToView =>
+      m_parent is FileIO.File3dm || (m_parent == null && IntPtr.Zero != m_ptr && !m_dontdelete);
   }
 
   /// <summary>

@@ -1953,7 +1953,8 @@ namespace Rhino.Input.Custom
     {
       IntPtr ptr_this = NonConstPointer();
       IntPtr ptr_option = colorValue.OptionHolderPointer;
-      int rc = UnsafeNativeMethods.CRhinoGet_AddCommandOption5Loc(ptr_this, optionName.English, optionName.Local, ptr_option, prompt);
+      // Unlike the C++ default, a plain option offers no alpha: CurrentValue drops it
+      int rc = UnsafeNativeMethods.CRhinoGet_AddCommandOption5Loc(ptr_this, optionName.English, optionName.Local, ptr_option, prompt, colorValue.m_allowAlpha);
       GC.KeepAlive(colorValue);
       GC.KeepAlive(this);
       return rc;
@@ -3070,6 +3071,15 @@ namespace Rhino.Input.Custom
         return rc;
       }
     }
+
+    internal bool AllowAlpha
+    {
+      get
+      {
+        bool rc = UnsafeNativeMethods.CRhinoCommandOption_AllowAlpha(m_ptr);
+        return rc;
+      }
+    }
   }
 
   public class OptionToggle : IDisposable
@@ -3409,11 +3419,29 @@ namespace Rhino.Input.Custom
   {
     internal IntPtr m_pOptionHolder = IntPtr.Zero;
     Color m_initialValue;
+    internal readonly bool m_allowAlpha;
 
     /// <since>5.0</since>
     public OptionColor(Color initialValue)
     {
       m_initialValue = initialValue;
+    }
+
+    /// <summary>
+    /// Initializes a new color option.
+    /// </summary>
+    /// <param name="initialValue">The initial value.</param>
+    /// <param name="allowAlpha">
+    /// If true, the color pickers show alpha, the user can type the value as r,g,b,a, and
+    /// <see cref="CurrentValue"/> keeps the alpha. The typed a is alpha as in <see cref="Color.A"/>: 255 is opaque.
+    /// If false, the same as <see cref="OptionColor(Color)"/>: the color pickers show no alpha, a typed
+    /// r,g,b,a is accepted with the alpha dropped, and <see cref="CurrentValue"/> is opaque once the option
+    /// has been added to a getter or <see cref="CurrentValue"/> has been set.
+    /// </param>
+    public OptionColor(Color initialValue, bool allowAlpha)
+    {
+      m_initialValue = initialValue;
+      m_allowAlpha = allowAlpha;
     }
 
     ~OptionColor()
@@ -3446,7 +3474,9 @@ namespace Rhino.Input.Custom
         {
           int abgr = UnsafeNativeMethods.CRhCommonOptionHolder_Color(m_pOptionHolder);
           GC.KeepAlive(this);
-          rc = Interop.ColorFromWin32(abgr);
+          rc = m_allowAlpha
+            ? Color.FromArgb(255 - ((abgr >> 24) & 0xFF), abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF)
+            : Interop.ColorFromWin32(abgr);
         }
         return rc;
       }
@@ -3691,14 +3721,15 @@ namespace Rhino.Input.Custom
     /// <since>7.0</since>
     public Result WaitAll(IEnumerable<Task> tasks, RhinoDoc doc)
     {
+      var meter = 0;
       if (m_progress_reporting)
       {
         string msg = ProgressMessage;
         if (msg == null)
           msg = String.Empty;
-        StatusBar.ShowProgressMeter(doc.RuntimeSerialNumber, 0, 100, msg, false, true);
-        StatusBar.UpdateProgressMeter(0, true);
-        RhinoApp.Wait();
+        meter = StatusBar.ShowProgressMeter(doc.RuntimeSerialNumber, 0, 100, msg, false, true);
+        if (meter > 0) StatusBar.UpdateProgressMeter(0, true);
+        RhinoApp.RefreshScreen();
       }
       AcceptNothing(true);
       SetWaitDuration(300);
@@ -3734,7 +3765,7 @@ namespace Rhino.Input.Custom
             m_new_progress_value = -1;
             m_old_progress_value = -1;
             cursor.Clear();
-            StatusBar.HideProgressMeter(doc.RuntimeSerialNumber);
+            if (meter > 0) StatusBar.HideProgressMeter(doc.RuntimeSerialNumber);
             return Commands.Result.Cancel;
           }
           bool redraw = false;
@@ -3762,7 +3793,7 @@ namespace Rhino.Input.Custom
 
           if (Math.Abs(m_new_progress_value - m_old_progress_value) > 0.01)
           {
-            StatusBar.UpdateProgressMeter(doc.RuntimeSerialNumber, (int)(m_new_progress_value * 100.0), true);
+            if (meter > 0) StatusBar.UpdateProgressMeter(doc.RuntimeSerialNumber, (int)(m_new_progress_value * 100.0), true);
             m_old_progress_value = m_new_progress_value;
           }
 
@@ -3774,7 +3805,7 @@ namespace Rhino.Input.Custom
         m_new_progress_value = -1;
         m_old_progress_value = -1;
         cursor.Clear();
-        StatusBar.HideProgressMeter(doc.RuntimeSerialNumber);
+        if (meter > 0) StatusBar.HideProgressMeter(doc.RuntimeSerialNumber);
         return Commands.Result.Success;
       }
     }

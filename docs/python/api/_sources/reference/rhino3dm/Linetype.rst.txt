@@ -38,14 +38,6 @@ rhino3dm.Linetype
 
 
 
-   .. py:method:: CommitChanges() -> bool
-
-      Commits changes to a linetype in a Rhino document. Does nothing in rhino3dm.
-
-      :returns: Always true in rhino3dm.
-
-
-
    .. py:method:: Default() -> None
 
       Set linetype to default settings.
@@ -275,20 +267,6 @@ rhino3dm.Linetype
 
 
       Gets a value indicating whether this linetype has been deleted and is currently in the Undo buffer.
-
-
-   .. py:property:: IsModified
-      :type: bool
-
-
-      True if Rhino's linetype table has modified this linetype and the modification can be undone. Always false in rhino3dm.
-
-
-   .. py:property:: IsPatternLocked
-      :type: bool
-
-
-      True if Rhino has locked this linetype's pattern so it cannot be modified. Always false in rhino3dm.
 
 
    .. py:property:: IsReference

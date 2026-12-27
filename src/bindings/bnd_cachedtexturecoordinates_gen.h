@@ -23,6 +23,7 @@ public:
   void* Gen__InternalGetConstPointer() const;
   void Gen_CopyTo(std::vector<BND_Point3d> array, int arrayIndex) const;
   int Gen_IndexOf(BND_Point3d item) const;
+  bool Gen_IsValid() const;
   BND_Point3d Gen_this(int index) const;
   bool Gen_Contains(BND_Point3d item) const;
 };

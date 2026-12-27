@@ -7,6 +7,7 @@
 #include "bnd_file3dmmeshmodifiers_gen.h"
 #include "bnd_linetype_gen.h"
 #include "bnd_meshingparameters_gen.h"
+#include "bnd_sectionstyle_gen.h"
 #include "bnd_commonobject.h"
 
 BND_ObjectAttributes::BND_ObjectAttributes()
@@ -76,6 +77,11 @@ bool BND_ObjectAttributes::Gen_EnableCustomMeshingParameters() const {
 class BND_Linetype* BND_ObjectAttributes::Gen_GetCustomLinetype() const {
   ON_Linetype* rc = ON_3dmObjectAttributes_GetCustomLinetype(RH3DM_Const());
   return rc ? RH3DM_Wrap_Linetype(rc) : nullptr;
+}
+
+class BND_SectionStyle* BND_ObjectAttributes::Gen_GetCustomSectionStyle() const {
+  ON_SectionStyle* rc = ON_3dmObjectAttributes_GetCustomSectionStyle(RH3DM_Const());
+  return rc ? RH3DM_Wrap_SectionStyle(rc) : nullptr;
 }
 
 BND_UUID BND_ObjectAttributes::Gen_GetDisplayModeOverride(BND_UUID viewportId) const {
@@ -172,6 +178,10 @@ double BND_ObjectAttributes::Gen_LinetypePatternScale() const {
 
 RH3DM_ObjectLinetypeSource BND_ObjectAttributes::Gen_LinetypeSource() const {
   return (RH3DM_ObjectLinetypeSource)ON_3dmObjectAttributes_GetSetInt(RH3DM_Const(), (ObjectAttrsInteger)1, false, 0);
+}
+
+BND_UUID BND_ObjectAttributes::Gen_MarkupId() const {
+  return ON_UUID_to_Binding(ON_3dmObjectAttributes_MarkupId(RH3DM_Const()));
 }
 
 int BND_ObjectAttributes::Gen_MaterialIndex() const {
@@ -543,6 +553,12 @@ void BND_ObjectAttributes::Gen_SetCustomLinetype(const BND_Linetype& linetype) {
   ON_3dmObjectAttributes_SetCustomLinetype(RH3DM_IP(ptr_this), RH3DM_IP(const_ptr_linetype));
 }
 
+void BND_ObjectAttributes::Gen_SetCustomSectionStyle(const BND_SectionStyle& sectionStyle) {
+  void* ptr_this = ((void*)(RH3DM_NonConst()));
+  void* const_ptr_sectionstyle = ([](const BND_SectionStyle* o) { if (!o) throw std::runtime_error("null reference"); return (void*)(o->RH3DM_Const()); })(&sectionStyle);
+  ON_3dmObjectAttributes_SetCustomSectionStyle(RH3DM_IP(ptr_this), RH3DM_IP(const_ptr_sectionstyle));
+}
+
 void BND_ObjectAttributes::Gen_SetObjectFrame_2(BND_Plane plane) const {
   auto xform = BND_Transform::ChangeBasis(plane, BND_Plane::WorldXY());
   Gen_SetObjectFrame(xform);
@@ -573,6 +589,7 @@ void initGenObjectAttributes(rh3dmpymodule& m)
       .def("Duplicate", &BND_ObjectAttributes::Gen_Duplicate)
       .def_prop_rw("EnableCustomMeshingParameters", &BND_ObjectAttributes::Gen_EnableCustomMeshingParameters, &BND_ObjectAttributes::Gen_set_EnableCustomMeshingParameters)
       .def("GetCustomLinetype", &BND_ObjectAttributes::Gen_GetCustomLinetype)
+      .def("GetCustomSectionStyle", &BND_ObjectAttributes::Gen_GetCustomSectionStyle)
       .def("GetDisplayModeOverride", &BND_ObjectAttributes::Gen_GetDisplayModeOverride, py::arg("viewportId"))
       .def("GetHideInDetailOverrides", &BND_ObjectAttributes::Gen_GetHideInDetailOverrides)
       .def("GetUserString", &BND_ObjectAttributes::Gen_GetUserString, py::arg("key"))
@@ -594,6 +611,7 @@ void initGenObjectAttributes(rh3dmpymodule& m)
       .def_prop_rw("LinetypeIndex", &BND_ObjectAttributes::Gen_LinetypeIndex, &BND_ObjectAttributes::Gen_set_LinetypeIndex)
       .def_prop_rw("LinetypePatternScale", &BND_ObjectAttributes::Gen_LinetypePatternScale, &BND_ObjectAttributes::Gen_set_LinetypePatternScale)
       .def_prop_rw("LinetypeSource", &BND_ObjectAttributes::Gen_LinetypeSource, &BND_ObjectAttributes::Gen_set_LinetypeSource, py::for_setter(py::arg("value").noconvert()))
+      .def_prop_ro("MarkupId", &BND_ObjectAttributes::Gen_MarkupId)
       .def_prop_rw("MaterialIndex", &BND_ObjectAttributes::Gen_MaterialIndex, &BND_ObjectAttributes::Gen_set_MaterialIndex)
       .def_prop_rw("MaterialSource", &BND_ObjectAttributes::Gen_MaterialSource, &BND_ObjectAttributes::Gen_set_MaterialSource, py::for_setter(py::arg("value").noconvert()))
       .def_prop_rw("Mode", &BND_ObjectAttributes::Gen_Mode, &BND_ObjectAttributes::Gen_set_Mode, py::for_setter(py::arg("value").noconvert()))
@@ -631,6 +649,7 @@ void initGenObjectAttributes(rh3dmpymodule& m)
       .def("ObjectFrame", &BND_ObjectAttributes::Gen_ObjectFrame)
       .def("RemoveDisplayModeOverride", &BND_ObjectAttributes::Gen_RemoveDisplayModeOverride_2)
       .def("SetCustomLinetype", &BND_ObjectAttributes::Gen_SetCustomLinetype, py::arg("linetype"))
+      .def("SetCustomSectionStyle", &BND_ObjectAttributes::Gen_SetCustomSectionStyle, py::arg("sectionStyle"))
       .def("SetObjectFrame", &BND_ObjectAttributes::Gen_SetObjectFrame_2, py::arg("plane"))
       .def("GetUserStrings", [](const BND_ObjectAttributes& s) { return RH3DM_UserStrings(s.RH3DM_ObjPtr()); });
 }
@@ -664,6 +683,7 @@ void initGenObjectAttributes(void)
       .property("linetypeIndex", &BND_ObjectAttributes::Gen_LinetypeIndex, &BND_ObjectAttributes::Gen_set_LinetypeIndex)
       .property("linetypePatternScale", &BND_ObjectAttributes::Gen_LinetypePatternScale, &BND_ObjectAttributes::Gen_set_LinetypePatternScale)
       .property("linetypeSource", &BND_ObjectAttributes::Gen_LinetypeSource, &BND_ObjectAttributes::Gen_set_LinetypeSource)
+      .property("markupId", &BND_ObjectAttributes::Gen_MarkupId)
       .property("materialIndex", &BND_ObjectAttributes::Gen_MaterialIndex, &BND_ObjectAttributes::Gen_set_MaterialIndex)
       .property("materialSource", &BND_ObjectAttributes::Gen_MaterialSource, &BND_ObjectAttributes::Gen_set_MaterialSource)
       .property("mode", &BND_ObjectAttributes::Gen_Mode, &BND_ObjectAttributes::Gen_set_Mode)
@@ -693,6 +713,7 @@ void initGenObjectAttributes(void)
       .function("drawColor", &BND_ObjectAttributes::Gen_DrawColor)
       .function("duplicate", &BND_ObjectAttributes::Gen_Duplicate, allow_raw_pointers())
       .function("getCustomLinetype", &BND_ObjectAttributes::Gen_GetCustomLinetype, allow_raw_pointers())
+      .function("getCustomSectionStyle", &BND_ObjectAttributes::Gen_GetCustomSectionStyle, allow_raw_pointers())
       .function("getDisplayModeOverride", &BND_ObjectAttributes::Gen_GetDisplayModeOverride)
       .function("getHideInDetailOverrides", &BND_ObjectAttributes::Gen_GetHideInDetailOverrides)
       .function("getUserString", &BND_ObjectAttributes::Gen_GetUserString)
@@ -718,6 +739,7 @@ void initGenObjectAttributes(void)
       .function("objectFrame", &BND_ObjectAttributes::Gen_ObjectFrame)
       .function("removeDisplayModeOverride", &BND_ObjectAttributes::Gen_RemoveDisplayModeOverride_2)
       .function("setCustomLinetype", &BND_ObjectAttributes::Gen_SetCustomLinetype)
+      .function("setCustomSectionStyle", &BND_ObjectAttributes::Gen_SetCustomSectionStyle)
       .function("getUserStrings", optional_override([](const BND_ObjectAttributes& s) { return RH3DM_UserStrings(s.RH3DM_ObjPtr()); }))
       .class_function("decode", &BND_CommonObject_Decode, allow_raw_pointers())
       .class_function("computeMemoryEstimate", &BND_CommonObject::Gen_ComputeMemoryEstimate);

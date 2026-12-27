@@ -15,6 +15,12 @@ BND_PlaneSurface::BND_PlaneSurface(BND_Plane plane)
 BND_PlaneSurface::BND_PlaneSurface(BND_Plane plane, BND_Interval xExtents, BND_Interval yExtents)
   : BND_Surface(ON_PlaneSurface_New(RH3DM_Ptr(&plane), RH3DM_Val(xExtents), RH3DM_Val(yExtents))) {}
 
+class BND_PlaneSurface* BND_PlaneSurface::Gen_CreatePseudoInfinitePlane(BND_Plane plane, const std::vector<BND_Point3d>& points, double padding) {
+  if (((int)points.size()) < 1) return nullptr;
+  ON_PlaneSurface* rc = ON_PlaneSurface_CreatePseudoInfinitePlane(RH3DM_Ptr(&plane), (int)points.size(), RH3DM_Ptr(points.data()), padding);
+  return rc ? RH3DM_Wrap_PlaneSurface(rc) : nullptr;
+}
+
 class BND_PlaneSurface* BND_PlaneSurface::Gen_CreateThroughBox(BND_Line lineInPlane, BND_Vector3d vectorInPlane, BND_BoundingBox box) {
   ON_PlaneSurface* rc = ON_PlaneSurface_CreatePlaneThroughBox(RH3DM_Ptr(&lineInPlane), RH3DM_Val(vectorInPlane), RH3DM_Ptr(&box));
   return rc ? RH3DM_Wrap_PlaneSurface(rc) : nullptr;
@@ -54,6 +60,15 @@ BND_GeometryBase* BND_PlaneSurface::Gen_DuplicateShallowHelper() const {
   return RH3DM_Wrap_PlaneSurface(RH3DM_IP(nullptr));
 }
 
+BND_PlaneSurface* BND_PlaneSurface::Gen_CreatePseudoInfinitePlane_2(BND_Plane plane, BND_BoundingBox box, double padding) {
+  std::vector<BND_Point3d> corners = (box).GetCorners();
+  if (corners.empty())
+  {
+    return nullptr;
+  }
+  return BND_PlaneSurface::Gen_CreatePseudoInfinitePlane(plane, corners, padding);
+}
+
 #if defined(ON_PYTHON_COMPILE)
 void initGenPlaneSurface(rh3dmpymodule& m)
 {
@@ -61,12 +76,14 @@ void initGenPlaneSurface(rh3dmpymodule& m)
       .def(py::init<>())
       .def(py::init<BND_Plane>(), py::arg("plane"))
       .def(py::init<BND_Plane, BND_Interval, BND_Interval>(), py::arg("plane"), py::arg("xExtents"), py::arg("yExtents"))
+      .def_static("CreatePseudoInfinitePlane", &BND_PlaneSurface::Gen_CreatePseudoInfinitePlane, py::arg("plane"), py::arg("points"), py::arg("padding"))
       .def_static("CreateThroughBox", &BND_PlaneSurface::Gen_CreateThroughBox, py::arg("lineInPlane"), py::arg("vectorInPlane"), py::arg("box"))
       .def_static("CreateThroughBox", &BND_PlaneSurface::Gen_CreateThroughBox_2, py::arg("plane"), py::arg("box"))
       .def("GetExtents", &BND_PlaneSurface::Gen_GetExtents, py::arg("direction"))
       .def_prop_rw("Plane", &BND_PlaneSurface::Gen_Plane, &BND_PlaneSurface::Gen_set_Plane)
       .def("SetExtents", &BND_PlaneSurface::Gen_SetExtents, py::arg("direction"), py::arg("extents"), py::arg("syncDomain"))
-      .def("ToMesh", &BND_PlaneSurface::Gen_ToMesh);
+      .def("ToMesh", &BND_PlaneSurface::Gen_ToMesh)
+      .def_static("CreatePseudoInfinitePlane", &BND_PlaneSurface::Gen_CreatePseudoInfinitePlane_2, py::arg("plane"), py::arg("box"), py::arg("padding"));
 }
 #endif
 
@@ -79,6 +96,10 @@ void initGenPlaneSurface(void)
       .constructor<BND_Plane>()
       .constructor<BND_Plane, BND_Interval, BND_Interval>()
       .property("plane", &BND_PlaneSurface::Gen_Plane, &BND_PlaneSurface::Gen_set_Plane)
+      .class_function("createPseudoInfinitePlane", optional_override([](emscripten::val v0, emscripten::val v1, emscripten::val v2) -> emscripten::val {
+        if (RH3DM_JsHasFields(v0, "Origin,XAxis,YAxis,ZAxis") && RH3DM_JsHasFields(v1, "Min,Max") && v2.isNumber()) return emscripten::val(BND_PlaneSurface::Gen_CreatePseudoInfinitePlane_2(RH3DM_JsAs<BND_Plane>(v0), RH3DM_JsAs<BND_BoundingBox>(v1), v2.as<double>()), emscripten::allow_raw_pointers());
+        if (RH3DM_JsHasFields(v0, "Origin,XAxis,YAxis,ZAxis") && (RH3DM_JsIsSeq(v1) && (RH3DM_JsSeqFirst(v1).isUndefined() || RH3DM_JsHasFields(RH3DM_JsSeqFirst(v1), "Z#"))) && v2.isNumber()) return emscripten::val(BND_PlaneSurface::Gen_CreatePseudoInfinitePlane(RH3DM_JsAs<BND_Plane>(v0), RH3DM_JsSeq<BND_Point3d>(v1), v2.as<double>()), emscripten::allow_raw_pointers());
+        throw std::invalid_argument("PlaneSurface.createPseudoInfinitePlane: no overload matches the arguments"); }), allow_raw_pointers())
       .class_function("createThroughBox", &BND_PlaneSurface::Gen_CreateThroughBox, allow_raw_pointers())
       .class_function("createThroughBox", &BND_PlaneSurface::Gen_CreateThroughBox_2, allow_raw_pointers())
       .function("getExtents", &BND_PlaneSurface::Gen_GetExtents)

@@ -75,7 +75,7 @@ test_() {
   done
   ln -s ../lib $J/node_modules/rhino3dm
   ln -sfn /src/tests/models /build/models          # the tests read ../models
-  ( cd $J && $NODE --expose-gc node_modules/jest/bin/jest.js --ci 2>&1 | grep -E "✕|●.*›|^Tests:|^Test Suites:" | tail -40 )
+  ( cd $J && $NODE --expose-gc node_modules/jest/bin/jest.js --ci 2>&1 | grep -E "✕|●|^FAIL|^Tests:|^Test Suites:" | tail -40 )
   done
 }
 

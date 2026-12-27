@@ -9,6 +9,7 @@
 #include "bnd_dracocompressionoptions_gen.h"
 #include "bnd_file3dmwriteoptions_gen.h"
 #include "bnd_interval_gen.h"
+#include "bnd_lengthunit_gen.h"
 #include "bnd_meshface_gen.h"
 #include "bnd_pagesettings_gen.h"
 #include "bnd_point2d_gen.h"
@@ -26,6 +27,7 @@
 #include "bnd_transform_gen.h"
 #include "bnd_vector2d_gen.h"
 #include "bnd_vector3d_gen.h"
+#include "bnd_decalcreateparams_gen.h"
 #include "bnd_plane_gen.h"
 #include "bnd_arc_gen.h"
 #include "bnd_box_gen.h"
@@ -753,7 +755,7 @@ bool BND_Transform::IsIdentity() const
 
 bool BND_Transform::IsValid() const
 {
-  bool rc = RH3DM_RhinoMath::IsValidDouble(m_00) && RH3DM_RhinoMath::IsValidDouble(m_01) && RH3DM_RhinoMath::IsValidDouble(m_02) && RH3DM_RhinoMath::IsValidDouble(m_03) && RH3DM_RhinoMath::IsValidDouble(m_10) && RH3DM_RhinoMath::IsValidDouble(m_11) && RH3DM_RhinoMath::IsValidDouble(m_12) && RH3DM_RhinoMath::IsValidDouble(m_13) && RH3DM_RhinoMath::IsValidDouble(m_20) && RH3DM_RhinoMath::IsValidDouble(m_21) && RH3DM_RhinoMath::IsValidDouble(m_22) && RH3DM_RhinoMath::IsValidDouble(m_23) && RH3DM_RhinoMath::IsValidDouble(m_30) && RH3DM_RhinoMath::IsValidDouble(m_31) && RH3DM_RhinoMath::IsValidDouble(m_22) && RH3DM_RhinoMath::IsValidDouble(m_33);
+  bool rc = RH3DM_RhinoMath::IsValidDouble(m_00) && RH3DM_RhinoMath::IsValidDouble(m_01) && RH3DM_RhinoMath::IsValidDouble(m_02) && RH3DM_RhinoMath::IsValidDouble(m_03) && RH3DM_RhinoMath::IsValidDouble(m_10) && RH3DM_RhinoMath::IsValidDouble(m_11) && RH3DM_RhinoMath::IsValidDouble(m_12) && RH3DM_RhinoMath::IsValidDouble(m_13) && RH3DM_RhinoMath::IsValidDouble(m_20) && RH3DM_RhinoMath::IsValidDouble(m_21) && RH3DM_RhinoMath::IsValidDouble(m_22) && RH3DM_RhinoMath::IsValidDouble(m_23) && RH3DM_RhinoMath::IsValidDouble(m_30) && RH3DM_RhinoMath::IsValidDouble(m_31) && RH3DM_RhinoMath::IsValidDouble(m_32) && RH3DM_RhinoMath::IsValidDouble(m_33);
   return rc;
 }
 
@@ -794,6 +796,16 @@ bool BND_Transform::IsZeroTransformaton(double zeroTolerance)
 bool BND_Transform::IsZeroTransformationWithTolerance(double zeroTolerance)
 {
   return ON_Xform_IsZeroTransformation(RH3DM_Ptr(this), zeroTolerance);
+}
+
+bool BND_Transform::IsTranslation()
+{
+  return IsTranslationWithTolerance(0.0);
+}
+
+bool BND_Transform::IsTranslationWithTolerance(double zeroTolerance)
+{
+  return ON_Xform_IsTranslation(RH3DM_Ptr(this), zeroTolerance);
 }
 
 bool BND_Transform::IsUniformlyScaled()
@@ -1153,6 +1165,8 @@ void initGenTransform(rh3dmpymodule& m)
       .def_prop_ro("IsZeroTransformation", [](BND_Transform& s) { return s.IsZeroTransformation(); })
       .def("IsZeroTransformaton", [](BND_Transform& self, double zeroTolerance) { return self.IsZeroTransformaton(zeroTolerance); }, py::arg("zeroTolerance"))
       .def("IsZeroTransformationWithTolerance", [](BND_Transform& self, double zeroTolerance) { return self.IsZeroTransformationWithTolerance(zeroTolerance); }, py::arg("zeroTolerance"))
+      .def_prop_ro("IsTranslation", [](BND_Transform& s) { return s.IsTranslation(); })
+      .def("IsTranslationWithTolerance", [](BND_Transform& self, double zeroTolerance) { return self.IsTranslationWithTolerance(zeroTolerance); }, py::arg("zeroTolerance"))
       .def("IsUniformlyScaled", [](BND_Transform& self) { return self.IsUniformlyScaled(); })
       .def_prop_ro("SimilarityType", [](BND_Transform& s) { return RH3DM_Pub(s.SimilarityType()); })
       .def("IsSimilarity", [](BND_Transform& self, double tolerance) { return RH3DM_Pub(self.IsSimilarity(tolerance)); }, py::arg("tolerance"))
@@ -1277,6 +1291,8 @@ void initGenTransform(void)
       .class_function("isZero4x4", optional_override([](BND_Transform a0) { return a0.IsZero4x4(); }))
       .class_function("isZeroTransformation", optional_override([](BND_Transform a0) { return a0.IsZeroTransformation(); }))
       .class_function("isZeroTransformationWithTolerance", optional_override([](BND_Transform a0, double a1) { return a0.IsZeroTransformationWithTolerance(a1); }))
+      .class_function("isTranslation", optional_override([](BND_Transform a0) { return a0.IsTranslation(); }))
+      .class_function("isTranslationWithTolerance", optional_override([](BND_Transform a0, double a1) { return a0.IsTranslationWithTolerance(a1); }))
       .class_function("isUniformlyScaled", optional_override([](BND_Transform a0) { return a0.IsUniformlyScaled(); }))
       .class_function("similarityType", optional_override([](BND_Transform a0) { return RH3DM_Pub(a0.SimilarityType()); }))
       .class_function("isSimilarity", optional_override([](BND_Transform a0, double a1) { return RH3DM_Pub(a0.IsSimilarity(a1)); }))

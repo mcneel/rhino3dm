@@ -159,6 +159,13 @@ rhino3dm.File3dmSettings
       Gets or sets the model unit system, using ``Rhino.UnitSystem`` enumeration.
 
 
+   .. py:property:: ModelUnits
+      :type: LengthUnit
+
+
+      Gets or sets the model length units, using ``Rhino.LengthUnit`` value.
+
+
    .. py:property:: ModelUrl
       :type: str
 
@@ -206,6 +213,13 @@ rhino3dm.File3dmSettings
 
 
       Gets or sets the page unit system, using ``Rhino.UnitSystem`` enumeration.
+
+
+   .. py:property:: PageUnits
+      :type: LengthUnit
+
+
+      Gets or sets the page length units, using ``Rhino.LengthUnit`` value.
 
 
    .. py:property:: RenderSettings

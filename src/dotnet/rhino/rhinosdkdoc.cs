@@ -408,7 +408,7 @@ namespace Rhino
         // active doc serial# will be out of sync, see RH-82580
         if (!UnsafeNativeMethods.CRhinoFileMenu_Open(filePath, false))
           return null;
-        doc = FromFilePath(filePath);
+        doc = TakeOwnershipIfHeadless(FromFilePath(filePath));
       }
       return doc;
     }
@@ -453,7 +453,7 @@ namespace Rhino
         // active doc serial# will be out of sync, see RH-82580
         if (!UnsafeNativeMethods.CRhinoFileMenu_Open(filePath, true))
           return null;
-        doc = FromFilePath(filePath);
+        doc = TakeOwnershipIfHeadless(FromFilePath(filePath));
       }
       return doc;
     }
@@ -518,11 +518,45 @@ namespace Rhino
     /// <since>7.0</since>
     public bool IsHeadless => UnsafeNativeMethods.CRhinoDoc_IsHeadless(RuntimeSerialNumber) != 0;
 
+    // True only for documents RhinoCommon created (CreateHeadless, OpenHeadless, and Create or
+    // Open when they make a headless document). Those are the only ones Dispose and the
+    // finalizer may delete. FromRuntimeSerialNumber also wraps
+    // headless documents that native code created and still owns - every document in a
+    // headless RhinoCore, for instance - and a collected wrapper must not close those out
+    // from under their owner.
+    bool m_owns_native_doc;
+
+    // Also for callers (with InternalsVisibleTo) that had native code create a headless
+    // document for them and rely on Dispose to close it, e.g. RHC_ExportLayoutsToHeadless.
+    internal static RhinoDoc TakeOwnership(uint serialNumber)
+    {
+      var doc = FromRuntimeSerialNumber(serialNumber);
+      if (doc != null && !doc.m_owns_native_doc)
+      {
+        doc.m_owns_native_doc = true;
+        GC.ReRegisterForFinalize(doc);
+      }
+      return doc;
+    }
+
+    // Create and Open make a document on the caller's request. In a headless Rhino that is
+    // a headless document, which the caller owns as with CreateHeadless. In a Rhino with UI
+    // it is a regular document that Rhino owns.
+    static RhinoDoc TakeOwnershipIfHeadless(RhinoDoc doc)
+    {
+      if (doc != null && doc.IsHeadless)
+        return TakeOwnership(doc.RuntimeSerialNumber);
+      return doc;
+    }
+
     /// <since>7.0</since>
     public void Dispose()
     {
       if (!IsHeadless)
         return; // Managed by Rhino
+
+      if (!m_owns_native_doc)
+        return; // Created and owned by native code
 
       if (RuntimeSerialNumber == 0)
         return; // Already disposed
@@ -547,6 +581,9 @@ namespace Rhino
 
     ~RhinoDoc()
     {
+      if (!m_owns_native_doc)
+        return;
+
       Debug.Assert(IsHeadless);
 
       if (!RhinoApp.IsRunningHeadless)
@@ -593,7 +630,7 @@ namespace Rhino
       }
 
       uint serial_number = UnsafeNativeMethods.CRhinoDoc_CreateHeadless(file3dmTemplatePath);
-      return RhinoDoc.FromRuntimeSerialNumber(serial_number);
+      return TakeOwnership(serial_number);
     }
 
     /// <summary>
@@ -622,7 +659,7 @@ namespace Rhino
         return null;
 
       uint serial_number = UnsafeNativeMethods.CRhinoDoc_OpenHeadless(file3dmPath, IntPtr.Zero);
-      return RhinoDoc.FromRuntimeSerialNumber(serial_number);
+      return TakeOwnership(serial_number);
     }
 
     /// <summary>
@@ -645,7 +682,7 @@ namespace Rhino
       IntPtr pDictionary = Collections.ArchivableDictionary.ToInternalDictionary(options);
       uint serial_number = UnsafeNativeMethods.CRhinoDoc_OpenHeadless(filePath, pDictionary);
       UnsafeNativeMethods.ON_ArchivableDictionary_Delete(pDictionary);
-      return RhinoDoc.FromRuntimeSerialNumber(serial_number);
+      return TakeOwnership(serial_number);
     }
 
     /// <summary>
@@ -1064,8 +1101,8 @@ namespace Rhino
       // cast to int until I can get all of the other calls to m_runtime_serial_number switched over
       RuntimeSerialNumber = serialNumber;
 
-      if (!IsHeadless)
-        GC.SuppressFinalize(this);
+      // Only documents RhinoCommon creates need finalizing; TakeOwnership re-registers those.
+      GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -1081,7 +1118,7 @@ namespace Rhino
     public static RhinoDoc Create(string modelTemplateFileName)
     {
       uint serial_number = UnsafeNativeMethods.CRhinoDoc_Create(modelTemplateFileName);
-      return RhinoDoc.FromRuntimeSerialNumber(serial_number);
+      return TakeOwnershipIfHeadless(RhinoDoc.FromRuntimeSerialNumber(serial_number));
     }
 
     /// <summary>
@@ -2275,6 +2312,13 @@ namespace Rhino
     /// </summary>
     /// <since>6.14</since>
     public NamedLayerStateTable NamedLayerStates => m_named_layer_state_table ?? (m_named_layer_state_table = new NamedLayerStateTable(this));
+
+    private NamedSelectionTable m_named_selection_table;
+    /// <summary>
+    /// Collection of named selections.
+    /// </summary>
+    /// <since>9.3</since>
+    public NamedSelectionTable NamedSelections => m_named_selection_table ?? (m_named_selection_table = new NamedSelectionTable(this));
 
     #endregion
 

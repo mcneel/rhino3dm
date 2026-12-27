@@ -184,6 +184,49 @@ namespace Rhino.Geometry
         return null;
       return new PlaneSurface(ptr, null);
     }
+
+    /// <summary>
+    /// Creates a plane surface that covers the projection of a bounding box onto a plane.
+    /// Unlike <see cref="CreateThroughBox(Plane, BoundingBox)"/>, the plane does not need to intersect the box.
+    /// </summary>
+    /// <param name="plane">The plane.</param>
+    /// <param name="box">The bounding box to cover.</param>
+    /// <param name="padding">
+    /// Extra size added to each side, as padding * width + padding in each direction.
+    /// Must be &gt;= 0. A typical value is 0.0625.
+    /// </param>
+    /// <returns>A new plane surface on success, or null on error.</returns>
+    /// <since>9.2</since>
+    public static PlaneSurface CreatePseudoInfinitePlane(Plane plane, BoundingBox box, double padding)
+    {
+      Point3d[] corners = box.GetCorners();
+      if (null == corners)
+        return null;
+      return CreatePseudoInfinitePlane(plane, corners, padding);
+    }
+
+    /// <summary>
+    /// Creates a plane surface that covers the projection of a set of points onto a plane.
+    /// </summary>
+    /// <param name="plane">The plane.</param>
+    /// <param name="points">The points to cover.</param>
+    /// <param name="padding">
+    /// Extra size added to each side, as padding * width + padding in each direction.
+    /// Must be &gt;= 0. A typical value is 0.0625.
+    /// </param>
+    /// <returns>A new plane surface on success, or null on error.</returns>
+    /// <since>9.2</since>
+    public static PlaneSurface CreatePseudoInfinitePlane(Plane plane, IEnumerable<Point3d> points, double padding)
+    {
+      int count;
+      Point3d[] point_array = Rhino.Collections.RhinoListHelpers.GetConstArray(points, out count);
+      if (null == point_array || count < 1)
+        return null;
+      IntPtr ptr = UnsafeNativeMethods.ON_PlaneSurface_CreatePseudoInfinitePlane(ref plane, count, point_array, padding);
+      if (IntPtr.Zero == ptr)
+        return null;
+      return new PlaneSurface(ptr, null);
+    }
   }
 
   /// <summary>
