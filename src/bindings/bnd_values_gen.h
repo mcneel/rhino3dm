@@ -12,6 +12,7 @@
 
 #include <charconv>
 #include <algorithm>
+#include <iterator>
 
 // RhinoCommon's ToString (G136, pilot #68): a value as .NET formats it with the invariant culture.
 // A double / float (.NET Core 3.0+): the shortest round-trip digits, scientific from 1E+17 (a float's from 1E+09) and
@@ -23,7 +24,7 @@ inline std::wstring RH3DM_NetFloat(F x, int sciAt)
   if (x == std::numeric_limits<F>::infinity()) return L"Infinity";
   if (x == -std::numeric_limits<F>::infinity()) return L"-Infinity";
   char buf[64];
-  auto res = std::to_chars(buf, buf + sizeof buf, x, std::chars_format::scientific);
+  auto res = std::to_chars(buf, std::end(buf), x, std::chars_format::scientific);
   std::string sci(buf, res.ptr);                     // [-]d[.ddd]e[+-]XX
   const bool neg = sci[0] == '-';
   if (neg) sci.erase(0, 1);
