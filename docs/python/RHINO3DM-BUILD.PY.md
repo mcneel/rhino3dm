@@ -26,6 +26,14 @@ git clone --recurse-submodules https://github.com/mcneel/rhino3dm.git
 
 * (All platforms) run `python setup.py bdist` in the root directory to compile and configure. The library will compile for the version of python that you are executing.
 
+* (Linux, 8.x) If building a wheel from source with GCC, use the debug build command used by CI:
+
+  ```commandline
+  python setup.py bdist_wheel build --debug
+  ```
+
+  Release-mode builds have been reported to produce invalid component name hashes, causing named layers and instance definitions to fail to add. The debug build is a workaround, not a fix for the underlying issue. See [#718](https://github.com/mcneel/rhino3dm/issues/718).
+
 * (Windows) If you are on Windows, you can create a Visual Studio project file for editing and compiling code by running the `create_python_vcxproj.py` script in the `src` directory. This is the easiest way to add new code to the project.
 
 ## Compile and install a development version
